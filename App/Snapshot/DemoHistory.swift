@@ -20,7 +20,7 @@ enum DemoHistory {
     @MainActor
     static func seed(store: UsageStore, history: HistoryStore, now: Date) {
         guard let snapshot = store.snapshot, let account = snapshot.accountId else { return }
-        let samples = snapshot.windows.flatMap { window in samples(for: window, now: now) }
+        let samples = snapshot.windows.flatMap { window in Self.samples(for: window, now: now) }
         try? history.append(samples, accountId: account)
     }
 
