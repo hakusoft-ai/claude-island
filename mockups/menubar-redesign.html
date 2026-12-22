@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu bar redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --sys:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675; --line:#dde2ea; --ok:#2c8a4b;
+  --mb:#8fc1ea; --mb-ink:#121820; --mb-dim:rgba(18,24,32,.55); --mb-track:rgba(18,24,32,.18);
+  --warn:#b86e00; --crit:#c8202f; --live:#14804a; --fable:#0b8a7a;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--line:#262e3a;--ok:#4cc27a;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--line:#262e3a;--ok:#4cc27a;color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0}
+header p,.why{color:var(--page-muted);font-size:13.5px;line-height:1.55;max-width:820px}
+header p{margin:6px 0 0}
+.why{margin:2px 0 12px;font-size:13px}
+h2{font-size:15px;margin:38px 0 0;display:flex;align-items:center;gap:8px}
+.rec{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1px solid currentColor;border-radius:4px;padding:1px 5px}
+.tag{font-family:var(--mono);font-size:10px;color:var(--page-muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-weight:500}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr));gap:14px 24px}
+.lbl{font-size:10.5px;font-weight:600;color:var(--page-muted);margin:0 0 5px;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+/* menu bar strip at 2x zoom so detail is visible */
+.bar{zoom:1.6}
+.bar{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:24px;padding:0 10px;background:var(--mb);color:var(--mb-ink);border-radius:6px;font-family:var(--sys);font-size:13px;font-weight:500}
+.bar .x{color:var(--mb-dim);font-size:12px;white-space:nowrap}
+.si{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.28);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+.nm{font-weight:600}
+.dim{color:var(--mb-dim)}
+.w{color:var(--warn)} .c{color:var(--crit)}
+.small{font-size:10.5px}
+svg{display:block}
+.legend{font-size:12px;color:var(--page-muted);margin-top:8px;line-height:1.5;max-width:820px}
+.legend b{color:var(--page-ink);font-weight:600}
+.now{margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Menu bar · something more informative</h1>
+  <p>Today: <b>gauge icon · Claude Island · pace arrow · 35%</b>. The gauge never changes and the arrow is hard to read at menu bar size, so most of the item tells you nothing.
+  Each idea below keeps the name you approved and spends the icon slot on real data. Every one is shown in four states: comfortable, a busy session, near the limit, and at the limit.
+  Shown at 1.6× zoom; real size is 22 pt tall. Colour appears only when “Tint at thresholds” is on, as today.</p>
+</header>
+
+<h2>1 · Live ring <span class="rec">recommended</span></h2>
+<p class="why">The icon becomes a ring that fills with the busiest window, and a tick marks where even pace is now, so you can see “ahead or behind” at a glance. The text adds when it resets.
+It's the same width as today and more informative.</p>
+<div class="states" id="v1"></div>
+<p class="legend">The <b>ring</b> fills to 35%. The <b>tick</b> marks even pace: if the fill passes the tick, you're burning faster than the week allows. <b>“· Fri”</b> is the reset day; under 24 h it becomes a time (“· 4 pm”), and under 1 h a countdown (“· 42m”).</p>
+
+<h2>2 · Two windows at once</h2>
+<p class="why">Two thin stacked bars: the 5-hour session on top, the weekly limit below. The number shows whichever is closer to its limit, with a letter saying which one. Good if you hit session limits often.</p>
+<div class="states" id="v2"></div>
+<p class="legend"><b>S</b> = 5-hour session, <b>W</b> = weekly. The bars are 3 pt each; the one closer to its limit is drawn darker.</p>
+
+<h2>3 · Island pill <span class="tag">creative</span></h2>
+<p class="why">A tiny capsule echoing the island fills like a battery, with the percent inside it. A small green dot pulses while Claude Code is actively streaming tokens through the live feed. The name sits beside it.</p>
+<div class="states" id="v3"></div>
+<p class="legend">The <b>dot</b> shows only while a Claude Code session is live (from the status-line feed); it disappears within a minute of going idle.</p>
+
+<h2>4 · Forecast</h2>
+<p class="why">It says the thing you actually want to know: will I run out? It shows “35% · lasts” when you're on pace, and “runs out Thu” when the current pace will hit the limit before the reset. It's the widest option, and the most direct.</p>
+<div class="states" id="v4"></div>
+<p class="legend">The same forecast the popover's headline already makes (“At this pace, Fable runs out Sun 12:37 pm”), shortened to fit.</p>
+
+<h2>5 · Compact name</h2>
+<p class="why">If the full name feels too wide: a small “CI” mark in a rounded square stands in for the name and the ring, and the details move into the popover. It's the narrowest option that still names the app (the full name stays in VoiceOver and the popover).</p>
+<div class="states" id="v5"></div>
+</main>
+
+<script>
+const S = [
+  {k:"Comfortable", pct:35, pace:48, reset:"Fri", sess:22, tone:"", fc:"lasts", which:"W"},
+  {k:"Busy session", pct:61, pace:40, reset:"4 pm", sess:61, week:35, tone:"", fc:"lasts", which:"S", busy:true},
+  {k:"Near limit", pct:86, pace:62, reset:"Fri", sess:30, tone:"w", fc:"runs out Thu", which:"W"},
+  {k:"At limit", pct:100, pace:70, reset:"42m", sess:100, tone:"c", fc:"back 4 pm", which:"S", limit:true},
+];
+function ring(p, pace, cls){
+  const r=6.5, c=2*Math.PI*r, a=Math.min(p,100)/100;
+  const t=(pace/100)*2*Math.PI - Math.PI/2, x1=8+4.6*Math.cos(t), y1=8+4.6*Math.sin(t), x2=8+8.4*Math.cos(t), y2=8+8.4*Math.sin(t);
+  return `<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="${r}" fill="none" stroke="var(--mb-track)" stroke-width="2.4"/>
+  <circle cx="8" cy="8" r="${r}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="${c*a} ${c}" transform="rotate(-90 8 8)" class="${cls}"/>
+  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mb-ink)" stroke-width="1.3" stroke-linecap="round" opacity=".75"/></svg>`;
+}
+function bars(top, bottom, which){
+  const w=18;
+  return `<svg width="${w}" height="12" viewBox="0 0 ${w} 12"><rect x="0" y="1" width="${w}" height="3.2" rx="1.6" fill="var(--mb-track)"/><rect x="0" y="1" width="${w*Math.min(top,100)/100}" height="3.2" rx="1.6" fill="currentColor" opacity="${which==='S'?1:.55}"/>
+  <rect x="0" y="7.5" width="${w}" height="3.2" rx="1.6" fill="var(--mb-track)"/><rect x="0" y="7.5" width="${w*Math.min(bottom,100)/100}" height="3.2" rx="1.6" fill="currentColor" opacity="${which==='W'?1:.55}"/></svg>`;
+}
+function pill(p, live, cls){
+  const w=34, fill=(w-4)*Math.min(p,100)/100;
+  return `<span style="position:relative;display:inline-flex"><svg width="${w}" height="15" viewBox="0 0 ${w} 15"><rect x=".75" y=".75" width="${w-1.5}" height="13.5" rx="6.75" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+  <rect x="2" y="2" width="${fill}" height="11" rx="5.5" fill="currentColor" opacity=".28" class="${cls}"/></svg>
+  <span style="position:absolute;inset:0;display:grid;place-items:center;font-size:9.5px;font-weight:700" class="${cls}">${p}%</span>
+  ${live?'<span style="position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--live);box-shadow:0 0 0 1.5px var(--mb)"></span>':''}</span>`;
+}
+const wrap = inner => `<div class="bar"><span class="x">Wi‑Fi</span><span class="si">${inner}</span><span class="x">Thu 7:12</span></div>`;
+const render = (id, f) => document.getElementById(id).innerHTML = S.map(s => `<div><div class="lbl">${s.k}</div>${wrap(f(s))}</div>`).join("");
+
+render("v1", s => `${ring(s.pct, s.pace, s.tone)}<span class="nm">Claude Island</span><span class="${s.tone}">${s.limit?"Limit":s.pct+"%"}</span><span class="dim">· ${s.reset}</span>`);
+render("v2", s => `${bars(s.sess, s.week ?? s.pct, s.which)}<span class="nm">Claude Island</span><span class="${s.tone}">${s.which} ${s.limit?"Limit":s.pct+"%"}</span>`);
+render("v3", s => `${pill(s.pct, s.busy || s.k==="Comfortable", s.tone)}<span class="nm">Claude Island</span>`);
+render("v4", s => `${ring(s.pct, s.pace, s.tone)}<span class="nm">Claude Island</span><span class="${s.tone}">${s.limit?"Limit":s.pct+"%"}</span><span class="${s.fc.startsWith('runs')?'w':'dim'}">· ${s.fc}</span>`);
+render("v5", s => `<span style="display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;background:var(--mb-ink);color:var(--mb);font-size:8.5px;font-weight:800;letter-spacing:-.02em">CI</span>${ring(s.pct, s.pace, s.tone)}<span class="${s.tone}">${s.limit?"Limit":s.pct+"%"}</span>`);
+</script>
+</body>
+</html>

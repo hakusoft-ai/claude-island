@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Token Monitor — Mockup 5 · Island</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23ff6a3d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --display:'Bricolage Grotesque', 'Avenir Next', system-ui, sans-serif;
+  --body:'Hanken Grotesk', 'Avenir Next', system-ui, sans-serif;
+  --mono:'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --page:#e9e6df; --strip:#f7f5f0; --strip-line:rgba(30,25,15,.10);
+  --ink:#15151a; --ink2:#55576a; --ink3:#9597a6;
+  --card:#ffffff; --card2:#f4f2ee; --line:rgba(25,20,40,.08);
+  --pop:rgba(250,249,246,.84); --win:#fbfaf7; --side:#f0eee9;
+  --menubar:rgba(255,255,255,.42); --menubar-ink:#111;
+  --wall:radial-gradient(1200px 700px at 12% 110%, #ffb58a 0%, transparent 60%),
+         radial-gradient(900px 600px at 95% 0%, #9fd8ff 0%, transparent 55%),
+         radial-gradient(700px 500px at 55% 60%, #ffe2c4 0%, transparent 70%),
+         linear-gradient(160deg,#f6dcc8,#c9dff2);
+  --shadow:0 30px 80px -20px rgba(40,30,20,.35), 0 0 0 .5px rgba(0,0,0,.12);
+  --accent:#ff7a3d;
+  --spring:cubic-bezier(.34,1.45,.55,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --page:#0d0d11; --strip:#16161c; --strip-line:rgba(255,255,255,.08);
+    --ink:#f2f2f5; --ink2:#a4a6b6; --ink3:#6b6d7c;
+    --card:#1d1d24; --card2:#24242c; --line:rgba(255,255,255,.07);
+    --pop:rgba(26,26,32,.84); --win:#1a1a20; --side:#15151a;
+    --menubar:rgba(10,10,14,.35); --menubar-ink:#f5f5f5;
+    --wall:radial-gradient(1100px 700px at 10% 110%, #5a2a1c 0%, transparent 60%),
+           radial-gradient(900px 600px at 95% 0%, #123a5c 0%, transparent 55%),
+           radial-gradient(700px 500px at 55% 60%, #241a33 0%, transparent 70%),
+           linear-gradient(160deg,#121018,#0b1420);
+    --shadow:0 30px 80px -20px rgba(0,0,0,.7), 0 0 0 .5px rgba(255,255,255,.12);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d11; --strip:#16161c; --strip-line:rgba(255,255,255,.08);
+  --ink:#f2f2f5; --ink2:#a4a6b6; --ink3:#6b6d7c;
+  --card:#1d1d24; --card2:#24242c; --line:rgba(255,255,255,.07);
+  --pop:rgba(26,26,32,.84); --win:#1a1a20; --side:#15151a;
+  --menubar:rgba(10,10,14,.35); --menubar-ink:#f5f5f5;
+  --wall:radial-gradient(1100px 700px at 10% 110%, #5a2a1c 0%, transparent 60%),
+         radial-gradient(900px 600px at 95% 0%, #123a5c 0%, transparent 55%),
+         radial-gradient(700px 500px at 55% 60%, #241a33 0%, transparent 70%),
+         linear-gradient(160deg,#121018,#0b1420);
+  --shadow:0 30px 80px -20px rgba(0,0,0,.7), 0 0 0 .5px rgba(255,255,255,.12);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:14px/1.4 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- control strip ---------- */
+.strip{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 20px;background:var(--strip);border-bottom:1px solid var(--strip-line)}
+.strip .brand{display:flex;align-items:center;gap:8px;font:800 15px var(--display);letter-spacing:-.01em;margin-right:6px}
+.strip .brand small{font:500 11px var(--mono);color:var(--ink3);letter-spacing:.02em}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl > span{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.seg{display:inline-flex;background:var(--card2);border-radius:9px;padding:2px;gap:1px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--line)}
+.seg button:hover:not(.on){color:var(--ink)}
+
+/* ---------- stage (scaled mock desktop) ---------- */
+.stage-wrap{padding:22px 20px 40px;display:flex;justify-content:center}
+.stage-box{position:relative;width:1280px;height:800px;transform-origin:top left}
+.stage{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:var(--wall);box-shadow:var(--shadow);isolation:isolate}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.6'/></svg>")}
+.caption{max-width:1280px;margin:0 auto;padding:0 20px 30px;color:var(--ink3);font-size:12.5px}
+
+/* menu bar */
+.menubar{position:absolute;top:0;left:0;right:0;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--menubar);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);color:var(--menubar-ink);font-size:13px;z-index:5}
+.mb-left,.mb-right{display:flex;align-items:center;gap:18px}
+.mb-left b{font-weight:700}
+.mb-glyph{width:14px;height:14px;border-radius:4px;background:currentColor;opacity:.85;transform:rotate(45deg) scale(.8)}
+.mb-right .sys{opacity:.85;font-variant-numeric:tabular-nums}
+.sys-icon{display:inline-block;width:18px;height:11px;border:1.4px solid currentColor;border-radius:3px;position:relative;opacity:.85}
+.sys-icon::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+.status{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;border:0;background:transparent;font:600 12.5px var(--body);font-variant-numeric:tabular-nums;color:inherit}
+.status.open,.status:hover{background:rgba(127,127,127,.25)}
+.status .mini{display:flex;gap:2px;align-items:flex-end;height:14px}
+.status .mini i{width:4px;border-radius:2px;background:rgba(127,127,127,.35);height:14px;position:relative;overflow:hidden}
+.status .mini i b{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--c2),var(--c1))}
+.status.dim{opacity:.55}
+
+/* notch */
+.notch{position:absolute;top:0;left:50%;width:200px;height:32px;margin-left:-100px;background:#000;border-radius:0 0 12px 12px;z-index:20}
+
+/* ---------- liquid ---------- */
+.liquid{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.liquid .fill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p) * 1%);background:linear-gradient(to top,var(--c2),var(--c1));transition:height 1.1s var(--spring)}
+.liquid .wave{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:9px;fill:var(--c1);animation:wave 3.2s linear infinite}
+.liquid .wave.w2{opacity:.45;animation-duration:5.5s;animation-direction:reverse;height:11px}
+@keyframes wave{to{transform:translateX(-50%)}}
+.orb{position:relative;width:18px;height:18px;border-radius:50%;background:rgba(127,127,127,.25);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);flex:none;overflow:hidden}
+.orb .liquid .wave{height:4px}
+.orb .liquid .wave.w2{height:5px}
+.orb.lg{width:26px;height:26px}
+.orb.xl{width:64px;height:64px}
+.orb.xl .liquid .wave{height:8px}
+.orb.empty{background:transparent;box-shadow:inset 0 0 0 1.6px currentColor;opacity:.6}
+.orb.warn{background:#ffb020;box-shadow:none}
+.orb.warn::after{content:"!";position:absolute;inset:0;display:grid;place-items:center;font:800 11px var(--body);color:#1a1200}
+.orb.loading{background:conic-gradient(from 0deg,transparent 0 60%,currentColor);animation:spin 1s linear infinite;-webkit-mask:radial-gradient(circle,transparent 5px,#000 5.5px);mask:radial-gradient(circle,transparent 5px,#000 5.5px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- island ---------- */
+.island{position:absolute;top:0;left:50%;z-index:30;width:344px;height:32px;transform:translateX(-50%);background:#000;color:#fff;border-radius:0 0 16px 16px;
+  transition:width .55s var(--spring),height .55s var(--spring),border-radius .45s ease,box-shadow .4s;overflow:hidden;cursor:pointer;--c1:#ff9a3c;--c2:#ff5f3c}
+.island.expanded{width:640px;height:322px;border-radius:0 0 34px 34px;box-shadow:0 24px 60px -10px rgba(0,0,0,.55)}
+.island.moment{width:470px;height:84px;border-radius:0 0 30px 30px;box-shadow:0 18px 40px -10px rgba(0,0,0,.5)}
+.island.hot:not(.expanded){animation:breathe 2.6s ease-in-out infinite}
+.island.hit:not(.expanded){animation:breathe-hit 1.8s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(255,80,60,0)}50%{box-shadow:0 4px 22px 2px rgba(255,80,60,.55)}}
+@keyframes breathe-hit{0%,100%{box-shadow:0 0 0 0 rgba(255,40,80,0)}50%{box-shadow:0 4px 26px 4px rgba(255,40,80,.75)}}
+.island.off{opacity:0;pointer-events:none}
+.i-layer{position:absolute;inset:0;transition:opacity .25s ease, transform .45s var(--spring);opacity:0;pointer-events:none}
+.island:not(.expanded):not(.moment) .i-compact{opacity:1;pointer-events:auto}
+.island.expanded .i-expanded{opacity:1;pointer-events:auto;transition-delay:.12s}
+.island.moment .i-moment{opacity:1;pointer-events:auto;transition-delay:.15s}
+.island:not(.expanded) .i-expanded{transform:scale(.92) translateY(-20px)}
+.island:not(.moment) .i-moment{transform:scale(.9) translateY(-10px)}
+
+.i-compact{display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 12px}
+.i-compact .wing{display:flex;align-items:center;gap:7px;width:62px}
+.i-compact .wing.r{justify-content:flex-end;font:700 13.5px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.i-compact .wing.r small{font:500 9.5px var(--mono);color:rgba(255,255,255,.5);margin-right:1px;letter-spacing:.03em}
+.i-compact .wing .tag{font:500 9.5px var(--mono);color:rgba(255,255,255,.55);letter-spacing:.04em}
+.grad-text{background:linear-gradient(100deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.i-expanded{padding:0 16px 14px}
+.i-head{height:34px;display:flex;align-items:center;justify-content:space-between;font:500 10.5px var(--mono);color:rgba(255,255,255,.5);letter-spacing:.05em;padding:0 4px}
+.i-head .l{display:flex;align-items:center;gap:8px}
+.i-head .l b{font:800 13px var(--display);letter-spacing:-.01em;color:#fff;text-transform:none}
+.i-head .badge{padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);text-transform:uppercase;font-size:9.5px}
+.i-head .r{display:flex;align-items:center;gap:8px}
+.i-head .pin{width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#fff}
+.i-head .pin.on{background:#fff;color:#000}
+.bento{display:grid;gap:8px;margin-top:8px;height:226px}
+.bento.n1{grid-template-columns:1fr;grid-template-rows:1fr}
+.bento.n2{grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr}
+.bento.n2 .tile:nth-child(1){grid-column:span 3;grid-row:span 2}
+.bento.n2 .tile:nth-child(2){grid-column:span 2;grid-row:span 2}
+.bento.n3{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.bento.n3 .tile:nth-child(1){grid-column:span 2;grid-row:span 2}
+.bento.n3 .tile:nth-child(n+2){grid-column:span 2}
+.bento.n4{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.bento.n4 .tile:nth-child(1){grid-column:span 2;grid-row:span 2}
+.bento.n4 .tile:nth-child(2){grid-column:span 2}
+.i-foot{margin-top:9px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.62);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.i-foot svg{flex:none}
+
+/* tiles (shared) */
+.tile{position:relative;border-radius:20px;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;
+  animation:tileIn .5s var(--spring) both}
+.tile:nth-child(2){animation-delay:.04s}.tile:nth-child(3){animation-delay:.08s}.tile:nth-child(4){animation-delay:.12s}
+@keyframes tileIn{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.island .tile{background:#141418;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.island .tile.hero .liquid{opacity:.92}
+.t-top{display:flex;align-items:center;gap:6px;position:relative;font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.t-top .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--h1),var(--h2));flex:none}
+.island .t-top{color:rgba(255,255,255,.62)}
+.t-num{position:relative;font:800 32px/0.95 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.t-num small{font-size:.48em;font-weight:600;letter-spacing:0;margin-left:2px;opacity:.75}
+.t-num .of{font:500 11px var(--body);letter-spacing:0;opacity:.6;margin-left:4px}
+.tile.hero .t-num{font-size:68px}
+.t-meta{position:relative;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.island .t-meta{color:rgba(255,255,255,.65)}
+.island .tile.hero .t-meta{color:rgba(255,255,255,.92)}
+.t-bar{position:relative;height:5px;border-radius:5px;background:rgba(127,127,127,.22);overflow:hidden;margin:6px 0 2px}
+.t-bar b{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 1s var(--spring)}
+.tile.hit .t-num{font-size:40px}
+.tile.hero.hit .t-num{font-size:54px}
+.tile .hitlabel{font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#ff4d6d;position:relative}
+.tile.hot.hero{animation:tileIn .5s var(--spring) both, heat 2.6s ease-in-out .6s infinite}
+@keyframes heat{50%{box-shadow:inset 0 0 0 1.5px rgba(255,90,70,.7),0 0 26px -4px rgba(255,70,70,.6)}}
+.weekstrip{position:relative;display:flex;gap:4px;align-items:flex-end;height:30px;margin-top:4px}
+.weekstrip i{flex:1;border-radius:3px;background:rgba(255,255,255,.28);position:relative}
+.weekstrip i.today{background:#fff}
+.weekstrip i.future{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.weeklabels{position:relative;display:flex;gap:4px;font:500 8.5px var(--mono);opacity:.7}
+.weeklabels span{flex:1;text-align:center}
+.ring{position:relative;flex:none}
+.ring circle{fill:none}
+.ring .trk{stroke:rgba(127,127,127,.22)}
+.ring .val{stroke-linecap:round;transition:stroke-dashoffset 1s var(--spring)}
+
+/* shimmer + overlays */
+.sk{background:linear-gradient(100deg,rgba(127,127,127,.12) 30%,rgba(127,127,127,.26) 50%,rgba(127,127,127,.12) 70%);background-size:300% 100%;animation:sk 1.4s linear infinite;border-radius:8px}
+@keyframes sk{from{background-position:100% 0}to{background-position:-50% 0}}
+.island .tile.skel{background:#121216}
+.stale .tile{filter:grayscale(.85);opacity:.55}
+.ribbon{position:absolute;left:16px;right:16px;bottom:44px;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(100deg,#ffb020,#ff7a1a);color:#1d1100;font-weight:600;font-size:13px;box-shadow:0 10px 30px -8px rgba(255,140,30,.6)}
+.ribbon button{margin-left:auto;border:0;background:#1d1100;color:#fff;padding:7px 12px;border-radius:12px;font-weight:600;font-size:12px}
+
+/* moment */
+.i-moment{display:flex;align-items:center;gap:14px;padding:30px 20px 0 18px}
+.i-moment .m-txt{flex:1;min-width:0}
+.i-moment .m-t{font:800 17px var(--display);letter-spacing:-.01em;white-space:nowrap}
+.i-moment .m-s{font-size:12px;color:rgba(255,255,255,.66);white-space:nowrap}
+.i-moment .m-r{font:800 26px var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.i-moment .m-btn{border:0;padding:8px 14px;border-radius:14px;background:#fff;color:#000;font-weight:700;font-size:12.5px}
+.drain .liquid .fill{animation:drain 2.2s var(--spring) .3s both}
+@keyframes drain{from{height:100%}to{height:2%}}
+
+/* moments palette */
+.palette{position:absolute;left:24px;bottom:96px;z-index:25;width:262px;padding:14px;border-radius:20px;background:var(--pop);backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);box-shadow:var(--shadow)}
+.palette h4{margin:0 0 2px;font:800 15px var(--display);letter-spacing:-.01em}
+.palette p{margin:0 0 10px;font-size:11.5px;color:var(--ink2)}
+.palette .mbtn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:7px 8px;border-radius:11px;text-align:left;font-size:12.5px;font-weight:500}
+.palette .mbtn:hover{background:var(--card2)}
+.palette .mbtn i{width:10px;height:10px;border-radius:50%;flex:none}
+.palette .mbtn kbd{margin-left:auto;font:500 10px var(--mono);color:var(--ink3)}
+.palette hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.palette .row{display:flex;gap:6px}
+.palette .row button{flex:1;border:1px solid var(--line);background:var(--card);padding:6px;border-radius:10px;font-size:12px;font-weight:600}
+.palette .row button.on{background:var(--ink);color:var(--page)}
+
+/* ---------- popover ---------- */
+.popover{position:absolute;top:38px;right:118px;width:400px;z-index:25;border-radius:22px;padding:16px;background:var(--pop);backdrop-filter:blur(40px) saturate(1.7);-webkit-backdrop-filter:blur(40px) saturate(1.7);box-shadow:var(--shadow);
+  transform-origin:top right;animation:popIn .45s var(--spring) both}
+@keyframes popIn{from{opacity:0;transform:scale(.9) translateY(-8px)}}
+.p-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.avatar{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:800 14px var(--display);color:#fff;background:linear-gradient(135deg,#ff8a4c,#ff4f7b)}
+.p-id{min-width:0;flex:1}
+.p-id b{display:block;font-size:14px}
+.p-id span{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-badge{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:20px;background:var(--ink);color:var(--page);white-space:nowrap}
+.mini-seg{display:inline-flex;border-radius:9px;background:var(--card2);padding:2px;border:1px solid var(--line)}
+.mini-seg button{border:0;background:transparent;width:26px;height:22px;border-radius:7px;display:grid;place-items:center;color:var(--ink3)}
+.mini-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.pbento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pbento .tile{background:var(--card);box-shadow:0 0 0 1px var(--line),0 6px 16px -10px rgba(0,0,0,.25);min-height:118px;padding:14px 16px}
+.pbento .tile.hero{grid-column:span 2;min-height:178px}
+.pbento .tile.wide{grid-column:span 2;min-height:96px}
+.pbento .tile .liquid{opacity:.2}
+:root[data-theme="dark"] .pbento .tile .liquid{opacity:.32}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pbento .tile .liquid{opacity:.32}}
+.pbento .t-top{color:var(--ink2)}
+.pbento .t-meta{color:var(--ink2)}
+.pbento .tile.hero .t-num{font-size:84px}
+.pbento .tile .t-num{font-size:40px}
+.pbento .t-num.grad-text{padding-right:4px}
+.pbento .weekstrip i{background:rgba(127,127,127,.3)}
+.pbento .weekstrip i.today{background:linear-gradient(to top,var(--c2),var(--c1))}
+.pbento .weekstrip i.future{background:transparent;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.tile .ring-row{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.pace{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:16px;background:var(--card2);font-size:12.5px;color:var(--ink2)}
+.pace b{color:var(--ink);font-weight:600}
+.pace .pi{width:22px;height:22px;border-radius:8px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff}
+.p-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--ink2)}
+.p-foot .l{display:flex;align-items:center;gap:6px}
+.iconbtn{border:0;background:transparent;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}
+.iconbtn:hover{background:var(--card2);color:var(--ink)}
+.iconbtn.spin svg{animation:spin .8s linear}
+.p-foot .r{display:flex;gap:4px}
+.textbtn{border:0;background:transparent;padding:5px 10px;border-radius:9px;font-size:12.5px;font-weight:500;color:var(--ink2)}
+.textbtn:hover{background:var(--card2);color:var(--ink)}
+.banner{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:16px;margin-bottom:10px;background:linear-gradient(100deg,#ffb020,#ff7a1a);color:#1d1100;font-size:12.5px;font-weight:600}
+.banner button{margin-left:auto;border:0;background:#1d1100;color:#fff;border-radius:11px;padding:6px 11px;font-weight:600;font-size:12px}
+.banner.red{background:linear-gradient(100deg,#ff5a5f,#ff2d6f);color:#fff}
+.banner.red button{background:#fff;color:#b0002a}
+.cta{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 14px 18px;gap:10px}
+.cta h3{margin:4px 0 0;font:800 24px var(--display);letter-spacing:-.02em}
+.cta p{margin:0;color:var(--ink2);font-size:13px;max-width:290px}
+.btn{border:0;border-radius:14px;padding:10px 18px;font-weight:700;font-size:13.5px;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;gap:8px}
+.btn.grad{background:linear-gradient(100deg,#ff8a4c,#ff4f7b);color:#fff;box-shadow:0 10px 24px -10px rgba(255,90,90,.8)}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.pbento .tile.skel{min-height:118px}
+
+/* ---------- windows ---------- */
+.window{position:absolute;z-index:22;background:var(--win);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;animation:popIn .45s var(--spring) both;transform-origin:top center}
+.traffic{display:flex;gap:8px;padding:14px 16px}
+.traffic i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.traffic i:nth-child(2){background:#febc2e}.traffic i:nth-child(3){background:#28c840}
+.settings{left:210px;top:84px;width:860px;height:580px;display:grid;grid-template-columns:230px 1fr}
+.s-side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.s-search{margin:2px 12px 10px;display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink3)}
+.s-search input{border:0;background:transparent;outline:0;font:inherit;font-size:13px;color:var(--ink);width:100%}
+.s-nav{overflow:auto;padding:0 8px 12px;flex:1}
+.s-group{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:12px 10px 4px}
+.s-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:7px 10px;border-radius:9px;font-size:13px;font-weight:500;text-align:left;color:var(--ink)}
+.s-item:hover{background:rgba(127,127,127,.1)}
+.s-item.on{background:var(--ink);color:var(--page)}
+.s-item .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
+.s-item mark{background:rgba(255,170,40,.45);color:inherit;border-radius:3px}
+.s-empty{padding:16px 12px;font-size:12.5px;color:var(--ink3)}
+.s-main{overflow:auto;padding:24px 32px 32px;min-height:0}
+.s-main h2{margin:0 0 4px;font:800 28px var(--display);letter-spacing:-.025em}
+.s-main .sub{margin:0 0 20px;color:var(--ink2);font-size:13px}
+.s-card{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line);margin-bottom:14px}
+.s-card h5{margin:0;padding:12px 16px 0;font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.s-row{display:flex;align-items:center;gap:16px;padding:12px 16px;border-top:1px solid var(--line)}
+.s-card h5 + .s-row,.s-card .s-row:first-child{border-top:0}
+.s-row .lbl{flex:1;min-width:0}
+.s-row .lbl b{display:block;font-size:13.5px;font-weight:600}
+.s-row .lbl span{display:block;font-size:12px;color:var(--ink2)}
+.s-row.disabled{opacity:.45}
+.toggle{width:38px;height:22px;border-radius:22px;border:0;background:rgba(127,127,127,.35);position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s var(--spring)}
+.toggle.on{background:linear-gradient(100deg,#ff8a4c,#ff4f7b)}
+.toggle.on::after{transform:translateX(16px)}
+.s-row .seg button{font-size:12px;padding:4px 9px}
+.select{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:500}
+.styles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px}
+.stylecard{border:0;background:var(--card2);border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.stylecard.on{box-shadow:0 0 0 2px #ff6a4c}
+.stylecard .prev{height:26px;padding:0 10px;border-radius:7px;background:rgba(127,127,127,.18);display:flex;align-items:center;gap:6px;font:600 12px var(--body)}
+.chips{display:flex;gap:6px}
+.chip{border:0;padding:4px 10px;border-radius:20px;font:600 11.5px var(--mono);background:var(--card2);color:var(--ink3);box-shadow:0 0 0 1px var(--line)}
+.chip.on{background:linear-gradient(100deg,var(--c1),var(--c2));color:#fff;box-shadow:none}
+.profile{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.profile .avatar{width:32px;height:32px;border-radius:10px;font-size:13px}
+.profile.dim .avatar{background:linear-gradient(135deg,#66c2ff,#3d6bff)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#28c840;display:inline-block;margin-right:6px}
+.status-dot.amber{background:#ffb020}.status-dot.grey{background:#9a9aa8}
+.hist{padding:8px 16px 16px}
+.hist-row{display:grid;grid-template-columns:120px 1fr 48px;align-items:center;gap:12px;padding:8px 0}
+.hist-row .bars{display:flex;gap:4px;align-items:flex-end;height:38px}
+.hist-row .bars i{flex:1;border-radius:4px 4px 2px 2px;background:linear-gradient(to top,var(--c2),var(--c1));opacity:.85}
+.hist-row span{font-size:12.5px;font-weight:600}
+.hist-row em{font-style:normal;font:500 11px var(--mono);color:var(--ink2);text-align:right}
+.about{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 10px;gap:8px}
+.about .word{font:800 64px var(--display);letter-spacing:-.05em;line-height:1}
+.island-prev{display:flex;justify-content:center;padding:18px;background:linear-gradient(160deg,#1b1b22,#0b0b0e);border-radius:16px 16px 0 0}
+.island-prev .pill{position:relative;width:300px;height:30px;background:#000;border-radius:0 0 15px 15px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#fff;font:700 12.5px var(--display);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+
+/* sign-in window */
+.signin{left:50%;top:120px;width:540px;margin-left:-270px;min-height:480px;display:flex;flex-direction:column}
+.si-body{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 44px 28px}
+.si-body h2{margin:18px 0 6px;font:800 30px/1.05 var(--display);letter-spacing:-.03em}
+.si-body p{margin:0 0 18px;color:var(--ink2);font-size:13.5px;max-width:380px}
+.si-steps{display:flex;gap:6px;justify-content:center;margin-top:auto;padding-top:18px}
+.si-steps button{border:0;width:28px;height:6px;border-radius:6px;background:rgba(127,127,127,.25);padding:0}
+.si-steps button.on{background:linear-gradient(90deg,#ff8a4c,#ff4f7b);width:44px}
+.assure{display:grid;gap:8px;text-align:left;margin-top:18px;width:100%}
+.assure div{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink2)}
+.assure svg{flex:none;margin-top:1px;color:#2bb673}
+.wait-orb{position:relative;width:96px;height:96px;margin-top:10px}
+.wait-orb .ringspin{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#ff8a4c,#ff4f7b,#3d6bff,#2fd3ff,#ff8a4c);animation:spin 2.4s linear infinite;-webkit-mask:radial-gradient(circle,transparent 42px,#000 43px);mask:radial-gradient(circle,transparent 42px,#000 43px)}
+.wait-orb .core{position:absolute;inset:14px;border-radius:50%;background:#000;display:grid;place-items:center;color:#fff;font:800 13px var(--display)}
+.urlbox{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--card2);font:500 12px var(--mono);color:var(--ink2);margin-bottom:12px;max-width:100%}
+.found{width:100%;display:grid;gap:6px;margin:4px 0 18px}
+.found div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--card2);font-size:13px;text-align:left}
+.found div i{width:10px;height:10px;border-radius:50%}
+.found div em{margin-left:auto;font-style:normal;font:500 11px var(--mono);color:var(--ink2)}
+
+/* dock */
+.dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:9px;padding:8px 10px;border-radius:22px;background:var(--menubar);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 0 0 .5px rgba(255,255,255,.3);z-index:4}
+.dock i{width:46px;height:46px;border-radius:12px;display:block}
+.desk-note{position:absolute;right:28px;bottom:96px;z-index:3;font:500 11px var(--mono);color:var(--menubar-ink);opacity:.55;text-align:right;letter-spacing:.03em}
+.t-top .tl{overflow:hidden;text-overflow:ellipsis}
+.t-meta span{overflow:hidden;text-overflow:ellipsis}
+.t-num{white-space:nowrap}
+.tile:not(.hero) .t-num .of{font-size:10.5px}
+.pbento .tile:not(.hero) .t-num{font-size:36px}
+.island .tile.hero .hitlabel{color:#fff;background:rgba(0,0,0,.28);padding:2px 7px;border-radius:7px}
+.island .tile .t-top{min-width:0}
+.s-row .lbl span.status-dot{display:inline-block}
+.weeklabels{margin-bottom:6px}
+.island .tile.hero .t-top{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs"></defs></svg>
+
+<header class="strip" aria-label="Mockup controls">
+  <div class="brand"><span class="orb lg" id="brandOrb" style="--c1:#ffb347;--c2:#ff5f3c;--p:62"></span>Claude Token Monitor <small>MOCKUP 5 · ISLAND</small></div>
+  <div class="ctl"><span>Plan</span><div class="seg" data-ctl="plan"></div></div>
+  <div class="ctl"><span>State</span><div class="seg" data-ctl="st"></div></div>
+  <div class="ctl"><span>Surface</span><div class="seg" data-ctl="surface"></div></div>
+  <div class="ctl"><span>Theme</span><div class="seg" data-ctl="theme"></div></div>
+</header>
+
+<div class="stage-wrap" id="wrap">
+  <div class="stage-box" id="box">
+    <div class="stage" id="stage">
+      <div class="menubar">
+        <div class="mb-left"><span class="mb-glyph"></span><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div>
+        <div class="mb-right">
+          <button class="status" id="status" aria-label="Claude Token Monitor status item"></button>
+          <span class="sys"><span class="sys-icon"></span></span>
+          <span class="sys">Wi-Fi</span>
+          <span class="sys" id="clock">Thu Nov 19  10:46</span>
+        </div>
+      </div>
+      <div class="notch"></div>
+      <div class="island" id="island" role="button" tabindex="0" aria-label="Dynamic Island">
+        <div class="i-layer i-compact" id="iCompact"></div>
+        <div class="i-layer i-expanded" id="iExpanded"></div>
+        <div class="i-layer i-moment" id="iMoment"></div>
+      </div>
+      <div id="surface"></div>
+      <div class="dock" aria-hidden="true"></div>
+      <div class="desk-note" id="deskNote"></div>
+    </div>
+  </div>
+</div>
+<p class="caption">Mockup 5 — "Island". The notch is the hero surface: a black pill with a liquid fill that springs open into a bento grid, one tile per usage window the account reports; the most urgent window always gets the big tile. The popover reuses the same tiles in a lighter, roomier layout. Status-item wordmark: <b>tide</b>.</p>
+
+<script>
+/* ================= data ================= */
+const WIN = {
+  session:{label:'5-hour session', tl:'5-hour session', short:'5h',  h:['#ffc04a','#ff6a3d']},
+  weekly: {label:'Weekly · all models', tl:'Weekly · all', short:'wk', h:['#3ee6ff','#3d6bff']},
+  fable:  {label:'Weekly · Fable', tl:'Fable · weekly', short:'fb', h:['#ff6bd5','#ff2f74']},
+  opus:   {label:'Weekly · Opus', tl:'Opus · weekly', short:'op', h:['#b9f26a','#18b97a']},
+  credits:{label:'Extra usage', tl:'Extra usage', short:'$', h:['#ffe066','#f5a623']},
+};
+const HOT = ['#ff9a3c','#ff2d55'];
+const H = 3600, D = 86400;
+const PLANS = {
+  pro:{name:'Pro', email:'sam@northwind.dev', windows:[
+    {k:'session', pct:42, reset:'resets in 2h 14m', secs:2*H+14*60},
+    {k:'weekly', pct:31, reset:'resets Mon 9:00', secs:3*D+22*H+14*60}]},
+  max:{name:'Max 20x', email:'sam@northwind.dev', windows:[
+    {k:'session', pct:38, reset:'resets in 3h 02m', secs:3*H+2*60},
+    {k:'weekly', pct:57, reset:'resets Thu 9:00', secs:6*D+22*H},
+    {k:'fable', pct:72, reset:'resets Thu 9:00', secs:6*D+22*H},
+    {k:'opus', pct:24, reset:'resets Thu 9:00', secs:6*D+22*H}]},
+  ultimate:{name:'Ultimate', email:'sam@northwind.dev', weeklyOnly:true, windows:[
+    {k:'weekly', pct:58, reset:'resets Mon 9:00', secs:3*D+22*H+14*60, days:[9,14,6,17,0,0,0]},
+    {k:'fable', pct:41, reset:'resets Mon 9:00', secs:3*D+22*H+14*60}]},
+  team:{name:'Team', email:'sam@acme.co', windows:[
+    {k:'session', pct:51, reset:'resets in 1h 47m', secs:H+47*60},
+    {k:'weekly', pct:34, reset:'resets Tue 9:00', secs:4*D+22*H},
+    {k:'credits', pct:37, amount:'$18.40', of:'of $50', reset:'renews Dec 1', secs:12*D}]},
+};
+const OVERRIDE = {
+  near:{pro:{session:91}, max:{fable:89, session:86}, ultimate:{weekly:92}, team:{session:88}},
+  hit:{pro:{session:100}, max:{fable:100, session:64}, ultimate:{weekly:100,fable:81}, team:{session:100, credits:62}},
+};
+const PACE = {
+  normal:{pro:'Comfortable pace. At this rate you\'ll use about <b>58%</b> of the week by Monday.',
+    max:'Fable is moving fastest. At this pace you\'ll hit the <b>Fable weekly limit Tue</b>, two days early.',
+    ultimate:'Weekly-only plan, nothing resets hourly. At this pace you\'ll finish the week near <b>81%</b>.',
+    team:'Session pace is steady. Extra usage only kicks in once a limit is reached.'},
+  near:{pro:'At this pace you\'ll hit the <b>session limit in about 25 min</b>.',
+    max:'Fable at 89%. At this pace you\'ll hit it <b>Sat</b>. Opus and Sonnet are still wide open.',
+    ultimate:'At this pace you\'ll hit the <b>weekly limit Sat</b>, two days before reset.',
+    team:'Session at 88%. Extra usage credits will cover you past the limit.'},
+  hit:{pro:'Session limit reached. Weekly allowance is fine, so you\'re back at full speed when the window resets.',
+    max:'Fable is paused until Thu 9:00. Other models keep working.',
+    ultimate:'Weekly limit reached. Everything resets <b>Mon 9:00</b>.',
+    team:'Session limit reached. <b>Extra usage is covering you</b> at $0.42 per 1k requests.'},
+};
+
+/* ================= state ================= */
+const S = {plan:'max', st:'normal', surface:'island', theme:'auto',
+  expanded:true, pinned:true, moment:null, view:'bars', pane:'refresh', q:'', signStep:0,
+  prefs:{menuStyle:'percent', islandOn:true, islandShow:'always', islandMeter:'auto', hoverExpand:true,
+    sessionInt:'1m', weeklyInt:'5m', adaptive:true, battery:true, wake:true, launch:true, openOn:'last',
+    resetNotif:true, accent:'vivid', thresholds:{}}};
+const T0 = Date.now();
+
+function data(){
+  const p = PLANS[S.plan], o = (OVERRIDE[S.st]||{})[S.plan]||{};
+  const ws = p.windows.map(w => ({...w, ...WIN[w.k], pct: o[w.k] ?? w.pct}));
+  let urgent = 0; ws.forEach((w,i)=>{ if (w.k!=='credits' && w.pct > ws[urgent].pct) urgent=i; });
+  const ordered = [ws[urgent], ...ws.filter((_,i)=>i!==urgent)];
+  return {plan:p, ws:ordered, urgent:ordered[0], pace:(PACE[S.st]||PACE.normal)[S.plan]};
+}
+const colors = w => w.pct>=85 && w.k!=='credits' ? HOT : w.h;
+const signedIn = () => S.st!=='signedout';
+
+/* ================= helpers ================= */
+const esc = s => String(s);
+const WAVE = '<path d="M0 5 Q15 0 30 5 T60 5 T90 5 T120 5 V12 H0Z"/>';
+const liquid = () => `<div class="liquid"><div class="fill"><svg class="wave w2" viewBox="0 0 120 12" preserveAspectRatio="none">${WAVE}</svg><svg class="wave" viewBox="0 0 120 12" preserveAspectRatio="none">${WAVE}</svg></div></div>`;
+const orb = (c, pct, cls='') => `<span class="orb ${cls}" style="--c1:${c[0]};--c2:${c[1]};--p:${Math.max(4,Math.min(pct,100))}">${liquid()}</span>`;
+function fmtCd(s){ s=Math.max(0,s);
+  if (s>=D) return `${Math.floor(s/D)}d ${Math.floor(s%D/H)}h`;
+  const h=Math.floor(s/H), m=Math.floor(s%H/60), x=s%60;
+  return `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`; }
+function fmtShort(s){ if (s>=D) return `${Math.floor(s/D)}d`; const h=Math.floor(s/H), m=Math.floor(s%H/60); return h? `${h}h ${String(m).padStart(2,'0')}m` : `${m}m`; }
+const cd = (secs, short) => `<span class="cd" data-s="${secs}" data-f="${short?'s':'l'}">${short?fmtShort(secs):fmtCd(secs)}</span>`;
+function ensureGrad(id, c){ if (document.getElementById(id)) return;
+  document.getElementById('gdefs').insertAdjacentHTML('beforeend',`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`); }
+function ring(pct, c, size=54, sw=7){ const id='g'+c.join('').replace(/#/g,''); ensureGrad(id,c);
+  const r=(size-sw)/2, L=2*Math.PI*r;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)"><circle class="trk" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${sw}"/><circle class="val" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${sw}" stroke="url(#${id})" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-Math.min(pct,100)/100)}"/></svg>`; }
+const ICON = {
+  refresh:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.8 4"/><path d="M12 1.5V4.3H9.2"/></svg>',
+  bars:'<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="3" width="12" height="2.4" rx="1.2"/><rect x="2" y="7" width="8" height="2.4" rx="1.2"/><rect x="2" y="11" width="10" height="2.4" rx="1.2"/></svg>',
+  rings:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5.5"/></svg>',
+  pace:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12 6.5 7.5l3 3L14 5"/><path d="M10.5 5H14v3.5"/></svg>',
+  pin:'<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M10 1l5 5-2 1-3 3 .5 3.5L9 15l-3-3-4 4-1-1 4-4-3-3 1.5-1.5L7 6l3-3z"/></svg>',
+  check:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"/></svg>',
+  search:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>',
+  ext:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2h5v5M14 2 7 9M12 10v4H2V4h4"/></svg>',
+};
+
+/* ================= tiles ================= */
+function weekStrip(w){
+  const days = w.days || [9,14,6,17,0,0,0], max=20, lab=['T','F','S','S','M','T','W'];
+  const today = days.findIndex(d=>d===0) - 1;
+  return `<div class="weekstrip">${days.map((d,i)=>`<i class="${i===today?'today':''} ${i>today?'future':''}" style="height:${i>today?100:Math.max(12,d/max*100)}%"></i>`).join('')}</div>
+    <div class="weeklabels">${['Fri','Sat','Sun','Mon','Tue','Wed','Thu'].map(x=>`<span>${x[0]}</span>`).join('')}</div>`;
+}
+function tile(w, {hero=false, where='island', wide=false}={}){
+  const c = colors(w), hit = w.pct>=100 && w.k!=='credits', hot = w.pct>=85 && !hit && w.k!=='credits';
+  const pct = Math.min(w.pct,100);
+  const isCred = w.k==='credits';
+  const style = `--c1:${c[0]};--c2:${c[1]};--h1:${w.h[0]};--h2:${w.h[1]};--p:${pct}`;
+  const gradNum = where==='pop' ? 'grad-text' : '';
+  let num;
+  if (hit) num = `<div class="t-num ${gradNum}">${cd(w.secs)}</div>`;
+  else if (isCred) num = `<div class="t-num ${gradNum}">${w.amount}<span class="of">${w.of}</span></div>`;
+  else num = `<div class="t-num ${gradNum}">${pct}<small>%</small></div>`;
+  let meta;
+  if (hit) meta = `<span>Limit reached</span><span>${w.reset.replace('resets in','back in')}</span>`;
+  else if (isCred && S.st==='hit') meta = `<span>Covering overage</span>`;
+  else meta = `<span>${w.reset}</span>${hero?`<span>${hot?'near limit':(PLANS[S.plan].weeklyOnly?'weekly-only plan · no 5-hour window':'')}</span>`:''}`;
+  const useRing = where==='pop' && S.view==='rings' && !hero;
+  const bar = hero ? '' : (useRing ? '' : `<div class="t-bar"><b style="width:${pct}%"></b></div>`);
+  const weekly = hero && PLANS[S.plan].weeklyOnly && !hit;
+  if (useRing){
+    return `<div class="tile ${hot?'hot':''} ${hit?'hit':''} ${wide?'wide':''}" style="${style}">
+      <div class="t-top"><span class="dot"></span><span class="tl">${w.tl}</span></div>
+      <div class="ring-row">${num}${ring(pct,c,52,7)}</div>
+      <div class="t-meta">${meta}</div></div>`;
+  }
+  return `<div class="tile ${hero?'hero':''} ${hot?'hot':''} ${hit?'hit':''} ${wide?'wide':''}" style="${style}">
+    ${hero ? liquid() : ''}
+    <div class="t-top"><span class="dot"></span><span class="tl">${hero?w.label:w.tl}</span>${hit?'<span class="hitlabel" style="margin-left:auto">limit hit</span>':''}</div>
+    ${num}${bar}
+    ${weekly ? weekStrip(w) : ''}
+    <div class="t-meta">${meta}</div></div>`;
+}
+function skelTiles(n, where){
+  return Array.from({length:n},(_,i)=>`<div class="tile skel ${i===0&&where==='pop'?'hero':''}">
+    <div class="sk" style="width:60%;height:10px"></div>
+    <div class="sk" style="width:${i===0?55:40}%;height:${i===0?(where==='pop'?64:52):26}px;border-radius:12px"></div>
+    <div class="sk" style="width:80%;height:8px"></div></div>`).join('');
+}
+
+/* ================= status item ================= */
+function renderStatus(){
+  const el = document.getElementById('status'), d = data(), u = d.urgent, c = colors(u);
+  el.classList.toggle('open', S.surface==='popover');
+  el.classList.toggle('dim', S.st==='signedout');
+  el.style.setProperty('--c1',c[0]); el.style.setProperty('--c2',c[1]);
+  if (S.st==='signedout'){ el.innerHTML = `<span class="orb empty"></span><span>tide</span>`; return; }
+  if (S.st==='loading'){ el.innerHTML = `<span class="orb loading"></span>`; return; }
+  if (S.st==='expired'){ el.innerHTML = `<span class="orb warn"></span><span>Sign in</span>`; return; }
+  const hit = u.pct>=100, st = S.prefs.menuStyle;
+  const o = orb(c, u.pct);
+  if (st==='icon') el.innerHTML = o;
+  else if (st==='percent') el.innerHTML = o + `<span>${hit? cd(u.secs,true) : u.pct+'%'}</span>`;
+  else if (st==='countdown') el.innerHTML = o + `<span>${cd(u.secs,true)}</span>`;
+  else el.innerHTML = `<span class="mini">${PLANS[S.plan].windows.map(w=>{ const ww=d.ws.find(x=>x.k===w.k), cc=colors(ww);
+      return `<i style="--c1:${cc[0]};--c2:${cc[1]}"><b style="height:${Math.min(ww.pct,100)}%"></b></i>`;}).join('')}</span>`;
+}
+
+/* ================= island ================= */
+function renderIsland(){
+  const isl = document.getElementById('island'), d = data(), u = d.urgent, c = colors(u);
+  const meterPref = S.prefs.islandMeter;
+  const shown = meterPref==='auto' ? u : (d.ws.find(w=>w.k===meterPref) || u);
+  const sc = colors(shown);
+  isl.style.setProperty('--c1', sc[0]); isl.style.setProperty('--c2', sc[1]);
+  const quietHide = S.prefs.islandShow==='active' && S.st==='normal' && u.pct<75 && !S.expanded && !S.moment;
+  isl.classList.toggle('off', !S.prefs.islandOn || quietHide);
+  isl.classList.toggle('expanded', S.expanded && !S.moment);
+  isl.classList.toggle('moment', !!S.moment);
+  isl.classList.toggle('hot', S.st==='near' || S.st==='expired');
+  isl.classList.toggle('hit', S.st==='hit');
+
+  // compact
+  let L, R;
+  if (S.st==='signedout'){ L = `<span class="orb empty"></span>`; R = `<span style="font-size:12px">Sign in</span>`; }
+  else if (S.st==='loading'){ L = `<span class="orb loading"></span>`; R = `<span class="tag">syncing</span>`; }
+  else if (S.st==='expired'){ L = `<span class="orb warn"></span>`; R = `<span style="font-size:12px;color:#ffb020">Sign in</span>`; }
+  else {
+    L = orb(sc, shown.pct) + `<span class="tag">${shown.short.toUpperCase()}</span>`;
+    R = shown.pct>=100 ? `<span class="grad-text">${cd(shown.secs,true)}</span>` :
+      `<small>${shown.k==='credits'?'':''}</small><span class="${shown.pct>=85?'grad-text':''}">${shown.k==='credits'?shown.amount:shown.pct+'%'}</span>`;
+  }
+  document.getElementById('iCompact').innerHTML = `<div class="wing">${L}</div><div class="wing r">${R}</div>`;
+
+  // expanded
+  const head = `<div class="i-head"><div class="l"><b>tide</b>${signedIn()?`<span class="badge">${d.plan.name}</span>`:''}</div>
+    <div class="r">${S.st==='signedout'?'not signed in':S.st==='loading'?'syncing…':S.st==='expired'?'updated 3h ago':'updated 12s ago'}<button class="pin ${S.pinned?'on':''}" data-act="pin" title="Pin open">${ICON.pin}</button></div></div>`;
+  let body;
+  if (S.st==='signedout'){
+    body = `<div class="bento n1"><div class="tile" style="--h1:#ff8a4c;--h2:#ff4f7b;align-items:center;justify-content:center;text-align:center;gap:10px">
+      <span class="orb xl" style="background:#1d1d22;--c1:#ffc04a;--c2:#ff4f7b;--p:0">${liquid()}</span>
+      <div style="font:800 22px var(--display);letter-spacing:-.02em">Your limits will live here</div>
+      <div style="font-size:12.5px;color:rgba(255,255,255,.6);max-width:330px">Sign in with your Claude account and tide fills this space with every window your plan has.</div>
+      <button class="btn grad" data-act="signin">Sign in with Claude</button></div></div>
+      <div class="i-foot">Nothing is tracked until you sign in.</div>`;
+  } else if (S.st==='loading'){
+    const n = d.ws.length;
+    body = `<div class="bento n${n}">${skelTiles(n,'island')}</div><div class="i-foot">Reading your plan and limits…</div>`;
+  } else {
+    body = `<div class="bento n${d.ws.length} ${S.st==='expired'?'stale':''}">${d.ws.map((w,i)=>tile(w,{hero:i===0})).join('')}</div>
+      ${S.st==='expired'?`<div class="ribbon">Session expired. Showing numbers from 3 hours ago.<button data-act="signin">Sign in again</button></div>`:''}
+      <div class="i-foot">${ICON.pace}<span>${d.pace.replace(/<[^>]+>/g,'')}</span></div>`;
+  }
+  document.getElementById('iExpanded').innerHTML = head + body;
+}
+
+/* moments */
+const MOMENTS = {
+  m75:()=>{ const w = data().ws.find(x=>x.k==='weekly') || data().ws[0];
+    return {c:w.h, p:75, t:`${w.k==='weekly'?'Weekly':w.label} crossed 75%`, s:'At this pace you\'ll hit the limit Sat', r:'75%'}; },
+  m90:()=>{ const w = data().ws[0];
+    return {c:HOT, p:90, t:`${w.label} at 90%`, s:'About 25 min left at this pace', r:'90%', hot:true}; },
+  limit:()=>{ const w = data().ws.find(x=>x.k==='session') || data().ws[0];
+    return {c:['#ff4d6d','#ff2d55'], p:100, t:`${w.k==='session'?'Session':w.label} limit reached`, s:`Resets ${w.k==='session'?'in':''} ${w.k==='session'?'':w.reset.replace('resets ','')}`.trim(), r:cd(w.k==='session'?w.secs:w.secs), hot:true}; },
+  fresh:()=>{ const fresh = PLANS[S.plan].weeklyOnly;
+    return {c:['#7dffb3','#18b97a'], p:0, t:'Fresh session', s: fresh?'Weekly window reset · 0% used':'5-hour window reset · full speed again', r:'0%', drain:true}; },
+  expired:()=>({c:['#ffd166','#ffb020'], p:0, t:'Sign in again', s:'Your Claude session expired', btn:'Sign in', warn:true}),
+};
+let momentTimer;
+function playMoment(key){
+  const m = MOMENTS[key]();
+  S.moment = key; clearTimeout(momentTimer);
+  const o = m.warn ? `<span class="orb warn lg"></span>` : `<span class="orb lg ${m.drain?'drain':''}" style="--c1:${m.c[0]};--c2:${m.c[1]};--p:${Math.max(m.p,4)}">${liquid()}</span>`;
+  document.getElementById('iMoment').innerHTML = `${o}<div class="m-txt"><div class="m-t">${m.t}</div><div class="m-s">${m.s}</div></div>
+    ${m.btn?`<button class="m-btn" data-act="signin">${m.btn}</button>`:`<div class="m-r" style="--c1:${m.c[0]};--c2:${m.c[1]}"><span class="grad-text">${m.r}</span></div>`}`;
+  renderIsland(); tick();
+  momentTimer = setTimeout(()=>{ S.moment=null; renderIsland(); }, 3600);
+}
+
+/* ================= popover ================= */
+function popover(){
+  const d = data();
+  const head = signedIn() ? `<div class="p-head"><div class="avatar">SR</div><div class="p-id"><b>Sam Rivera</b><span>${d.plan.email}</span></div>
+    <span class="plan-badge">${d.plan.name}</span>
+    <div class="mini-seg" role="group" aria-label="Meter style"><button class="${S.view==='bars'?'on':''}" data-view="bars" title="Bars">${ICON.bars}</button><button class="${S.view==='rings'?'on':''}" data-view="rings" title="Rings">${ICON.rings}</button></div></div>` : '';
+  let body;
+  if (S.st==='signedout'){
+    body = `<div class="cta"><span class="orb xl" style="--c1:#ffc04a;--c2:#ff4f7b;--p:0;background:var(--card2)">${liquid()}</span>
+      <h3>Watch your Claude limits rise and fall</h3>
+      <p>Sign in with your Claude account. tide reads every limit your plan has (session, weekly, Fable) and keeps the session alive for you.</p>
+      <button class="btn grad" data-act="signin">Sign in with Claude</button></div>`;
+  } else if (S.st==='loading'){
+    body = `<div class="pbento">${skelTiles(d.ws.length,'pop')}</div>`;
+  } else {
+    const n = d.ws.length;
+    const tiles = d.ws.map((w,i)=>tile(w,{hero:i===0, where:'pop', wide: i>0 && (n===2 || (n%2===0 && i===n-1))})).join('');
+    const banner = S.st==='expired' ? `<div class="banner">Session expired. Numbers are 3 hours old.<button data-act="signin">Sign in again</button></div>`
+      : S.st==='hit' ? `<div class="banner red"><span>${d.urgent.label} limit reached. Back in ${cd(d.urgent.secs,true)}.</span><button data-surface="island">Show in island</button></div>` : '';
+    const u = d.urgent, c = colors(u);
+    body = `${banner}<div class="pbento ${S.st==='expired'?'stale':''}">${tiles}</div>
+      <div class="pace" style="--c1:${c[0]};--c2:${c[1]}"><span class="pi">${ICON.pace}</span><span>${d.pace}</span></div>`;
+  }
+  const foot = `<div class="p-foot"><div class="l"><button class="iconbtn" data-act="refresh" title="Refresh now (⌘R)">${ICON.refresh}</button>
+    <span>${S.st==='signedout'?'Not signed in':S.st==='loading'?'Syncing…':S.st==='expired'?'Updated 3h ago':'Updated 12s ago · next in '+(S.prefs.sessionInt)}</span></div>
+    <div class="r"><button class="textbtn" data-surface="settings">Settings</button><button class="textbtn">Quit</button></div></div>`;
+  return `<div class="popover" role="dialog" aria-label="Claude Token Monitor">${head}${body}${foot}</div>`;
+}
+
+/* ================= settings ================= */
+const PANES = [
+  {g:'App', id:'general', name:'General', ic:['#8e8e9a','#5d5d68'], kw:'launch login open on startup'},
+  {g:'App', id:'menubar', name:'Menu Bar', ic:['#ffc04a','#ff6a3d'], kw:'status item display style icon percent bars countdown'},
+  {g:'App', id:'island', name:'Dynamic Island', ic:['#2a2a30','#000000'], kw:'notch island hover expand compact moments'},
+  {g:'App', id:'appearance', name:'Appearance', ic:['#ff6bd5','#ff2f74'], kw:'rings bars accent colour color theme'},
+  {g:'Account', id:'account', name:'Account', ic:['#3ee6ff','#3d6bff'], kw:'sign out re-authenticate profile plan claude keychain'},
+  {g:'Account', id:'refresh', name:'Refresh', ic:['#b9f26a','#18b97a'], kw:'interval polling adaptive battery low power wake manual session weekly'},
+  {g:'Account', id:'alerts', name:'Alerts', ic:['#ff9a3c','#ff2d55'], kw:'notifications thresholds 50 75 90 100 reset sound'},
+  {g:'Data', id:'history', name:'History', ic:['#a5b4fc','#6366f1'], kw:'chart usage past days export'},
+  {g:'Data', id:'about', name:'About', ic:['#d4d4d8','#71717a'], kw:'version updates github'},
+];
+const tog = (k,on) => `<button class="toggle ${on?'on':''}" data-pref="${k}" aria-pressed="${on}"></button>`;
+const segp = (k, opts) => `<div class="seg">${opts.map(([v,l])=>`<button class="${S.prefs[k]===v?'on':''}" data-pref="${k}" data-val="${v}">${l}</button>`).join('')}</div>`;
+const row = (b, s, ctl, cls='') => `<div class="s-row ${cls}"><div class="lbl"><b>${b}</b>${s?`<span>${s}</span>`:''}</div>${ctl}</div>`;
+const INTS = [['30s','30s'],['1m','1m'],['2m','2m'],['5m','5m'],['15m','15m'],['manual','Manual']];
+
+function pane(id){
+  const d = data(), p = d.plan;
+  switch(id){
+  case 'general': return `<h2>General</h2><p class="sub">How tide starts and where it opens.</p>
+    <div class="s-card">${row('Launch at login','Starts quietly in the menu bar.',tog('launch',S.prefs.launch))}
+    ${row('Open on','What the popover shows first.',segp('openOn',[['last','Where I left it'],['urgent','Most urgent']]))}
+    ${row('Keyboard shortcut','Toggle the popover from anywhere.','<span class="select">⌥ ⌘ T</span>')}</div>`;
+  case 'menubar': {
+    const u=d.urgent, c=colors(u), o=orb(c,u.pct);
+    const cards=[['icon','Icon only',o],['percent','Percent',o+`<span>${u.pct}%</span>`],['bars','Mini bars',`<span class="status" style="padding:0;height:auto;--c1:${c[0]};--c2:${c[1]}"><span class="mini">${d.ws.map(w=>{const cc=colors(w);return `<i style="--c1:${cc[0]};--c2:${cc[1]}"><b style="height:${Math.min(w.pct,100)}%"></b></i>`}).join('')}</span></span>`],['countdown','Countdown',o+`<span>${fmtShort(u.secs)}</span>`]];
+    return `<h2>Menu Bar</h2><p class="sub">The status item. Changes show live in the menu bar above.</p>
+    <div class="s-card"><h5>Display style</h5><div class="styles">${cards.map(([k,l,pv])=>`<button class="stylecard ${S.prefs.menuStyle===k?'on':''}" data-pref="menuStyle" data-val="${k}"><span class="prev">${pv}</span>${l}</button>`).join('')}</div></div>
+    <div class="s-card">${row('Meter shown','Follows whichever window is closest to its limit.','<span class="select">Most urgent (auto)</span>')}
+    ${row('Colour shift near limits','Turns warm at 85% and red at 100%.',tog('hotShift',true))}</div>`; }
+  case 'island': {
+    const u=d.urgent, c=colors(u);
+    return `<h2>Dynamic Island</h2><p class="sub">A live pill around the notch. It springs open on hover.</p>
+    <div class="s-card" style="overflow:hidden"><div class="island-prev"><div class="pill" style="--c1:${c[0]};--c2:${c[1]}"><span style="display:flex;gap:6px;align-items:center">${orb(c,u.pct)}<span style="font:500 9.5px var(--mono);opacity:.6">${u.short.toUpperCase()}</span></span><span style="width:120px;height:30px;background:#000"></span><span class="${u.pct>=85?'grad-text':''}">${u.pct}%</span></div></div>
+    ${row('Show the island','Only on Macs with a notch. Elsewhere it floats under the menu bar.',tog('islandOn',S.prefs.islandOn))}
+    ${row('When to show','"When active" hides it while every window is under 75%.',segp('islandShow',[['always','Always'],['active','When active or near limit']]),S.prefs.islandOn?'':'disabled')}
+    ${row('Compact meter','The number on the right of the notch.',`<select class="select" data-pref="islandMeter"><option value="auto">Most urgent (auto)</option>${d.ws.map(w=>`<option value="${w.k}" ${S.prefs.islandMeter===w.k?'selected':''}>${w.label}</option>`).join('')}</select>`)}
+    ${row('Expand on hover','Otherwise click to open.',tog('hoverExpand',S.prefs.hoverExpand))}
+    ${row('Moments','Brief pop-outs at 75%, 90%, limit reached, and reset.',tog('moments',true))}</div>`; }
+  case 'appearance': return `<h2>Appearance</h2><p class="sub">Each window keeps its own colour, so you can tell them apart at a glance.</p>
+    <div class="s-card">${row('Meter style','Rings show which runs out first. Bars line every quota up.',`<div class="seg"><button class="${S.view==='bars'?'on':''}" data-view="bars">Bars</button><button class="${S.view==='rings'?'on':''}" data-view="rings">Rings</button></div>`)}
+    ${row('Colours','Vivid gives each window its own gradient.',segp('accent',[['vivid','Vivid'],['mono','Mono'],['system','System accent']]))}</div>
+    <div class="s-card"><h5>Window colours</h5>${Object.entries(WIN).map(([k,w])=>row(w.label, k==='fable'?'Fable keeps its own hue everywhere it appears.':'', `<span style="width:56px;height:16px;border-radius:8px;background:linear-gradient(90deg,${w.h[0]},${w.h[1]})"></span>`)).join('')}</div>`;
+  case 'account': {
+    if (S.st==='signedout') return `<h2>Account</h2><p class="sub">Not signed in.</p><div class="s-card"><div class="cta"><h3>Sign in with Claude</h3><p>Opens Anthropic's sign-in page in your browser. tide never sees your password.</p><button class="btn grad" data-act="signin">Sign in with Claude</button></div></div>`;
+    return `<h2>Account</h2><p class="sub">Signed in through Anthropic. Tokens live in your Keychain.</p>
+    ${S.st==='expired'?`<div class="banner">Your session expired 3 hours ago and could not be refreshed.<button data-act="signin">Re-authenticate</button></div>`:''}
+    <div class="s-card"><h5>Profiles</h5>
+      <div class="profile"><div class="avatar">SR</div><div class="lbl" style="flex:1"><b>Personal</b><span style="display:block;font-size:12px;color:var(--ink2)">${p.email}</span></div><span class="plan-badge">${p.name}</span></div>
+      <div class="profile dim"><div class="avatar">SR</div><div class="lbl" style="flex:1"><b>Work</b><span style="display:block;font-size:12px;color:var(--ink2)">sam@acme.co · not active</span></div><button class="textbtn">Switch</button></div>
+      <div class="profile"><button class="textbtn" style="padding-left:0">+ Add profile</button></div></div>
+    <div class="s-card"><h5>Connection</h5>
+      ${row(`<span class="status-dot ${S.st==='expired'?'amber':''}"></span>Claude account`, S.st==='expired'?'Session expired · re-authenticate to resume':'Connected · session refreshes automatically · next renewal in 41 min','<button class="btn ghost" data-act="signin" style="padding:7px 12px;font-size:12.5px">Re-authenticate</button>')}
+      ${row('Plan detected',`${p.name} · ${p.windows.length} limit${p.windows.length>1?'s':''}: ${p.windows.map(w=>WIN[w.k].label).join(', ')}`,'')}
+      ${row('Sign out','Removes tokens from the Keychain.','<button class="btn ghost" style="padding:7px 12px;font-size:12.5px;color:#e5484d">Sign out</button>')}</div>`; }
+  case 'refresh': {
+    const noSession = !p.windows.some(w=>w.k==='session');
+    return `<h2>Refresh</h2><p class="sub">How often tide asks Anthropic for your usage. Short windows move faster, so they get their own pace.</p>
+    <div class="s-card"><h5>Intervals</h5>
+    ${row('5-hour session window', noSession?`Your ${p.name} plan has no session window, so there is nothing to poll.`:'Default 1 minute.', segp('sessionInt',INTS), noSession?'disabled':'')}
+    ${row('Weekly windows','Weekly, Fable, Opus and extra usage.', segp('weeklyInt',INTS))}</div>
+    <div class="s-card"><h5>Smart polling</h5>
+    ${row('Poll faster near limits','Drops to 30s when any window passes 75%.',tog('adaptive',S.prefs.adaptive))}
+    ${row('Pause on battery or Low Power','Weekly windows fall back to 15m.',tog('battery',S.prefs.battery))}
+    ${row('Refresh on wake','Fetch right after the Mac wakes or reconnects.',tog('wake',S.prefs.wake))}
+    ${row('Refresh now','Also from the popover or ⌘R.','<button class="btn ghost" data-act="refresh" style="padding:7px 12px;font-size:12.5px">Refresh</button>')}</div>`; }
+  case 'alerts': return `<h2>Alerts</h2><p class="sub">Notifications and island moments fire at the thresholds you pick, per window.</p>
+    <div class="s-card"><h5>Thresholds</h5>${d.ws.map(w=>{ const t = S.prefs.thresholds[w.k] || [75,90,100];
+      return row(`<span class="status-dot" style="background:linear-gradient(135deg,${w.h[0]},${w.h[1]})"></span>${w.label}`,'',
+      `<div class="chips" style="--c1:${w.h[0]};--c2:${w.h[1]}">${[50,75,90,100].map(v=>`<button class="chip ${t.includes(v)?'on':''}" data-thr="${w.k}" data-v="${v}">${v}%</button>`).join('')}</div>`);}).join('')}</div>
+    <div class="s-card">${row('Reset notifications','"Fresh session" when a window resets.',tog('resetNotif',S.prefs.resetNotif))}
+    ${row('Sound','Played for 90% and limit reached.','<span class="select">Glass</span>')}</div>`;
+  case 'history': return `<h2>History</h2><p class="sub">Peak usage per window, last 14 days.</p>
+    <div class="s-card"><div class="hist">${d.ws.map((w,j)=>{ const vals = Array.from({length:14},(_,i)=>Math.round(15+((i*37+j*53)%70)));
+      return `<div class="hist-row" style="--c1:${w.h[0]};--c2:${w.h[1]}"><span>${w.label}</span><div class="bars">${vals.map(v=>`<i style="height:${v}%"></i>`).join('')}</div><em>${w.pct}%</em></div>`;}).join('')}</div></div>
+    <div class="s-card">${row('Keep history for','Stored locally, never uploaded.','<span class="select">90 days</span>')}${row('Export','CSV of every sample.','<button class="btn ghost" style="padding:7px 12px;font-size:12.5px">Export CSV</button>')}</div>`;
+  case 'about': return `<div class="about">${orb(['#ffc04a','#ff4f7b'],62,'xl')}<div class="word">tide</div><div>Claude Token Monitor 1.0 (12)</div><div style="color:var(--ink2);font-size:12.5px">Not affiliated with Anthropic.</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn">Check for updates</button><button class="btn ghost">Release notes</button></div></div>`;
+  }
+}
+function settings(){
+  const q = S.q.trim().toLowerCase();
+  const items = PANES.filter(p => !q || (p.name+' '+p.kw).toLowerCase().includes(q));
+  const hl = s => q ? s.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<mark>$1</mark>') : s;
+  let nav = '', g = '';
+  items.forEach(p=>{ if (p.g!==g){ g=p.g; nav += `<div class="s-group">${g}</div>`; }
+    nav += `<button class="s-item ${S.pane===p.id?'on':''}" data-pane="${p.id}"><span class="ic" style="background:linear-gradient(135deg,${p.ic[0]},${p.ic[1]})"></span>${hl(p.name)}</button>`; });
+  if (!items.length) nav = `<div class="s-empty">No settings match "${S.q.replace(/</g,'&lt;')}".</div>`;
+  return `<div class="window settings" role="dialog" aria-label="Settings"><div class="s-side"><div class="traffic"><i></i><i></i><i></i></div>
+    <label class="s-search">${ICON.search}<input id="sq" placeholder="Search settings" value="${S.q.replace(/"/g,'&quot;')}"></label>
+    <nav class="s-nav">${nav}</nav></div><div class="s-main">${pane(S.pane)}</div></div>`;
+}
+
+/* ================= sign-in ================= */
+function signin(){
+  const p = PLANS[S.plan], s = S.signStep;
+  let body;
+  if (s===0) body = `${orb(['#ffc04a','#ff4f7b'],34,'xl')}<h2>Sign in with Claude</h2>
+    <p>tide reads your usage limits from your Claude account. You sign in on Anthropic's own page, in your browser.</p>
+    <button class="btn grad" data-sign="1">Continue in browser ${ICON.ext}</button>
+    <div class="assure"><div>${ICON.check}<span>Your password never touches this app. Only an access token comes back.</span></div>
+    <div>${ICON.check}<span>The token is stored in your macOS Keychain and refreshed automatically, so you stay signed in.</span></div>
+    <div>${ICON.check}<span>Read-only. tide can see your limits, not your conversations.</span></div></div>`;
+  else if (s===1) body = `<div class="wait-orb"><div class="ringspin"></div><div class="core">tide</div></div><h2>Waiting for your browser</h2>
+    <p>Finish signing in on claude.ai, then come back. This window updates by itself.</p>
+    <div class="urlbox">${ICON.ext} claude.ai/oauth/authorize?client=tide…</div>
+    <div style="display:flex;gap:8px"><button class="btn ghost">Reopen link</button><button class="btn ghost" data-sign="0">Cancel</button></div>`;
+  else body = `<span class="orb xl" style="--c1:#7dffb3;--c2:#18b97a;--p:100">${liquid()}</span><h2>You're in</h2>
+    <p>Signed in as <b>${p.email}</b>. We found your <b>${p.name}</b> plan${p.weeklyOnly?', a weekly-only plan, so there is no session window to watch':''}.</p>
+    <div class="found">${p.windows.map(w=>`<div><i style="background:linear-gradient(135deg,${WIN[w.k].h[0]},${WIN[w.k].h[1]})"></i>${WIN[w.k].label}<em>${w.k==='credits'?w.amount+' '+w.of:w.pct+'%'}</em></div>`).join('')}</div>
+    <button class="btn grad" data-surface="island">Show me the island</button>`;
+  return `<div class="window signin" role="dialog" aria-label="Sign in"><div class="traffic"><i></i><i></i><i></i></div><div class="si-body">${body}
+    <div class="si-steps">${[0,1,2].map(i=>`<button class="${i===s?'on':''}" data-sign="${i}" aria-label="Step ${i+1}"></button>`).join('')}</div></div></div>`;
+}
+
+/* ================= palette (island surface) ================= */
+function palette(){
+  const M = [['m75','Crossed 75%','#3ee6ff'],['m90','Crossed 90%','#ff9a3c'],['limit','Limit reached','#ff2d55'],['fresh','Window reset','#18b97a'],['expired','Session expired','#ffb020']];
+  return `<div class="palette"><h4>Island moments</h4><p>${S.prefs.hoverExpand?'Hover the island to open it; click the pin to keep it open.':'Click the island to open it.'}</p>
+    ${M.map(([k,l,c],i)=>`<button class="mbtn" data-moment="${k}"><i style="background:${c}"></i>${l}<kbd>${i+1}</kbd></button>`).join('')}
+    <hr><div class="row"><button class="${!S.expanded?'on':''}" data-isl="compact">Compact</button><button class="${S.expanded?'on':''}" data-isl="expanded">Expanded</button></div></div>`;
+}
+
+/* ================= controls ================= */
+const CTL = {
+  plan:[['pro','Pro'],['max','Max 20x'],['ultimate','Ultimate'],['team','Team']],
+  st:[['signedout','Signed out'],['loading','Loading'],['normal','Normal'],['near','Near limit'],['hit','Limit hit'],['expired','Expired']],
+  surface:[['popover','Popover'],['island','Island'],['settings','Settings'],['signin','Sign-in']],
+  theme:[['auto','Auto'],['light','Light'],['dark','Dark']],
+};
+function renderStrip(){
+  document.querySelectorAll('[data-ctl]').forEach(el=>{ const k=el.dataset.ctl;
+    el.innerHTML = CTL[k].map(([v,l])=>`<button class="${S[k]===v?'on':''}" data-set="${k}" data-val="${v}">${l}</button>`).join(''); });
+}
+function render(){
+  renderStrip(); renderStatus(); renderIsland();
+  const host = document.getElementById('surface');
+  const focused = document.activeElement && document.activeElement.id==='sq';
+  host.innerHTML = S.surface==='popover' ? popover() : S.surface==='settings' ? settings() : S.surface==='signin' ? signin() : palette();
+  if (focused){ const i=document.getElementById('sq'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+  const d = data(), c = colors(d.urgent);
+  const bo = document.getElementById('brandOrb'); bo.innerHTML = liquid(); bo.style.setProperty('--c1',c[0]); bo.style.setProperty('--c2',c[1]); bo.style.setProperty('--p', signedIn()? d.urgent.pct : 0);
+  document.getElementById('deskNote').textContent = `${PLANS[S.plan].name.toUpperCase()} · ${CTL.st.find(x=>x[0]===S.st)[1].toUpperCase()} · ${PLANS[S.plan].windows.length} WINDOW${PLANS[S.plan].windows.length>1?'S':''}`;
+  tick();
+}
+function tick(){
+  const el = Math.floor((Date.now()-T0)/1000);
+  document.querySelectorAll('.cd').forEach(n=>{ const s=+n.dataset.s-el; n.textContent = n.dataset.f==='s'?fmtShort(s):fmtCd(s); });
+}
+setInterval(tick,1000);
+
+/* ================= events ================= */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button,[data-act]'); if (!t) return;
+  const ds = t.dataset;
+  if (ds.set){ S[ds.set]=ds.val;
+    if (ds.set==='theme'){ if (ds.val==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme=ds.val; }
+    if (ds.set==='surface' && ds.val==='island'){ S.expanded=true; S.pinned=true; }
+    if (ds.set==='surface' && ds.val!=='island'){ S.expanded=false; S.pinned=false; }
+    if (ds.set==='plan' && S.prefs.islandMeter!=='auto' && !PLANS[S.plan].windows.some(w=>w.k===S.prefs.islandMeter)) S.prefs.islandMeter='auto';
+    return render(); }
+  if (ds.surface){ S.surface=ds.surface; if (ds.surface==='island'){ S.expanded=true; S.pinned=true; if (S.st==='signedout'||S.st==='expired') S.st='normal'; } return render(); }
+  if (ds.view){ S.view=ds.view; return render(); }
+  if (ds.pane){ S.pane=ds.pane; return render(); }
+  if (ds.sign!==undefined){ S.signStep=+ds.sign; render(); if (S.signStep===1) setTimeout(()=>{ if(S.signStep===1&&S.surface==='signin'){ S.signStep=2; render(); } },2600); return; }
+  if (ds.moment){ return playMoment(ds.moment); }
+  if (ds.isl){ S.expanded = ds.isl==='expanded'; S.pinned = S.expanded; return render(); }
+  if (ds.thr){ const cur = S.prefs.thresholds[ds.thr] || [75,90,100], v=+ds.v;
+    S.prefs.thresholds = {...S.prefs.thresholds, [ds.thr]: cur.includes(v)? cur.filter(x=>x!==v) : [...cur,v]}; return render(); }
+  if (ds.pref){ const k=ds.pref; S.prefs = {...S.prefs, [k]: ds.val!==undefined ? ds.val : !S.prefs[k]}; return render(); }
+  if (ds.act==='signin'){ e.stopPropagation(); S.surface='signin'; S.signStep=0; S.moment=null; S.expanded=false; S.pinned=false; return render(); }
+  if (ds.act==='pin'){ e.stopPropagation(); S.pinned=!S.pinned; S.expanded = S.pinned || S.expanded; return render(); }
+  if (ds.act==='refresh'){ t.classList.remove('spin'); void t.offsetWidth; t.classList.add('spin'); return; }
+  if (t.id==='status'){ S.surface = S.surface==='popover' ? 'island' : 'popover'; S.expanded = S.surface==='island'; S.pinned=S.expanded; return render(); }
+});
+const isl = document.getElementById('island');
+isl.addEventListener('mouseenter',()=>{ if (S.prefs.hoverExpand && !S.moment && !S.expanded){ S.expanded=true; renderIsland(); tick(); } });
+isl.addEventListener('mouseleave',()=>{ if (S.prefs.hoverExpand && !S.pinned && S.expanded){ S.expanded=false; renderIsland(); } });
+isl.addEventListener('click',e=>{ if (e.target.closest('button')) return; if (S.moment) return;
+  if (!S.prefs.hoverExpand || !S.expanded){ S.expanded=!S.expanded; S.pinned=S.expanded; } else { S.pinned=!S.pinned; if(!S.pinned) S.expanded=false; }
+  render(); });
+isl.addEventListener('keydown',e=>{ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); S.expanded=!S.expanded; S.pinned=S.expanded; render(); } });
+document.addEventListener('input', e=>{ if (e.target.id==='sq'){ S.q=e.target.value; render(); }
+});
+document.addEventListener('change', e=>{ if (e.target.dataset.pref==='islandMeter'){ S.prefs={...S.prefs, islandMeter:e.target.value}; render(); } });
+document.addEventListener('keydown', e=>{
+  if (e.target.tagName==='INPUT') { if (e.key==='Enter'){ const f=document.querySelector('.s-item'); if (f){ S.pane=f.dataset.pane; render(); } } return; }
+  const k = {1:'m75',2:'m90',3:'limit',4:'fresh',5:'expired'}[e.key]; if (k && S.surface==='island') playMoment(k);
+});
+
+/* scale stage */
+function fit(){
+  const wrap = document.getElementById('wrap'), box = document.getElementById('box');
+  const avail = wrap.clientWidth - 40, s = Math.min(1, avail/1280);
+  box.style.transform = `scale(${s})`; box.style.marginBottom = `${-(800*(1-s))}px`; box.style.marginRight = `${-(1280*(1-s))}px`;
+}
+window.addEventListener('resize', fit);
+document.querySelector('.dock').innerHTML = ['#ff8a4c','#3d6bff','#18b97a','#ffc04a','#2a2a30','#ff4f7b','#9aa0b4'].map(c=>`<i style="background:linear-gradient(160deg,${c},${c}cc)"></i>`).join('');
+fit(); render();
+</script>
+</body>
+</html>

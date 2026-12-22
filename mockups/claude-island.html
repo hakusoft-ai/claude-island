@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Claude Island — Interactive preview</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0 }
+#wall { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; object-position:32% 50%; z-index:-1 }
+
+:root {
+  color-scheme:light;
+  --surface:rgba(252,253,251,.91); --solid:#fcfcfb; --raised:#fff;
+  --text:#182627; --secondary:#495758; --muted:#5e6b6e; --edge:#20333528;
+  --line:#2033351e; --inner:#ffffffb8; --shadow:#0a20372c; --hover:#132e350c;
+  --track:#2035351c; --seg:#24363712; --foot:#e4e8e754; --grid:#2a42422e;
+  --menu:#f8f9f65e; --chrome:#f3f6f1d9; --accent:#087c70; --plot:#079485;
+  --wash:#00867213; --blue:#4183c7; --violet:#9474ce; --amber:#a35304; --gold:#d8881a;
+  --red:#b52a31; --danger:#dc484d; --white:#fff;
+  --sans:"Avenir Next",Avenir,"Segoe UI",Helvetica,sans-serif;
+  --digit:"Helvetica Neue","Avenir Next",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --os:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --panel-shadow:0 24px 64px -8px #0c23384d,0 6px 16px #071e3220,0 0 0 .5px var(--edge),inset 0 0 0 .75px var(--inner);
+  --space:22px; --dock:86px;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --surface:rgba(21,28,38,.93); --solid:#19212c; --raised:#343e4b;
+  --text:#f0f4f6; --secondary:#cdd4da; --muted:#a8b4c0; --edge:#03091588;
+  --line:#b0c6d527; --inner:#d8eeff3a; --shadow:#0006; --hover:#ecfaff0f;
+  --track:#b0c6d533; --seg:#060c146e; --foot:#0b152342; --grid:#c4d9ff36;
+  --menu:#03060e56; --chrome:#19222fd9; --accent:#67dcc4; --plot:#57dbc3;
+  --wash:#67dcc417; --blue:#74b8fa; --violet:#b29af5;
+  --amber:#ffbe6b; --gold:#ffb85a; --red:#ff9494; --danger:#ff7e7e;
+}
+body {
+  color:var(--text); font:500 14px/1.4 var(--sans); -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums; min-height:100dvh;
+}
+h1,h2,h3,p { margin:0 }
+h1 { font-size:18px; letter-spacing:-.65px; line-height:1.25 }
+h2 { font-size:15px; letter-spacing:-.4px; font-weight:600 }
+h3 { font-size:13px; letter-spacing:-.18px; font-weight:600 }
+small,.sub { font-size:12px; color:var(--muted) }
+button,select,input { font:inherit; color:inherit; letter-spacing:inherit }
+button,select { cursor:pointer }
+button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:0; background:none; border:0; border-radius:8px;
+  transition:background-color .15s,color .15s,box-shadow .15s;
+}
+button:not(:disabled):hover { background-color:var(--hover) }
+button:disabled { opacity:.55; cursor:default }
+:focus-visible,.choice:focus-within { outline:2px solid var(--plot); outline-offset:2px }
+button:active:not(:disabled) { opacity:.78 }
+svg { display:block; flex:none; overflow:visible }
+[hidden] { display:none!important }
+.row { display:flex; align-items:center; gap:8px }
+.grow { flex:1; min-width:0 }
+.right { margin-left:auto }
+.icon { height:32px; width:32px; color:var(--secondary) }
+.mono { font:500 12px var(--mono); letter-spacing:-.35px }
+.truncate { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.divider { height:20px; width:1px; background:var(--line); flex-shrink:0 }
+.glass {
+  background:var(--surface); box-shadow:var(--panel-shadow);
+  -webkit-backdrop-filter:blur(38px) saturate(140%); backdrop-filter:blur(38px) saturate(140%);
+}
+.segment { display:flex; align-items:stretch; gap:2px; padding:3px; border-radius:10px; background:var(--seg) }
+.segment button,.preview button { color:var(--secondary); font-weight:600; font-size:12px; white-space:nowrap; padding:6px 10px }
+.segment button { flex:1; border-radius:7px }
+.segment button[aria-pressed=true],.preview button[aria-pressed=true] {
+  background:var(--raised); color:var(--text); box-shadow:0 1px 4px #0814251b,0 0 0 .5px var(--line);
+}
+.choice {
+  position:relative; font-size:12px; font-weight:600; display:inline-flex; align-items:center;
+  gap:5px; justify-content:space-between; background:var(--seg); padding:6px 10px; border-radius:7px;
+}
+.choice select { opacity:0; position:absolute; inset:0; width:100%; height:100% }
+.choice:hover { background:var(--track) }
+.choice svg { color:var(--muted) }
+.dot { border-radius:50%; width:8px; height:8px; flex:none; background:var(--color,var(--plot)) }
+.primary { font-weight:600; color:var(--solid); background:var(--text); border-radius:10px; padding:10px 18px }
+.primary:hover:not(:disabled) { background:var(--accent) }
+.text-action { font-weight:600; color:var(--accent); padding:5px 8px; font-size:13px }
+
+/* macOS menu and the interactive notch */
+.menubar {
+  height:32px; display:flex; align-items:center; justify-content:space-between; padding:0 18px;
+  color:var(--text); background:var(--menu); font:500 13px var(--os);
+  backdrop-filter:blur(25px) saturate(155%); -webkit-backdrop-filter:blur(25px) saturate(155%);
+}
+.finder { gap:19px }
+.utilities { gap:16px; white-space:nowrap }
+.status { gap:6px; font-weight:600; height:26px; padding:0 9px; border-radius:6px }
+.status[aria-expanded=true],.status:not(:disabled):hover { background:var(--track) }
+#island {
+  position:absolute; z-index:4; left:50%; transform:translateX(-50%); top:0;
+  border-radius:0 0 16px 16px; background:#030506; color:#f6f9fa; width:min(342px,100% - 60px);
+  --text:#f6f9fa; --muted:#b3bbc5; --line:#ffffff26; --track:#30353b; --plot:#62dac6; --accent:#66dbc9;
+  --violet:#b79af6; --blue:#75b7fc; --gold:#ffb85a; --danger:#ff7e7e;
+  --amber:#ffc274; --red:#ff9d9d; --hover:#ffffff0f;
+  font-family:var(--os); box-shadow:0 2px 4px #10152010;
+}
+#island::before,#island::after {
+  content:""; position:absolute; top:0; left:-9px; width:9px; height:9px;
+  background:radial-gradient(circle at bottom left,transparent 8.5px,#030506 9px);
+}
+#island::after { left:100%; transform:scaleX(-1) }
+#island.open { width:min(512px,100% - 20px); box-shadow:0 20px 40px #03091450; border-radius:0 0 24px 24px }
+.notch { width:100%; padding:0 16px; height:35px; font-size:12.5px; font-weight:600; border-radius:inherit }
+.notch .row { gap:6px; white-space:nowrap }
+.notch .readout { color:var(--color) }
+.notch .dial { width:18px; height:18px }
+#island:not(.open) .notch:hover { background:transparent }
+#island .detail { max-height:calc(100dvh - var(--dock) - 35px); overflow:auto; padding:1px 22px 12px; transform-origin:top; animation:drop .2s ease-out }
+#island .group { padding:14px 0; border-top:1px solid var(--line) }
+#island .group-head { font-size:14px; margin-bottom:10px; font-weight:600 }
+#island .group-head small { font-weight:400 }
+#island .meter { font-size:12px; min-height:27px; gap:12px }
+#island .meter-label { width:76px }
+#island .meter .reset { width:86px; text-align:right }
+#island .detail .text-action { margin-right:-8px }
+#island .warn { animation:pulse 2.3s ease-in-out infinite }
+@keyframes pulse { 50% { filter:drop-shadow(0 0 6px currentColor) } }
+@keyframes drop { from { opacity:0; transform:scale(.97) translateY(-5px) } }
+@keyframes spin { to { transform:rotate(360deg) } }
+.spinning svg { animation:spin .8s linear infinite }
+
+/* The main panel keeps one forecast visible at a time. */
+main { height:calc(100dvh - 32px - var(--dock) + 12px); padding:12px clamp(24px,6vw,120px) 12px; display:flex; justify-content:flex-end; align-items:flex-start }
+.panel { width:min(432px,100%); max-height:100%; border-radius:22px; overflow:auto; scrollbar-width:thin; animation:drop .23s ease-out; transform-origin:80% 0 }
+.head { padding:20px var(--space) 17px; gap:11px }
+.head .sub { margin-top:2px; font-weight:500 }
+.app-logo { width:40px; height:40px; border-radius:12px; box-shadow:0 1px 3px var(--shadow),0 0 0 .5px var(--line); overflow:hidden }
+.head .controls { gap:3px; margin-right:-6px }
+.services { margin:0 var(--space); padding:4px; border-radius:12px }
+.services button { height:34px; border-radius:9px; font-size:14px; gap:8px; letter-spacing:-.25px }
+.services small { font-size:11px; font-weight:500; color:var(--muted); letter-spacing:-.05px; padding-top:1px }
+.usage { padding:21px var(--space) 17px }
+.section-title { gap:8px }
+.section-title > svg { color:var(--secondary) }
+.section-title .sub { margin-left:auto; font-size:12px; font-weight:500 }
+.health { display:inline-flex; align-items:center; padding:4px 9px; font-size:11.5px; font-weight:600; gap:4px; color:var(--state,var(--accent)); background:color-mix(in srgb,currentColor 10%,transparent); border-radius:9px }
+.big { font:600 48px/1.1 var(--digit); letter-spacing:-2.8px; font-variant-numeric:tabular-nums }
+.big span { font-size:.63em; margin-left:2px; letter-spacing:-1.2px }
+.stat { margin-top:8px; align-items:baseline; gap:7px }
+.stat .sub { font-size:13px }
+.reset strong { font-weight:600; color:var(--secondary) }
+.chart { position:relative; margin:15px 0 0; color:var(--color); cursor:crosshair; touch-action:pan-y }
+.chart > svg { width:100%; height:115px }
+.chart path, .chart line { vector-effect:non-scaling-stroke }
+.chart text { font:500 10.5px var(--mono); letter-spacing:-.3px; fill:var(--muted) }
+.chart .label { fill:var(--state,var(--accent)); font:600 11px var(--sans); letter-spacing:0 }
+.tooltip { position:absolute; font-size:11px; color:var(--solid); background:var(--text); padding:5px 8px; border-radius:6px; transform:translate(-50%,-100%); white-space:nowrap; pointer-events:none; font-weight:600 }
+.prediction { display:flex; align-items:flex-start; gap:8px; color:var(--text); font-size:16px; line-height:1.4; margin-top:12px }
+.prediction svg { flex:none; margin-top:2px; color:var(--state,var(--accent)) }
+.prediction strong { color:var(--state,var(--accent)); font-weight:700; white-space:nowrap }
+.weekly { padding:17px 0 15px; border-top:1px solid var(--line); margin:0 var(--space) }
+.weekly .section-title { margin-bottom:10px }
+.meter { min-height:32px; gap:14px; font-size:13px; font-weight:500 }
+.credits { margin-top:10px; padding-top:10px; border-top:1px solid var(--line) }
+.credits .meter-label { width:auto }
+.meter-label { flex:none; width:76px }
+.track { height:12px; background:var(--track); border-radius:2px; mask:repeating-linear-gradient(to right,black 0 calc(2% - 2px),transparent calc(2% - 2px) 2%); flex:1 }
+.track i { display:block; height:100%; background:var(--color) }
+.amount { font:600 13px var(--mono); width:38px; text-align:right; color:var(--state,var(--text)); letter-spacing:-.5px }
+.dial { width:34px; height:34px; color:var(--color); flex:none }
+.keys { margin:0 var(--space); border-top:1px solid var(--line) }
+.keys > button { padding:16px 0; font-size:13.5px; font-weight:600; width:100%; justify-content:flex-start; gap:9px }
+.keys > button:hover { background:transparent; color:var(--accent) }
+.keys .count { display:inline-block; padding:1px 6px; font:500 11px/1.5 var(--mono); background:var(--seg); border-radius:6px; color:var(--secondary) }
+.keys .sub { font-weight:500 }
+.keys .key { padding:6px 0 }
+.keys .key .name { font-size:12px; width:100px }
+.keys .text-action { margin:2px 0 9px -8px }
+.foot { border-top:1px solid var(--line); padding:12px calc(var(--space) - 6px) 12px var(--space); background:var(--foot); gap:9px }
+.foot .sub { gap:7px; font-size:11.5px }
+.foot .sub .dot { width:6px; height:6px; background:var(--plot); box-shadow:0 0 0 3px var(--wash) }
+.style button { padding:5px 9px; min-height:26px }
+.foot .divider { margin:0 0 0 5px }
+.alt-view { padding:17px var(--space) 19px }
+.alt-view .meter { padding:13px 0; min-height:70px }
+.alt-view .meter+.meter { border-top:1px solid var(--line) }
+.alt-view .track { height:13px }
+.alt-view .meter-label { min-width:112px; font-weight:600; font-size:14px }
+.alt-view .meter-label small { display:block; font-weight:500; margin-top:3px }
+.alt-view .dial { width:43px; height:43px }
+.alt-view .amount { font-size:17px; width:auto }
+.alt-view .prediction { margin-top:6px }
+.message { padding:30px var(--space) 44px; text-align:center }
+.message p { margin:9px auto 20px; color:var(--secondary); max-width:32ch; font-size:13px }
+.message h2 { font-size:21px; letter-spacing:-.65px }
+.message svg { margin:0 auto 16px; color:var(--accent) }
+.message .primary svg { margin:0; color:inherit }
+.skeleton { height:11px; border-radius:5px; background:var(--track); margin:18px 0 }
+.skeleton:first-of-type { height:112px; margin-top:25px }
+.skeleton:last-child { width:62% }
+
+/* The preview controls live outside the simulated app. */
+.preview {
+  position:fixed; z-index:5; bottom:max(20px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:8px; padding:7px; border-radius:18px; background:var(--chrome);
+  white-space:nowrap; box-shadow:0 9px 28px #00132440,0 0 0 .5px var(--edge),inset 0 0 0 1px var(--inner)
+}
+.preview .row { gap:2px }
+.preview button,.preview .choice { height:35px; padding:0 11px; font-size:12.5px; border-radius:11px; color:var(--text) }
+.preview .choice { background:none; gap:8px }
+.preview .choice:hover { background:var(--hover) }
+.preview .appearance button { padding:0; width:37px }
+.preview .appearance { gap:1px }
+.preview .divider { height:23px; background:var(--track) }
+
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+main:has(.centered),main:has(.reopen) { justify-content:center; align-items:safe center }
+.centered { transform-origin:center }
+.reopen { border-radius:16px; padding:12px 19px; font-weight:600 }
+.reopen:hover:not(:disabled) { background:var(--solid) }
+.signin { text-align:center; position:relative; padding:36px 0 0 }
+.signin .app-logo { margin:0 auto 0; height:60px; width:60px; border-radius:17px }
+.signin .message { padding:22px 24px 32px }
+.signin .icon,.prefs .close { position:absolute; top:9px; right:10px; z-index:2 }
+.signin small { display:block; margin:15px auto 0; max-width:36ch }
+.prefs {
+  display:grid; grid-template-columns:208px minmax(0,1fr); width:min(815px,100%); height:clamp(480px,100dvh - 175px,575px);
+  background:var(--chrome); position:relative;
+}
+.sidebar { padding:18px 12px; display:flex; flex-direction:column; min-width:0; overflow:auto }
+.lights { gap:8px; margin:0 0 22px 6px }
+.lights i,.lights button { display:block; width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 .5px #0002 }
+.lights button:first-child:not(:disabled) { background:#ff5f56 }
+.lights button:nth-child(2):not(:disabled) { background:#ffbd2e }
+.lights button:nth-child(3):not(:disabled) { background:#27c944 }
+.lights svg { opacity:0; color:#151515b0; margin:auto }
+.lights:hover svg,.lights button:focus-visible svg { opacity:1 }
+.search { padding:6px 8px; background:var(--seg); border-radius:8px; border:1px solid var(--line); color:var(--secondary); margin-bottom:14px }
+.search:focus-within { outline:2px solid var(--plot); outline-offset:1px }
+.search input { width:100%; min-width:0; outline:0; border:0; background:none; padding:0; font-size:13px; color:var(--text) }
+.search input::placeholder { color:var(--muted) }
+.categories { display:flex; flex-direction:column; gap:3px }
+.categories button { font-size:13.5px; font-weight:500; justify-content:flex-start; padding:8px 10px; gap:10px }
+.categories button svg { color:var(--secondary) }
+.categories button[aria-pressed=true] { color:var(--solid); background:var(--accent); font-weight:600 }
+.categories button[aria-pressed=true] svg { color:inherit }
+.profile { margin-top:auto; justify-content:flex-start; text-align:left; padding:7px; gap:9px }
+.profile .app-logo { width:33px; height:33px; border-radius:10px }
+.profile b { font-size:13px; font-weight:600 }
+.profile small { display:block; font-size:11.5px; margin-top:1px }
+.pref-content { background:var(--surface); padding:27px 30px 32px; overflow:auto; border-left:1px solid var(--line) }
+.prefs.zoom { width:min(995px,100%); height:calc(100dvh - 140px) }
+.pref-content h1 { font-size:22px; margin-bottom:22px; margin-right:24px }
+.pref-content h2 { margin:24px 0 9px; font-size:14px }
+.pref-group { padding:0 14px; background:var(--foot); border:1px solid var(--line); border-radius:13px }
+.pref-row { min-height:55px; padding:12px 0; gap:14px }
+.pref-row+.pref-row,.pref-row+.keys { border-top:1px solid var(--line) }
+.pref-row small { display:block; padding-top:2px }
+.pref-row .text-action { white-space:nowrap }
+.pref-row .choice { min-width:123px }
+.switch { flex:none; width:34px; height:21px; padding:2px; border-radius:99px; background:var(--track); justify-content:flex-start }
+.switch:after { content:""; display:block; width:17px; height:17px; background:var(--white); box-shadow:0 1px 2px #0003; border-radius:50%; transition:transform .16s }
+.switch[aria-checked=true]:after { transform:translateX(13px) }
+.switch[aria-checked=true]:not(:disabled) { background:var(--accent) }
+.switch[aria-checked=false]:not(:disabled):hover { background:var(--grid) }
+.swatches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; padding:3px }
+.swatches button { flex-direction:column; gap:9px; font-size:13px; color:var(--secondary); font-weight:600 }
+.swatches button:hover:not(:disabled) { background:none; color:var(--accent) }
+.swatches button[aria-pressed=true] { color:var(--accent) }
+.swatches button[aria-pressed=true] .swatch { outline:2.5px solid var(--plot); outline-offset:3px }
+.swatch { width:100%; aspect-ratio:1.8; position:relative; overflow:hidden; border-radius:10px; box-shadow:0 1px 5px var(--line) }
+.mini { background:radial-gradient(circle at 28% 35%,#fffbd9 0 9%,transparent 9.8%),linear-gradient(#96c5d7,#ffce97 64%,#54989f); position:absolute; inset:0 }
+.mini.night { background:radial-gradient(circle at 28% 35%,#ffffec 0 7%,transparent 7.8%),linear-gradient(#121d43,#9f7996 64%,#314878) }
+.mini:before { content:""; position:absolute; inset:0; background:linear-gradient(#347780,#194756); clip-path:polygon(0 38%,27% 69%,44% 53%,58% 60%,100% 24%,100% 76%,0 76%) }
+.mini.night:before { background:#182749 }
+.mini:after { content:""; position:absolute; top:16%; height:69%; left:47%; width:44%; border-radius:6px; box-shadow:0 4px 9px #101b332f;
+  background:linear-gradient(#19978d 0 0) 19% 27%/50% 10% no-repeat,linear-gradient(#a4aaac 0 0) center 50%/80% 5% no-repeat,linear-gradient(#a4aaac 0 0) center 70%/80% 5% no-repeat,#fffffff5 }
+.mini.night:after { background-color:#162233f5 }
+.system-swatch .mini:after { left:22%; width:56% }
+.system-swatch .night { clip-path:inset(0 0 0 50%) }
+.pref-group .keys { margin:0; padding:4px 0 9px }
+.pref-group .key .name { width:96px; font-weight:600 }
+input.money { width:56px; border:1px solid var(--line); padding:5px; color:var(--text); background:var(--solid); font:12px var(--mono); border-radius:6px }
+.history { display:flex; align-items:flex-end; height:160px; gap:12px; margin:30px 4px 54px; border-bottom:1px solid var(--line) }
+.history div { flex:1; border-radius:5px 5px 0 0; background:var(--plot); position:relative }
+.history small,.history b { position:absolute; inset:auto 0 -24px; text-align:center; font-size:11px }
+.history b { top:-20px; bottom:auto }
+#no-results { padding:6px 10px; font-size:13px }
+#island .detail .group:first-child { border-top:0 }
+#island .track { height:8px }
+#island .detail .amount { font-size:12px }
+#island.open .notch { border-radius:0 }
+.keys > button.text-action { justify-content:flex-start; padding:6px 8px }
+@media (min-width:1100px) and (max-height:805px) {
+  .head { padding-block:15px 13px }
+  .usage { padding-block:15px 13px }
+  .weekly { padding-block:13px 10px }
+  .foot { padding-block:10px }
+  .keys > button { padding-block:13px }
+}
+@media (max-width:1340px) {
+  .menubar:has(+ #island.open) :is(.finder span:last-child,.spot,.center) { display:none }
+}
+@media (max-width:1140px) {
+  .finder span:nth-last-child(-n+3),.spot,.center { display:none }
+  main { padding-inline:28px }
+}
+@media (max-width:1040px) {
+  .menubar:has(+ #island.open) :is(.finder span,.wifi,.battery,time) { display:none }
+}
+@media (max-width:980px) {
+  .finder span,.battery,.wifi { display:none }
+  #island { width:292px }
+  .utilities { gap:7px }
+  .pref-content { padding:24px 19px }
+  main { padding-inline:16px }
+}
+@media (max-height:780px) {
+  :root { --dock:72px }
+  .preview { bottom:12px }
+  .head { padding-block:13px 12px }
+  .usage { padding-block:14px 12px }
+  .weekly { padding-block:14px 9px }
+  .meter { min-height:29px }
+  .keys > button { padding-block:12px }
+  .chart { margin-top:11px }
+  .chart > svg { height:107px }
+  .foot { padding-block:9px }
+  .stat { margin-top:6px }
+  .prediction { margin-top:9px }
+  .prefs { height:clamp(465px,100dvh - 134px,568px) }
+}
+@media (max-width:840px) {
+  .menubar time { display:none }
+}
+@media (max-width:780px) {
+  .prefs { grid-template-columns:170px minmax(0,1fr) }
+  .pref-row { gap:7px; flex-wrap:wrap }
+  .pref-row .grow { min-width:min(130px,100%) }
+  .pref-row .segment { max-width:100%; gap:0 }
+  .segment:not(.services) button { padding-inline:7px }
+  .preview { gap:5px }
+  .preview button,.preview .choice { padding-inline:8px }
+  .preview [data-view] span { display:none }
+  .preview [data-view] { width:35px }
+  main { justify-content:center }
+}
+@media (max-width:620px) {
+  :root { --space:18px }
+  .prefs,.prefs.zoom { display:block; height:auto; max-width:435px; min-height:0 }
+  .prefs .lights,.prefs .profile { display:none }
+  .sidebar { position:sticky; top:0; background:var(--solid); z-index:1; padding:15px 12px 9px; overflow:visible }
+  .search { margin:0 31px 10px 0 }
+  .categories { flex-direction:row; overflow:auto; -webkit-overflow-scrolling:touch }
+  .categories button { flex-shrink:0; padding:7px 9px; font-size:12px; gap:5px }
+  .pref-content { padding:19px 16px 24px; border-left:0; border-top:1px solid var(--line); overflow:visible }
+  .pref-content h1 { font-size:20px; margin-bottom:16px }
+  .pref-content h2 { margin-top:17px }
+  .swatches { gap:11px }
+  .swatch { aspect-ratio:1.45 }
+  .pref-group .key .name { width:auto; flex:1 }
+  .pref-group .key .track { display:none }
+  .pref-group .key { gap:5px }
+  .pref-group { padding-inline:11px }
+  .finder b { display:none }
+  .menubar:has(+ #island.open) .utilities { visibility:hidden }
+  .menubar { padding:0 10px }
+  #island { width:min(228px,100% - 176px) }
+  .status { padding-inline:6px; font-size:11px; gap:4px }
+  .notch { padding:0 8px; font-size:11px }
+  .notch .row { gap:4px }
+  #island .detail { padding-inline:15px }
+  #island .meter { gap:7px }
+  #island .meter-label { width:63px }
+  #island .track { mask:none }
+  main { padding-inline:10px }
+}
+@media (max-width:535px) {
+  :root { --dock:calc(102px + max(10px,env(safe-area-inset-bottom))) }
+  .preview { flex-wrap:wrap; justify-content:space-evenly; width:min(356px,100% - 20px); padding:5px 7px; border-radius:16px; bottom:max(10px,env(safe-area-inset-bottom)); gap:3px 5px }
+  .preview .scenarios { order:3; width:100%; justify-content:center; gap:20px; border-top:1px solid var(--line); padding-top:2px }
+  .preview .scenarios+.divider { display:none }
+  .preview .choice,.preview button { height:32px }
+  .preview .choice { gap:12px; padding-inline:13px }
+  .preview [data-view] { width:40px }
+  .preview .appearance button { width:35px }
+  .alt-view .meter { gap:9px }
+  .keys .key .name { width:83px }
+  .usage .stat .sub { font-size:12px }
+  .keys .mono { font-size:11px }
+}
+@media (max-width:395px) {
+  :root { --space:14px }
+  .stat .big { font-size:40px }
+  .status:has(span) svg { display:none }
+  .stat { gap:4px }
+  .section-title .sub,.usage .stat .sub { font-size:11px }
+  .foot { gap:5px }
+  .foot .sub { font-size:10.5px }
+  .services button { gap:6px; font-size:13px }
+  .head { gap:8px }
+  .head .controls { gap:0 }
+  .head .sub { font-size:11px }
+  .meter { gap:7px }
+  .style button { padding:4px 7px }
+  .alt-view .meter-label { min-width:94px }
+  .app-logo { width:34px; height:34px }
+  .keys .key .track { display:none }
+  .keys .key .name { flex:1 }
+  .keys>button { gap:6px }
+  .keys .sub { font-size:11px }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important }
+}
+</style>
+</head>
+<body>
+<canvas id="wall" width="2304" height="1440" aria-hidden="true"></canvas>
+<header class="menubar">
+  <div class="row finder" aria-hidden="true">
+    <svg width="15" height="18" viewBox="0 0 18 22" fill="currentColor">
+      <path d="M15.1 11.5c0-2 1.1-3.5 2.3-4.3-1-1.4-2.7-2.2-4.3-2.2-1.9 0-3 1.1-4.1 1.1S6.8 5 5.3 5.1C2 5.2.2 8 .2 11c0 3.9 2.9 10.5 5.5 10.5 1.3 0 2.1-.9 3.8-.9 1.9 0 2.3.9 3.7.9 2.2 0 4-4.1 4.6-5.7-1.7-.8-2.7-2.2-2.7-4.3ZM13.4.2C10.9.3 8.7 2.1 8.8 5c2.6 0 4.7-2.3 4.6-4.8Z"/>
+    </svg>
+    <b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span>
+  </div>
+  <div class="row utilities">
+    <button class="status" data-action="status" title="Claude Island" aria-label="Toggle Claude Island popover"></button>
+    <svg class="battery" width="26" height="14" viewBox="0 0 26 14" fill="currentColor" aria-hidden="true">
+      <rect x=".5" y="1" width="22" height="12" rx="3.3" fill="none" stroke="currentColor" opacity=".5"/>
+      <rect x="2.3" y="2.8" width="16" height="8.4" rx="1.7"/><path d="M24 5q3.5 2 0 4Z" opacity=".6"/>
+    </svg>
+    <svg class="wifi" width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true">
+      <path d="M.1 5a13 13 0 0 1 17.8 0l-1.7 2a10.5 10.5 0 0 0-14.4 0ZM3 8.3a8.7 8.7 0 0 1 12 0l-1.75 2a6 6 0 0 0-8.5 0Zm3 3.4a4.4 4.4 0 0 1 6 0L9 15Z"/>
+    </svg>
+    <svg class="spot" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.5"/><path d="m11 11 4 4"/></svg>
+    <svg class="center" width="17" height="16" viewBox="0 0 17 16" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M4 1h9a3 3 0 0 1 0 6H4a3 3 0 0 1 0-6Zm0 1.3A1.7 1.7 0 1 0 4 5.7a1.7 1.7 0 1 0 0-3.4Z"/>
+      <rect x="1.6" y="9.6" width="13.8" height="4.8" rx="2.4" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="12.7" cy="12" r="1.5"/>
+    </svg>
+    <time>Thu Dec 17&nbsp; 2:46 PM</time>
+  </div>
+</header>
+<aside id="island" aria-label="Dynamic Island"></aside>
+<main id="stage"></main>
+<nav class="preview glass" aria-label="Preview controls"></nav>
+<div role="status" class="sr" id="feedback"></div>
+<noscript>Enable JavaScript to explore the Claude Island preview.</noscript>
+<script>
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+const storageKey = 'claude-island-preview.theme';
+let theme = 'system';
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (['light','dark'].includes(saved)) theme = saved;
+} catch {}
+function applyTheme() {
+  const resolved = theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme;
+  if (document.documentElement.dataset.theme === resolved) return;
+  document.documentElement.dataset.theme = resolved;
+  paintLandscape(resolved === 'dark');
+}
+systemTheme.addEventListener('change', applyTheme);
+
+// A pair of matching desktop wallpapers. A fixed seed keeps the shorelines,
+// clouds and trees in the same places when the time of day changes.
+function paintLandscape(night) {
+  const canvas = document.querySelector('#wall');
+  const c = canvas.getContext('2d', {alpha:false,willReadFrequently:true});
+  const W = canvas.width, H = canvas.height, lake = 865, sunX = 736, sunY = 440;
+  let seed = 1419;
+  const rand = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
+  const tone = (day, dusk) => night ? dusk : day;
+  function stops(g,colors) {
+    colors.forEach((col,i) => g.addColorStop(i/(colors.length-1),col));
+    return g;
+  }
+  const sky = (from,to,colors) => stops(c.createLinearGradient(0,from,0,to),colors);
+  function disc(x,y,r,fill) {
+    c.beginPath(); c.arc(x,y,r,0,2*Math.PI); c.fillStyle=fill; c.fill();
+  }
+  function light(x,y,r,colors) {
+    disc(x,y,r,stops(c.createRadialGradient(x,y,0,x,y,r),colors));
+  }
+  function line(x,y,x2,y2,color,width=1) {
+    c.strokeStyle=color; c.lineWidth=width; c.beginPath();
+    c.moveTo(x,y); c.lineTo(x2,y2); c.stroke();
+  }
+  function path(points,fill) {
+    c.beginPath();
+    for(let i=0;i<points.length;i+=2) c.lineTo(points[i],points[i+1]);
+    c.closePath(); c.fillStyle=fill; c.fill();
+  }
+  c.fillStyle = sky(0,lake,tone(
+    ['#78aec3','#cacfd2','#ffd9bc','#ffae7d','#f79664'],
+    ['#081427','#16294b','#394e78','#956c87','#ff996e']));
+  c.fillRect(0,0,W,H);
+  light(sunX,sunY,690,tone(['#fff9cd','#ffd2a690','#ffd6bb00'],['#b9d5ff45','#48629e22','#22396500']));
+  if(night) {
+    for(let i=0;i<880;i++) {
+      const x=rand()*W,y=rand()*580,r=rand()**4*1.7+.4;
+      c.globalAlpha=rand()*(1-y/670);
+      disc(x,y,r,'#fffaf8');
+      if(r>1.9) light(x,y,9,['#cceeff87','#bcdfff00']);
+    }
+    c.globalAlpha=1;
+  }
+  const sunRadius=tone(82,62);
+  light(sunX,sunY,sunRadius*2.6,tone(['#fffacc','#fff4b965','#ffdb8d00'],['#fff4dc99','#cfeaff22','#b9d4ff00']));
+
+  // Wisps of backlit cloud stretch out towards the horizon.
+  seed=2758;
+  for(const [x,y,w,h] of [[50,366,570,36],[120,415,440,22],[1040,332,310,16],[1280,307,450,11],
+      [512,510,390,20],[1490,491,740,34],[1990,210,420,14],[10,240,250,9]]) {
+    c.fillStyle=tone('#fff6e1','#fdb7b5');
+    for(let i=0;i<240;i++) {
+      const dx=(rand()-.5)*2, dy=rand()*(1-dx*dx);
+      c.globalAlpha=rand()*tone(.055,.019);
+      c.beginPath();
+      c.ellipse(x+dx*w,y-h*dy+Math.sin(dx*8)*h*.14,(rand()*.29+.05)*w,rand()*h*.45,-.012,0,2*Math.PI);
+      c.fill();
+    }
+  }
+  c.globalAlpha=1;
+  // Fractal displacement gives each ridge a broken silhouette.
+  function outline(coords,roughness) {
+    let pts=[];
+    function split(x,y,X,Y) {
+      const d=X-x;
+      if(d<3){pts.push(x,y);return}
+      const mx=(x+X)/2, my=(y+Y)/2 + (rand()-.5)*d**.73*roughness;
+      split(x,y,mx,my); split(mx,my,X,Y);
+    }
+    for(let i=2;i<coords.length;i+=2) split(coords[i-2],coords[i-1],coords[i],coords[i+1]);
+    return pts.concat(coords.slice(-2));
+  }
+  function pine(x,y,h,fill) {
+    const tilt=(rand()-.5)*h*.09, width=(.092+rand()*.095)*h;
+    const pts=[x+tilt,y-h];
+    for(let s of [-1,1]){
+      for(let i=1;i<19;i++){
+        const t=(s<0?i:19-i)/20, at=x+tilt*(1-t), v=y-h+h*t;
+        const reach=s*(.13+t*.87)*width*(.45+rand()*.7);
+        pts.push(at+reach*.38,v-h*.046,at+reach,v+h*.035,at+reach*.62,v+h*.03);
+      }
+      if(s===-1)pts.push(x-h*.013,y,x+h*.013,y);
+    }
+    path(pts,fill);
+  }
+  function ridge(coords,top,base,r,trees=0) {
+    const pts=outline(coords,r);
+    const peak=Math.min(...coords.filter((v,i)=>i%2));
+    const paint=sky(peak,lake,[top,base]);
+    path([...pts,W,lake,0,lake],paint);
+    if(trees) for(let i=0;i<pts.length;i+=2){
+      const h=(.3+rand()**2*.8)*trees;
+      pine(pts[i],pts[i+1]+h*.22,h,paint);
+    }
+  }
+  ridge([0,405,290,567,481,522,622,574,749,612,944,490,1026,514,1252,382,1447,523,1628,475,1760,520,1950,391,2064,411,W,322],
+    tone('#c2a7a0','#4d4d70'),tone('#ffdfbf','#d38c90'),1.33);
+  ridge([0,477,215,513,512,639,692,652,835,583,937,638,1107,574,1166,534,1275,619,1520,528,1736,640,2164,441,W,488],
+    tone('#a79197','#393e65'),tone('#ffd5af','#b3798c'),1.24);
+  light(sunX,597,552,tone(['#ff975c99','#ffab7200'],['#dc77911f','#ff97ac00']));
+  disc(sunX,sunY,sunRadius,tone('#fffde1','#fff6e5'));
+  ridge([0,362,211,493,404,632,530,662,668,736,878,729,1190,644,1360,570,1480,528,1568,549,1900,544,2095,403,W,336],
+    tone('#6a8491','#283355'),tone('#efc9a9','#93718a'),.77,5);
+  ridge([0,602,137,573,310,637,426,705,568,732,780,795,1010,703,1134,683,1467,520,1738,550,2103,640,W,476],
+    tone('#587888','#1e3054'),tone('#e9c9ad','#71668a'),.86,10);
+  ridge([0,585,173,664,423,747,654,818,819,810,997,795,1142,748,1353,715,1572,568,2005,607,W,525],
+    tone('#3a687b','#1a284b'),tone('#a3aeb0','#515075'),.55,13);
+  ridge([0,600,149,710,278,734,386,789,568,852,708,863,954,831,1173,764,1360,749,1570,680,1990,727,W,482],
+    tone('#245062','#0d1b38'),tone('#78969a','#343e5e'),.72,20);
+  ridge([0,689,90,717,256,804,384,843,437,864,1100,865,1296,803,1410,736,1660,762,2090,675,W,571],
+    tone('#132f43','#060e1f'),tone('#36616e','#1c2840'),.68,34);
+  // Mirror the coast, then scatter horizontal scanlines to ripple the water.
+  const start=980;
+  c.fillStyle=sky(lake,H,tone(['#ffcf9e','#b9bbb0','#5497a2','#255969'],['#a6838c','#4b5170','#1c3156','#0c192e']));
+  c.fillRect(0,lake,W,H-lake);
+  c.globalAlpha=.59;
+  c.save();c.translate(0,lake*2);c.scale(1,-1);c.drawImage(canvas,0,0,W,lake,0,0,W,lake);c.restore();
+  c.globalAlpha=1;
+  function island() {
+    const rock=tone('#10343d','#070f20');
+    const bed=outline([440,start,480,967,519,965,560,944,630,944,678,937,726,944,784,947,821,966,921,start],1.45);
+    path(bed,rock);
+    for(let i=0;i<150;i++){
+      const x=510+rand()*312;
+      pine(x,970,rand()*40+15,rock);
+    }
+    for(const [x,h] of [[490,35],[536,62],[558,93],[566,68],[590,108],[604,76],[629,159],[650,106],[688,181],[709,140],[731,81],[759,114],[782,85],[813,54],[848,39]]) {
+      pine(x,963,h,rock);
+    }
+    for(let i=0;i<60;i++){
+      const x=435+rand()*489,y=966+rand()*14;
+      c.fillStyle=rock;c.beginPath();c.ellipse(x,y,rand()*34,rand()*10,0,0,2*Math.PI);c.fill();
+    }
+  }
+  const islandSeed=seed;
+  c.globalAlpha=.68;
+  c.save(); c.translate(0,start*2);c.scale(1,-1);island();c.restore();
+  c.globalAlpha=1;
+  const reflection=document.createElement('canvas');
+  reflection.width=W;reflection.height=H;
+  reflection.getContext('2d').drawImage(canvas,0,0);
+  for(let y=lake;y<H;y++) {
+    const f=(y-lake)/(H-lake);
+    const row=y-Math.floor(rand()*(3+f*16));
+    const dx=Math.round((rand()-.5)*(5+f*74));
+    c.drawImage(reflection,0,row,W,1,dx,y,W,1);
+    for(let i=0;i<6;i++){
+      const x=rand()*W;
+      c.globalAlpha=.03+rand()*.12;
+      line(x,y,x+rand()*(18+130*f),y,rand()>.35?'#f5f5db':'#0a1e3b',.8+f);
+    }
+    c.globalAlpha=1;
+  }
+  for(let i=0;i<800;i++){
+    const f=rand(), y=lake+f*(H-lake);
+    const x=sunX+((rand()+rand())-1)*(.5+f)*162;
+    if(y<1190 && x<931-(y-964)*.48)continue;
+    c.globalAlpha=rand()*.64;
+    line(x,y,x+rand()*33,y,tone('#fff1bb','#ffeacc'),rand()*3+.5);
+  }
+  c.globalAlpha=1;
+  seed=islandSeed;
+  island();
+  // Near banks frame the open water.
+  for (const [coords,shade,size] of [
+    [[0,1116,82,1140,211,1262,368,1358,452,H],tone('#184052','#0c1931'),163],
+    [[0,1162,100,1280,205,1326,346,H],tone('#0d2a38','#070f20'),268],
+    [[1580,H,1860,1285,2080,1197,W,1041],tone('#123748','#060e20'),268]]) {
+    const edge=outline(coords,1);
+    path([...edge,coords.at(-2),H,coords[0],H],shade);
+    for(let i=0;i<edge.length;i+=4) pine(edge[i],edge[i+1]+38,rand()**3*size+44,shade);
+  }
+  if(!night) for(const [x,y,s] of [[292,453,14],[328,428,10],[384,469,7],[362,448,7],[422,446,5]]) {
+    c.strokeStyle='#384957';c.lineWidth=s*.15;
+    c.beginPath();c.moveTo(x-s,y-.3*s);c.quadraticCurveTo(x-s*.25,y-.3*s,x,y+.2*s);
+    c.quadraticCurveTo(x+s*.44,y-.5*s,x+s,y-.57*s);c.stroke();
+  }
+  // Fine paper grain is shared by the sky and its reflection.
+  const grain=c.getImageData(0,0,W,H), px=grain.data;
+  for(let i=0;i<px.length;i+=4) {
+    const noise=(rand()-.5)*10;
+    px[i]+=noise;px[i+1]+=noise;px[i+2]+=noise;
+  }
+  c.putImageData(grain,0,0);
+}
+applyTheme();
+
+const $ = selector => document.querySelector(selector);
+const artwork = `<svg class="app-logo" viewBox="0 0 44 44" aria-hidden="true">
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ffc18d"/><stop offset=".6" stop-color="#ffe6be"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#508789"/><stop offset="1" stop-color="#0b3447"/></linearGradient>
+  </defs>
+  <rect width="44" height="44" fill="url(#sunset)"/>
+  <circle cx="23" cy="16" r="9" fill="#fff8dc"/>
+  <path d="M0 15 9 19 16 24 29 19 37 13 45 10V38H0Z" fill="#da8b61"/>
+  <path d="M0 11 8 15 14 21 26 27H0Z" fill="#336572"/>
+  <path d="M44 15 35 18 29 23 16 27H44Z" fill="#173e53"/>
+  <path d="M0 25H44V44H0Z" fill="url(#water)"/>
+  <path d="M2 26H34m-22 3h14m-7 3h12m-15 3h6" stroke="#ffdb9f" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M0 26 11 32 19 35 26 39 44 34V44H0Z" fill="#113346"/>
+</svg>`;
+// Shared stroke icons at menu-bar scale.
+const paths = {
+  refresh:'M20 10a8.2 8.2 0 1 0-.8 6 M20 4v6h-6',
+  settings:'M9.4 3.3 10 1.9h4l.6 1.4.6 1.5 2 .9 1.7-.6 1.1-.4 2 3.5-1.3 1.3-1 1.1v2.8l1 1.1 1.3 1.3-2 3.5-2.8-1-2 .9-1.2 2.9h-4l-1.2-2.9-2-.9-2.8 1-2-3.5 2.3-2.4v-2.8L2 8.2l2-3.5 2.8 1 2-.9Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6.5V12l3.5 2',
+  reset:'M3 6v5h5 M3 11a9 9 0 1 1 1 6 M12 7v5l3 2',
+  up:'m2 17 7-7 4 4 9-9 M15 5h7v7',
+  check:'M4.5 12.5 10 18 20 6.5',
+  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4m8-4v4',
+  key:'M14 13.7a6 6 0 1 0-4-4l-7.5 7.5v4.3H7v-3h3v-2h1.3ZM16.7 7.3l.1-.1',
+  right:'m9 5 7 7-7 7', down:'m5 9 7 7 7-7',
+  pace:'M3 4v16h18M6 14l4-5 4 3 6-7', bars:'M3 5h18M3 12h13M3 19h8',
+  rings:'M21 12a9 9 0 1 1-9-9 M16 4l.1.05M19 6.5l.1.1M20.6 9l.1.1M16 12a4 4 0 1 1-4-4',
+  power:'M12 2v10M6.5 5.7a9 9 0 1 0 11 0',
+  island:'M7 6h10a6 6 0 0 1 0 12H7A6 6 0 0 1 7 6ZM7 11v2 M10 10v4',
+  popover:'M3 5h18v15H3ZM3 10h18M6 7.5h.4',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2M12 21v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4',
+  moon:'M21 14A9.25 9.25 0 1 1 10 3a8 8 0 0 0 11 11Z',
+  system:'M4 4h16a2 2 0 0 1 2 2v10H2V6a2 2 0 0 1 2-2ZM12 16v4m-4 0h8',
+  warn:'M11 4q1-2 2 0l9 15q1 2-1 2H3q-2 0-1-2ZM12 10v4m0 3.2v.1',
+  account:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 6 0 1 1 16 0',
+  general:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+  alerts:'M4 17h16l-2-5V9A6 6 0 1 0 6 9v3ZM10 20q2 3 4 0',
+  history:'M4 20v-6m8 6V4m8 16V9', close:'M6 6l12 12M6 18 18 6',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+  enter:'M4 12h16m-6-6 6 6-6 6',
+  gauge:'M6 19a9 9 0 1 1 12 0M12 13l4-6M13 13a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z'
+};
+function icon(name,size=17,stroke=1.8) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+}
+function action(id,label,glyph=id,extra='') {
+  return `<button class="icon ${extra}" data-action="${id}" title="${label}" aria-label="${label}">${icon(glyph,18)}</button>`;
+}
+function choice(key,label,items,selected) {
+  return `<label class="choice">${items[selected]}${icon('down',13,2.2)}<select data-choice="${key}" aria-label="${label}">
+    ${Object.entries(items).map(([k,title])=>`<option value="${k}" ${selected===k?'selected':''}>${title}</option>`).join('')}
+  </select></label>`;
+}
+function segment(key,options,selected,label,cls='',iconsOnly=false) {
+  return `<div class="segment ${cls}" role="group" aria-label="${label}">${options.map(([value,text,glyph]) =>
+    `<button data-set="${key}" data-value="${value}" aria-label="${text}" title="${text}" aria-pressed="${value===selected}">${glyph?icon(glyph,16,2):''}${iconsOnly?'':text}</button>`).join('')}</div>`;
+}
+const plans = {pro:'Pro',max:'Max 20×',ultra:'Ultra',team:'Team'};
+const states = {normal:'Normal',near:'Near limit',limit:'Limit hit',loading:'Loading',expired:'Expired',out:'Signed out'};
+const themes = [['light','Light','sun'],['dark','Dark','moon'],['system','System','system']];
+const styles = [['pace','Pace','pace'],['bars','Bars','bars'],['rings','Rings','rings']];
+const model = {
+  view:'popover', service:'claude', plan:'max', state:location.hash==='#near'?'near':'normal', style:'pace',
+  pane:'appearance', codex:true, keys:true, island:true, hover:true, remaining:false,
+  menu:'percent', sessionRefresh:'5', weekRefresh:'15', adaptive:true, onWake:true,
+  launch:true, alert75:true, alert90:true, alert100:true, resetAlert:true, history:true
+};
+const keyGroups = {
+  claude:[['Production',26.40,60],['Research',12.50,20],['Personal',3.90,10]],
+  codex:[['Automation',19.70,40],['Playground',8.60,15]]
+};
+const openKeys = {claude:false,codex:false};
+let updatedAt=Date.now()-12000, refreshing=false, signStep=0, signTimer, hoverOpen=false;
+const isActive = () => ['normal','near','limit'].includes(model.state);
+const provider = s => s==='claude'?'Claude':'Codex';
+const planName = s => s==='claude'?plans[model.plan]:'Plus';
+function providerTitle(s) {
+  return `<span class="dot" style="--color:${s==='claude'?'#de7956':'#39aa8a'}"></span>${provider(s)} <small>${planName(s)}</small>`;
+}
+function windowsFor(service) {
+  const codex=service==='codex';
+  const session=codex||model.plan!=='ultra';
+  const list=[];
+  if(session) list.push({label:'Session',value:codex?26:42,reset:codex?'1h 14m':'2h 14m',short:true});
+  list.push({label:'All models',value:codex?18:36,reset:codex?'Tue, 9 AM':'Mon, 9 AM'});
+  if(!codex && ['max','ultra'].includes(model.plan)) list.push({label:'Fable 5.2',value:28,reset:'Mon, 9 AM',color:'violet'});
+  if(!codex && model.plan==='max') list.push({label:'Opus',value:17,reset:'Mon, 9 AM',color:'blue'});
+  if(!codex && model.plan==='team') list.push({label:'Extra credits',value:32,reset:'Monthly',credit:true,color:'violet'});
+  if(model.state==='near') list[0].value=89;
+  if(model.state==='limit') list[0].value=100;
+  return list;
+}
+function value(w) {
+  return model.remaining ? 100-w.value : w.value;
+}
+function palette(w) {
+  if(w.value>=100) return '--color:var(--danger);--state:var(--red)';
+  if(w.value>=85) return '--color:var(--gold);--state:var(--amber)';
+  return `--color:var(--${w.color||'plot'})`;
+}
+function dial(w) {
+  return `<svg class="dial" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke-width="4">
+    <circle cx="18" cy="18" r="15" stroke="var(--track)"/>
+    <circle cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${value(w)} 100" transform="rotate(-90 18 18)" stroke="currentColor" stroke-linecap="round"/>
+  </svg>`;
+}
+function track(p) { return `<div class="track"><i style="width:${p}%"></i></div>` }
+function meter(w,style='compact') {
+  const info=style==='bars'||style==='rings';
+  const when=w.credit?'$50 monthly':(info?'Resets ':'')+ (info&&w.short?'in ':'') + w.reset;
+  return `<div class="row meter" style="${palette(w)}">
+    ${style==='rings'?dial(w):''}
+    <span class="meter-label">${w.label}${info?`<small>${when}</small>`:''}</span>
+    ${style==='rings'?'<span class="grow"></span>':track(value(w))}
+    <span class="amount">${w.credit?'$'+(value(w)/2):value(w)+'%'}</span>
+    ${style==='island'?`<small class="reset">${when}</small>`:''}
+  </div>`;
+}
+
+// The example clock is pinned to Thursday, 2:46 PM. Both the readout
+// and the graph project from the elapsed part of the same window.
+function previewTime(offset=0) {
+  return new Date(Date.UTC(2026,11,17,14,46+Math.round(offset)));
+}
+function forecast(w) {
+  const codex = model.service==='codex';
+  const minutes = w.short ? 300 : 10080;
+  const elapsed = w.short ? (codex?226:166) : (codex?3226:4666);
+  const fraction = elapsed/minutes;
+  const projected = w.value/fraction;
+  const end = Math.min(1,100/projected);
+  const total = Math.round(Math.min(100,projected));
+  return {fraction,end,total,minutes,elapsed};
+}
+function runoutWarning(w) {
+  const {end,minutes,elapsed}=forecast(w);
+  const runout=previewTime(minutes*end-elapsed);
+  const time=runout.toLocaleTimeString('en-US',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).toLowerCase();
+  const day=runout.getUTCDay()===previewTime().getUTCDay()?'today':
+    'on '+runout.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long'});
+  const gap=Math.round(minutes*(1-end));
+  const hours=Math.round(gap/60);
+  const wait=gap<60?gap+' min':gap<1440?[Math.floor(gap/60)+'h',gap%60?gap%60+'m':''].filter(Boolean).join(' '):
+    [Math.floor(hours/24)+'d',hours%24?hours%24+'h':''].filter(Boolean).join(' ');
+  return `At this rate, you will run out of tokens by <strong>${time} ${day}</strong>, then wait ${wait} for the reset.`;
+}
+function health(w) {
+  const status=w.value===100?'Limit reached':w.value>=85?'Near limit':'On track';
+  return `<span class="health right">${icon(w.value>=85?'warn':'check',14,2.4)}${status}</span>`;
+}
+function prediction(w) {
+  const {total,end}=forecast(w);
+  const text = w.value===100 ? 'Usage resumes when this window resets.'
+    : end<1 ? runoutWarning(w)
+    : `At this pace, you’ll have <strong>${100-total}% left</strong> at reset.`;
+  return `<div class="prediction">${icon(w.value===100?'reset':'up',19)}<span>${text}</span></div>`;
+}
+const samples=[0,3,5,6,12,14,15,16,18,25,30,31,34,36,36,38,44,50,52,52,54,55,61,71,73,74,74,78,85,89,90,92,97,100];
+function chart(w) {
+  const {fraction,end,total}=forecast(w);
+  const codex=model.service==='codex';
+  const ticks = w.short ? (codex?['11 AM','12 PM','1 PM','2 PM','3 PM','4 PM']:['12 PM','1 PM','2 PM','3 PM','4 PM','5 PM'])
+                        : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun','Mon'];
+  const x=t=>36+332*t, y=p=>91-.82*p;
+  const points=samples.map((p,i)=>[x(fraction*i/(samples.length-1)),y(p*w.value/100)]);
+  let trail=`M36 91`;
+  points.slice(1).forEach(([X,Y],i)=>{
+    const mid=(X+points[i][0])/2;
+    trail+=` C${mid} ${points[i][1]} ${mid} ${Y} ${X} ${Y}`;
+  });
+  const nx=x(fraction),ny=y(w.value),ex=x(end),ey=y(total);
+  const labels = [100,50,0].map(p=>`<text x="0" y="${y(p)+3}">${p}%</text>
+    <line x1="36" y1="${y(p)}" x2="368" y2="${y(p)}" stroke="var(--grid)" stroke-dasharray="${p?'3 4':'none'}"/>`).join('');
+  return `<div class="chart" role="img" aria-label="Usage so far ${w.value}%. Projected usage at reset ${total}%.">
+    <svg viewBox="0 0 384 115" preserveAspectRatio="none">
+      <defs><linearGradient id="area" x2="0" y2="1">
+        <stop stop-color="currentColor" stop-opacity=".33"/><stop offset="1" stop-color="currentColor" stop-opacity=".035"/>
+      </linearGradient></defs>
+      ${labels}
+      ${ticks.map((t,i)=>`<text text-anchor="middle" x="${x(i/(ticks.length-1))}" y="111">${t}</text>`).join('')}
+      <path d="${trail} V91 H36Z" fill="url(#area)"/>
+      <path d="${trail}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <line x1="${nx}" y1="8" x2="${nx}" y2="91" stroke="currentColor" opacity=".6" stroke-dasharray="2 3"/>
+      ${w.value===100?'':`<line x1="${nx}" y1="${ny}" x2="${ex}" y2="${ey}" stroke="currentColor" opacity=".8" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
+        <circle cx="${ex}" cy="${ey}" r="3.5" fill="var(--solid)" stroke="currentColor" stroke-width="2"/>`}
+      <circle cx="${nx}" cy="${ny}" r="9" fill="currentColor" opacity=".15"/>
+      <circle cx="${nx}" cy="${ny}" r="5" stroke="var(--solid)" stroke-width="2" fill="currentColor"/>
+      <text x="${nx}" y="${ny>34?22:ny+23}" class="label" text-anchor="middle">Now</text>
+      <line id="cursor" y1="7" y2="91" visibility="hidden" stroke="var(--secondary)" stroke-dasharray="2 2"/>
+    </svg>
+    <div hidden class="tooltip"></div>
+  </div>`;
+}
+// Share the graph’s samples and projection with its pointer readout.
+$('#stage').addEventListener('pointermove',e=>{
+  const chart=$('.chart');
+  if(!chart) return;
+  const tooltip=chart.querySelector('.tooltip'), cursor=$('#cursor');
+  const bounds=chart.getBoundingClientRect();
+  const x=(e.clientX-bounds.left)/bounds.width*384;
+  const w=windowsFor(model.service)[0];
+  const {fraction,minutes,elapsed}=forecast(w);
+  const t=(x-36)/332;
+  if(!chart.contains(e.target)||t<0||t>1){
+    tooltip.hidden=true;
+    cursor.setAttribute('visibility','hidden');
+    return;
+  }
+  const prediction=t>fraction;
+  const index=Math.round(t/fraction*(samples.length-1));
+  const p=prediction?Math.min(100,w.value*t/fraction):w.value*samples[index]/100;
+  const time=previewTime(t*minutes-elapsed);
+  const stamp=time.toLocaleString('en-US',{timeZone:'UTC',weekday:w.short?undefined:'short',hour:'numeric',minute:'2-digit'});
+  cursor.setAttribute('x1',x);
+  cursor.setAttribute('x2',x);
+  cursor.setAttribute('visibility','visible');
+  tooltip.textContent=`${stamp} · ${Math.round(p)}% ${prediction?'projected':'used'}`;
+  tooltip.hidden=false;
+  tooltip.style.top=`${(77-.65*p)}%`;
+  const margin=tooltip.offsetWidth/2;
+  tooltip.style.left=`${Math.min(bounds.width-margin,Math.max(margin,e.clientX-bounds.left))}px`;
+});
+$('#stage').addEventListener('pointerleave',()=>{
+  if($('.tooltip')) $('.tooltip').hidden=true;
+  $('#cursor')?.setAttribute('visibility','hidden');
+});
+function usage() {
+  const [lead,...rest]=windowsFor(model.service);
+  const caption=lead.short?'Session usage':'Weekly usage';
+  const unit=model.remaining?'remaining':'used';
+  const when=`Resets ${lead.short?'in ':''}<strong>${lead.reset}</strong>`;
+  if(model.style!=='pace') return `<div class="alt-view" style="${palette(lead)}">
+    <div class="row section-title"><h2>${model.remaining?'Remaining usage':'Usage limits'}</h2>${health(lead)}</div>
+    <div>${[lead,...rest].map(w=>meter(w,model.style)).join('')}</div>${prediction(lead)}</div>`;
+  return `<section class="usage" style="${palette(lead)}">
+    <div class="row section-title">${icon(lead.short?'time':'calendar',18)}<h2>${caption}</h2>${health(lead)}</div>
+    <div class="row stat"><div class="big">${value(lead)}<span>%</span></div><span class="sub">${unit}</span><span class="reset sub right">${when}</span></div>
+    ${chart(lead)}${prediction(lead)}
+  </section>
+  <section class="weekly">
+    <div class="row section-title">${icon('calendar',18)}<h2>${lead.short?'Weekly limits':'Model limits'}</h2>
+      <span class="sub reset">Resets ${rest[0].reset}</span></div>
+    ${rest.filter(w=>!w.credit).map(w=>meter(w)).join('')}
+    ${rest.some(w=>w.credit)?`<div class="credits">${meter(rest.find(w=>w.credit))}<small>$50 monthly allowance</small></div>`:''}
+  </section>`;
+}
+const dollars = amount=>'$'+amount.toFixed(2);
+function keyRows(service) {
+  return keyGroups[service].map(([name,amount,limit])=>`<div class="key row">
+    <span class="name">${name}</span>${track(Math.min(100,amount*100/limit))}
+    <span class="mono" style="${amount>limit?'color:var(--red)':''}">${dollars(amount)} <small>/ $${limit}</small></span></div>`).join('');
+}
+function keys() {
+  const list=keyGroups[model.service], open=openKeys[model.service];
+  const over=list.some(([,amount,limit])=>amount>limit);
+  return `<div class="keys">
+    <button data-action="keys" aria-expanded="${open}">${icon('key',16)} API keys <span class="count">${list.length}</span>
+      <span class="right sub">${over?'Over budget':dollars(list.reduce((sum,item)=>sum+item[1],0))+' this month'}</span>${icon(open?'down':'right',14)}</button>
+    ${open?`${keyRows(model.service)}<button class="text-action" data-action="budgets">Manage budgets ${icon('right',13)}</button>`:''}
+  </div>`;
+}
+function inactive() {
+  if(model.state==='loading') return `<div class="message" role="status">Checking usage…<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>`;
+  const expired=model.state==='expired';
+  return `<div class="message">
+    ${icon(expired?'reset':'account',36)}
+    <h2>${expired?'Session expired':'Connect your account'}</h2>
+    <p>${expired?'Sign in again to resume usage updates.':'Sign in with Claude Code to see your limits and reset times.'}</p>
+    <button class="primary" data-action="signin">${expired?'Sign in again':'Sign in with Claude Code'} ${icon('enter',16)}</button>
+  </div>`;
+}
+function ageText() {
+  const seconds=Math.floor((Date.now()-updatedAt)/1000);
+  if(refreshing) return 'Refreshing…';
+  if(model.service==='codex') return 'Logs from 6m ago';
+  if(seconds<10) return 'Updated just now';
+  return `Updated ${seconds<60?seconds+'s':Math.floor(seconds/60)+'m'} ago`;
+}
+function panel() {
+  const active=isActive();
+  const services=model.codex?['claude','codex']:['claude'];
+  return `<article class="glass panel" aria-label="Claude Island">
+    <header class="row head">${artwork}
+      <div class="grow"><h1>Claude Island</h1><div class="sub truncate">${model.state==='out'?'Signed out':'maya@northwind.studio'}</div></div>
+      <div class="row controls">
+      ${active?action('refresh','Refresh usage','refresh',refreshing?'spinning':''):''}${action('settings','Settings')}</div>
+    </header>
+    ${active?`<div class="segment services" role="group" aria-label="Service">
+       ${services.map(s=>`<button data-set="service" data-value="${s}" aria-pressed="${model.service===s}">${providerTitle(s)}</button>`).join('')}
+      </div>${usage()}${model.keys?keys():''}`:inactive()}
+    <footer class="row foot">
+      ${active?`<div class="row sub grow"><span class="dot"></span><span id="age">${ageText()}</span></div>
+        ${segment('style',styles,model.style,'Meter style','style',true)}`:
+        `<span class="sub grow">${model.state==='loading'?'Waiting for usage':'Updates paused'}</span>`}
+      <span class="divider"></span>${action('quit','Quit Claude Island','power')}
+    </footer>
+  </article>`;
+}
+function renderIsland() {
+  const node=$('#island');
+  node.hidden=!model.island||model.view==='quit';
+  const expanded=model.view==='island'||hoverOpen;
+  node.classList.toggle('open',expanded);
+  const active=isActive(), w=windowsFor(model.service)[0];
+  const services=model.codex?['claude','codex']:['claude'];
+  const brief=active?`<span class="row readout ${w.value>=85?'warn':''}" style="${palette(w)}">${dial(w)}${value(w)}%</span>
+     <span class="row right">${icon('reset',14)}${w.reset.replace(',','')}</span>`:
+     `${icon('gauge')}<span class="right">${states[model.state]}</span>`;
+  node.innerHTML=`<button class="notch" data-action="expand" aria-label="Dynamic Island" aria-expanded="${expanded}">${brief}</button>
+    <div class="detail" ${expanded?'':'hidden'}>
+    ${active?services.map(s=>`<div class="group">
+      <div class="row group-head">${providerTitle(s)}<small class="right">${s==='claude'?'From Anthropic':'Local logs, 6m ago'}</small></div>
+      ${windowsFor(s).map(win=>meter(win,'island')).join('')}</div>`).join(''):`<p>Open Claude Island to check your account.</p>`}
+    <div class="row"><small>${active?(model.remaining?'Remaining':'Used')+' · Reset time':states[model.state]}</small>
+      <button class="text-action right" data-action="popover">Open details ${icon('right',13)}</button></div></div>`;
+}
+function renderMenu() {
+  const item=$('.status'),w=windowsFor(model.service)[0];
+  item.hidden=model.view==='quit';
+  item.setAttribute('aria-expanded',model.view==='popover');
+  const detail=isActive()?{percent:value(w)+'%',countdown:w.reset,icon:''}[model.menu]:'';
+  item.innerHTML=icon('gauge',18,2.3)+(detail?`<span>${detail}</span>`:'');
+  renderIsland();
+}
+function renderPreview() {
+  const views=[['popover','Popover'],['island','Island'],['settings','Settings']];
+  $('.preview').innerHTML=`<div class="row" role="group" aria-label="View">
+    ${views.map(([v,name])=>`<button data-view="${v}" aria-label="${name}" aria-pressed="${v===model.view}">${icon(v,16)}<span>${name}</span></button>`).join('')}
+    </div><span class="divider"></span>
+    <div class="row scenarios">${choice('plan','Claude plan',plans,model.plan)}${choice('state','Usage state',states,model.state)}</div>
+    <span class="divider"></span>
+    <div class="row appearance" role="group" aria-label="Appearance">
+      ${themes.map(([v,name,glyph])=>`<button data-set="theme" data-value="${v}" aria-pressed="${theme===v}" title="${name}" aria-label="${name}">${icon(glyph,17)}</button>`).join('')}
+    </div>`;
+}
+function render() {
+  renderMenu();
+  renderPreview();
+  $('#stage').innerHTML=model.view==='popover'?panel():model.view==='settings'?settingsWindow():
+    model.view==='signin'?signIn():model.view==='quit'?'<button class="glass reopen" data-action="popover">Reopen Claude Island</button>':'';
+}
+
+const sections = {
+  general:['General','general','launch login startup services claude codex'],
+  appearance:['Appearance','sun','theme light dark system bars rings pace chart used remaining'],
+  display:['Menu bar & island','island','notch display dynamic hover expand percent countdown icon'],
+  refresh:['Refresh','refresh','interval adaptive polling wake session weekly'],
+  alerts:['Alerts','alerts','limits reset notifications thresholds'],
+  keys:['API keys','key','spending costs bills budgets openai anthropic'],
+  history:['History','history','last week days data'],
+  account:['Account','account','sign out in connection profile plan email']
+};
+function row(label,control,hint='') {
+  return `<div class="row pref-row"><div class="grow"><h3>${label}</h3>${hint?`<small>${hint}</small>`:''}</div>${control}</div>`;
+}
+function toggle(key,label,hint='') {
+  return row(label,`<button class="switch" role="switch" aria-label="${label}" aria-checked="${model[key]}" data-toggle="${key}"></button>`,hint);
+}
+function group(title,body) {
+  return `${title?`<h2>${title}</h2>`:''}<div class="pref-group">${body}</div>`;
+}
+function budget(service) {
+  return `<div class="keys">${keyGroups[service].map(([name,amount,limit],i)=>
+    `<label class="key row"><span class="name">${name}</span>${track(Math.min(100,amount*100/limit))}
+      <span class="mono">${dollars(amount)} / $</span><input class="money" type="number" min="1" max="99999" step="1" value="${limit}" data-budget="${service}-${i}" aria-label="${name} monthly budget in dollars"></label>`).join('')}</div>`;
+}
+function content() {
+  const intervals={'5':'5 minutes','15':'15 minutes','30':'30 minutes','60':'1 hour',manual:'Manual'};
+  switch(model.pane){
+    case 'appearance': return `<div class="swatches" role="group" aria-label="Color scheme">
+      ${themes.map(([v,name])=>`<button data-set="theme" data-value="${v}" aria-pressed="${theme===v}">
+        <div class="swatch ${v}-swatch">
+          ${v!=='dark'?'<div class="mini"></div>':''}${v!=='light'?'<div class="mini night"></div>':''}
+        </div>${name}</button>`).join('')}
+      </div>
+      ${group('Popover',
+        row('Meter style',segment('style',styles,model.style,'Meter style'))+
+        row('Show',segment('remaining',[['false','Used'],['true','Remaining']],String(model.remaining),'Show usage'),'The pace chart always plots usage.'))}
+      ${group('Desktop',toggle('island','Show Dynamic Island','Keep usage and reset times by the camera.')+
+        row('Menu bar readout',choice('menu','Menu bar readout',{percent:'Percent',countdown:'Countdown',icon:'Icon only'},model.menu)))}`;
+    case 'general':return group('Startup',toggle('launch','Launch at login'))+
+      group('Services',row('Claude',`<button class="text-action" data-pane="account">Account ${icon('right',14)}</button>`,planName('claude'))+
+        toggle('codex','Codex','Read usage from local session logs.'))+
+      group('Spending',toggle('keys','Show API keys in the popover','Group monthly spending by service.'));
+    case 'display':return group('Menu bar',row('Readout',choice('menu','Menu bar readout',{percent:'Percent',countdown:'Countdown',icon:'Icon only'},model.menu)))+
+      group('Dynamic Island',toggle('island','Show Dynamic Island','See the active service at the top of the screen.')+
+      toggle('hover','Expand on hover','Click the island to keep it open.'));
+    case 'refresh':return group('Claude usage',
+      row('5-hour session',choice('sessionRefresh','Session refresh',intervals,model.sessionRefresh))+
+      row('Weekly limits',choice('weekRefresh','Weekly refresh',intervals,model.weekRefresh)))+
+      group('Automatic checks',toggle('adaptive','Check more often near a limit','When usage exceeds 85%, check every 5 minutes.')+
+        toggle('onWake','Refresh when this Mac wakes'));
+    case 'alerts':return group('Notify me when usage reaches',
+      [75,90,100].map(n=>toggle('alert'+n,n+'% of a limit')).join(''))+
+      group('Reset',toggle('resetAlert','Notify when usage is available again'));
+    case 'keys':return group('',toggle('keys','Show API keys in the popover'))+
+      `<h2>Monthly spend and budgets</h2><p class="sub">Set a dollar limit for each sample key.</p>`+
+      ['claude','codex'].filter(s=>s==='claude'||model.codex).map(s=>group(s==='claude'?'Anthropic':'OpenAI',budget(s))).join('');
+    case 'history':return group('',toggle('history','Keep usage history','Save readings on this Mac.'))+
+      (model.history?`<h2>Last 7 days</h2><p class="sub">Peak daily usage for ${provider(model.service)} across all limits</p>
+        <div class="history">${[39,28,46,67,84,74,windowsFor(model.service)[0].value].map((n,i)=>
+         `<div style="height:${n}%"><b>${n}%</b><small>${['Fri','Sat','Sun','Mon','Tue','Wed','Thu'][i]}</small></div>`).join('')}</div>`:'');
+    case 'account':return group('Claude Code',model.state==='out'||model.state==='expired'?
+        row(states[model.state],'<button class="text-action" data-action="signin">Sign in</button>'):
+        row('maya@northwind.studio','<button class="text-action" data-action="signout">Sign out</button>',`Claude ${plans[model.plan]}`))+
+      group('Local services',toggle('codex','Codex','Read the latest usage from Codex on this Mac.'));
+  }
+}
+function settingsWindow(){
+  return `<section class="glass panel prefs centered ${model.zoom?'zoom':''}" aria-label="Claude Island settings">
+    <div class="sidebar">
+      <div class="row lights">
+        ${action('popover','Close settings','close')+action('hide','Minimize','bars')+action('zoom','Resize','popover')}
+      </div>
+      <label class="row search">${icon('search',15)}<input type="search" aria-label="Search settings" placeholder="Search settings"></label>
+      <div class="categories" role="group" aria-label="Preferences">
+        ${Object.entries(sections).map(([id,[label,glyph]])=>`<button data-pane="${id}" aria-pressed="${model.pane===id}">${icon(glyph,16)}${label}</button>`).join('')}
+        <span id="no-results" hidden>No matches</span>
+      </div>
+      <button class="profile" data-pane="account">${artwork}<span><b>Claude Island</b><small>${model.state==='out'?'Signed out':plans[model.plan]+' plan'}</small></span></button>
+    </div>
+    <div class="pref-content"><h1>${sections[model.pane][0]}</h1>${content()}</div>
+    ${action('popover','Back to popover','close','close')}
+  </section>`;
+}
+function signIn(){
+  const title=['Connect Claude Code','Waiting for your browser','You’re signed in'][signStep];
+  const copy=['Claude Island reads your usage through Claude Code and keeps your session active.',
+    'Finish signing in with Claude Code in the browser.',`maya@northwind.studio is connected on the ${plans[model.plan]} plan.`][signStep];
+  return `<article class="glass panel signin centered">
+    ${action('popover','Back to popover','close')}${artwork}
+    <div class="message" aria-live="polite"><h2>${title}</h2><p>${copy}</p>
+    ${['<button class="primary" data-action="connect">Sign in with Claude Code</button>',
+      '<button class="text-action" data-action="cancel">Cancel</button>',
+      '<button class="primary" data-action="popover">View usage</button>'][signStep]}
+    <small>This preview simulates sign-in. No credentials are needed.</small></div>
+  </article>`;
+}
+
+function navigate(view) {
+  clearTimeout(signTimer);
+  hoverOpen=false;
+  if(view==='island') model.island=true;
+  if(view==='signin') signStep=0;
+  model.view=view;
+  render();
+}
+function setTheme(v) {
+  theme=v;
+  try { localStorage.setItem(storageKey,theme) } catch {}
+  applyTheme();
+  document.querySelectorAll('[data-set="theme"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.value===theme));
+  $('#feedback').textContent=themes.find(([value])=>value===theme)[1]+' appearance';
+}
+function updateAge() {
+  if($('#age')) $('#age').textContent=ageText();
+}
+setInterval(updateAge,1000);
+function refresh() {
+  if(refreshing||!isActive()) return;
+  refreshing=true;
+  $('[data-action="refresh"]')?.classList.add('spinning');
+  updateAge();
+  setTimeout(()=>{
+    updatedAt=Date.now();
+    refreshing=false;
+    $('[data-action="refresh"]')?.classList.remove('spinning');
+    updateAge();
+    $('#feedback').textContent=model.service==='codex'?'Checked local logs':'Usage refreshed';
+  },850);
+}
+// When a control redraws its containing panel, keep the focus and scroll
+// position in place. Only opening a new surface should play its entrance.
+function redraw(el) {
+  const panelScroll=$('.panel')?.scrollTop;
+  const scroll=$('.pref-content')?.scrollTop;
+  const tabs=$('.categories')?.scrollLeft;
+  const active=el===document.activeElement;
+  const query=Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join('');
+  const inside=el.closest('.preview')?'.preview ':'#stage ';
+  render();
+  const panel=$('.panel');
+  if(panel){
+    panel.style.animation='none';
+    panel.scrollTop=panelScroll||0;
+  }
+  if(scroll!==undefined && $('.pref-content')) $('.pref-content').scrollTop=scroll;
+  if(tabs && $('.categories')) $('.categories').scrollLeft=tabs;
+  if(active&&query) $(inside+query)?.focus({preventScroll:true});
+}
+function openPane(v) {
+  model.pane=v;
+  const current=$('.pref-content');
+  if(!current) navigate('settings');
+  else {
+    $('.search input').value='';
+    filterSettings('');
+    current.innerHTML=`<h1>${sections[v][0]}</h1>${content()}`;
+    current.scrollTop=0;
+    $('.panel').scrollTop=0;
+    document.querySelectorAll('.categories button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pane===v));
+    $('.categories [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) {
+    if(e.target===$('#stage') && ['popover','island'].includes(model.view)) navigate('desktop');
+    return;
+  }
+  const {view,set,value:v,pane,toggle,action:a}=b.dataset;
+  if(view) return navigate(view);
+  if(pane) return openPane(pane);
+  if(set==='theme') return setTheme(v);
+  if(set||toggle) {
+    if(toggle) model[toggle]=!model[toggle];
+    if(set) model[set]=set==='remaining'?v==='true':v;
+    if(!model.codex) model.service='claude';
+    return redraw(b);
+  }
+  switch(a) {
+    case 'status':return navigate(model.view==='popover'?'desktop':'popover');
+    case 'hide':return navigate('desktop');
+    case 'expand':return navigate(model.view==='island'?'desktop':'island');
+    case 'popover':case 'settings':case 'signin':case 'quit':return navigate(a);
+    case 'zoom':model.zoom=!model.zoom;return redraw(b);
+    case 'budgets':return openPane('keys');
+    case 'keys':
+      openKeys[model.service]=!openKeys[model.service];
+      redraw(b);
+      if(openKeys[model.service]) $('.panel').scrollTop=$('.panel').scrollHeight;
+      return;
+    case 'refresh':return refresh();
+    case 'signout':model.state='out';return navigate('popover');
+    case 'cancel':return navigate('signin');
+    case 'connect':
+      signStep=1;render();
+      signTimer=setTimeout(()=>{signStep=2;model.state='normal';updatedAt=Date.now();render()},2000);
+  }
+});
+function filterSettings(query) {
+  const text=query.trim().toLowerCase();
+  let count=0;
+  document.querySelectorAll('.categories button').forEach(b=>{
+    b.hidden=!sections[b.dataset.pane].join(' ').toLowerCase().includes(text);
+    if(!b.hidden) count++;
+  });
+  $('#no-results').hidden=count>0;
+}
+document.addEventListener('input',e=>{
+  if(e.target.type==='search') filterSettings(e.target.value);
+});
+document.addEventListener('change',e=>{
+  const input=e.target;
+  const {choice:key,budget}=input.dataset;
+  if(budget) {
+    const [service,id]=budget.split('-'),item=keyGroups[service][id];
+    if(input.validity.valid&&input.value) item[2]=Number(input.value);
+    input.value=item[2];
+    input.closest('.key').querySelector('i').style.width=Math.min(100,100*item[1]/item[2])+'%';
+  }
+  if(!key) return;
+  model[key]=input.value;
+  if(key==='plan') model.service='claude';
+  if(key==='state'||key==='plan') {
+    if(!['popover','island','settings'].includes(model.view)) return navigate('popover');
+    if($('.panel')) $('.panel').scrollTop=0;
+  }
+  redraw(input);
+});
+const notch=$('#island');
+// Keep the hit target mounted while it grows so the browser still sends
+// pointerleave to the same element that received pointerenter.
+function setHover(open) {
+  hoverOpen=open;
+  notch.classList.toggle('open',open);
+  notch.querySelector('.notch').setAttribute('aria-expanded',open);
+  notch.querySelector('.detail').hidden=!open;
+}
+notch.addEventListener('pointerenter',e=>{
+  if(!model.hover||model.view==='island'||e.pointerType!=='mouse') return;
+  setHover(true);
+});
+notch.addEventListener('pointerleave',()=>{
+  if(!hoverOpen) return;
+  setHover(false);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') {
+    if(e.target.type==='search'&&e.target.value) return;
+    if(hoverOpen){setHover(false);return}
+    navigate(['settings','signin'].includes(model.view)?'popover':'desktop');
+  }
+  if(e.key==='Enter'&&e.target.type==='search') $('.categories button:not([hidden])')?.click();
+  if(e.metaKey&&e.key===','){ e.preventDefault();navigate('settings') }
+});
+render();
+</script>
+</body>
+</html>

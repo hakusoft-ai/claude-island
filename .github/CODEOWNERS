@@ -1,0 +1,7 @@
+* @hakusoft-ai/maintainers
+/scripts/ @hakusoft-ai/maintainers
+/project.yml @hakusoft-ai/maintainers
+/App/Info.plist @hakusoft-ai/maintainers
+/App/Services/UpdateController.swift @hakusoft-ai/maintainers
+/Packages/TokenMonitorCore/Sources/TokenMonitorServices/Updates/ @hakusoft-ai/maintainers
+/.github/ @hakusoft-ai/maintainers

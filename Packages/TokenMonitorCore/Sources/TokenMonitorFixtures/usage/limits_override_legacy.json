@@ -1,0 +1,28 @@
+{
+ "five_hour": {
+  "utilization": 99,
+  "resets_at": "2026-11-20T00:00:00Z"
+ },
+ "seven_day": {
+  "utilization": 99,
+  "resets_at": "2026-11-23T17:00:00Z"
+ },
+ "seven_day_opus": {
+  "utilization": 15,
+  "resets_at": "2026-11-23T17:00:00Z"
+ },
+ "limits": [
+  {
+   "kind": "session",
+   "group": "session",
+   "percent": 38,
+   "resets_at": "2026-11-20T00:00:00Z"
+  },
+  {
+   "kind": "weekly_all",
+   "group": "weekly",
+   "percent": 41,
+   "resets_at": "2026-11-23T17:00:00Z"
+  }
+ ]
+}

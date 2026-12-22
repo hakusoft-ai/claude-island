@@ -1,0 +1,303 @@
+<title>Island Glance Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of decision rows. Each row = short rationale on the left, the mock at 1.4x on the right. */
+:root{
+  --bg:#F8F9FB; --panel:#FFFFFF; --line:#E3E7EE; --ink:#0F141C; --ink2:#5F6878;
+  --signal:#2B59FF; --teal:#0B9A88; --warn:#9E5E00;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151A22; --panel:#1B212B; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8;
+  --signal:#8EA2FF; --teal:#2CC4AF; --warn:#F0A830; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151A22; --panel:#1B212B; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8;
+  --signal:#8EA2FF; --teal:#2CC4AF; --warn:#F0A830; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui)}
+.wrap{max-width:960px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0 .75rem;text-wrap:balance}
+h2{font:600 1.35rem/1.2 var(--ui);letter-spacing:-.01em;margin:3.5rem 0 .5rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:65ch}
+.lede{color:var(--ink2);font-size:1.05rem}
+.why{display:grid;gap:.6rem;margin:.25rem 0 1.25rem}
+code{font:400 .82em var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:.05em .35em}
+
+.v{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.5rem;border-top:1px solid var(--line);align-items:start}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--ink2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);min-width:1.9rem;text-align:center;padding:.45rem .4rem;border-radius:5px;background:var(--ink);color:var(--bg)}
+.tag.now{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.fact{font:400 11px/1.4 var(--mono);color:var(--ink2)}
+.vmock{min-width:0;overflow-x:auto;display:grid;gap:.6rem}
+.zoom{zoom:1.4}
+.cap{font-size:.8rem;color:var(--ink2);margin-top:-.2rem}
+
+/* ---- menu bar mock (fixed look: it depicts macOS, not this page) ---- */
+.bars{display:grid;gap:6px;min-width:max-content}
+.bar{height:26px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 12px;border-radius:5px;font:11px/1 var(--ui);white-space:nowrap}
+.wp-light{background:linear-gradient(90deg,#9BD3F8,#7CC2F2);color:#101418;--cut:#84C6F3}
+.wp-dark{background:linear-gradient(90deg,#1A2030,#2B2242);color:#FFFFFF;--cut:#272138}
+.wp-warm{background:linear-gradient(90deg,#E7A25E,#CC6679 55%,#8A569E);color:#FFFFFF;--cut:#B25F86}
+.wpcap{margin-right:auto;font:400 8.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding-right:14px}
+.mi{display:inline-flex;align-items:center;gap:4px}
+.mi b{font-weight:600}
+.pct{font-weight:500;font-variant-numeric:tabular-nums}
+.faint{opacity:.42}
+.clock{font-weight:500;opacity:.92}
+.dim{opacity:.5}
+.capsule{display:inline-flex;align-items:center;gap:5px;height:19px;padding:0 8px 0 6px;border-radius:6px;background:#000;color:#EEF1F6;--cut:#000}
+.capsule .mut{color:#AEB7C5}
+.crit{color:#FF5A67}
+
+.ring{--sz:14px;--lw:2.3px;width:var(--sz);height:var(--sz);border-radius:50%;flex:none;position:relative;display:inline-block;
+  background:conic-gradient(currentColor calc(max(var(--f),4)*1%),var(--trk,color-mix(in srgb,currentColor 25%,transparent)) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)))}
+.ring.tick::after{content:"";position:absolute;left:50%;top:0;width:1.6px;margin-left:-.8px;height:calc(var(--lw) + 1px);background:var(--cut,#000);
+  transform-origin:50% calc(var(--sz)/2);transform:rotate(calc(var(--t)*3.6deg))}
+
+/* ---- island mock ---- */
+.stage{background:linear-gradient(90deg,#9BD3F8,#7CC2F2);height:46px;border-radius:5px;display:flex;justify-content:center;align-items:flex-start;min-width:max-content;padding:0 10px}
+.isl{--wing:70px;width:calc(200px + 2*var(--wing));height:32px;flex:none;background:#000;color:#EEF1F6;border-radius:0 0 18px 18px;
+  display:flex;justify-content:space-between;align-items:center;padding:0 12px;box-sizing:border-box;position:relative;white-space:nowrap;--cut:#000}
+.isl::before{content:"camera housing";position:absolute;left:var(--wing);right:var(--wing);top:0;bottom:7px;border-radius:0 0 9px 9px;
+  background:repeating-linear-gradient(135deg,#0B0B0B 0 4px,#161616 4px 8px);color:#4A4A4A;font:400 7px/25px var(--mono);letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.side{display:inline-flex;align-items:center;gap:5px;position:relative;z-index:1}
+.ir{--sz:16px;--lw:2.6px;--trk:#242B37}
+.lab{font:10.5px/1 var(--ui);color:#8F99A8}
+.val{font:400 12px/1 var(--mono);font-variant-numeric:tabular-nums}
+.w{color:#F0A830}.c{color:#FF5A67}.g{color:#4CC27A}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.rw{position:relative;display:inline-flex}
+.rw .ld{position:absolute;inset:0;margin:auto;width:5px;height:5px;border-radius:50%;background:#3FCF7E}
+.gapL{margin-left:5px}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:1rem}
+th,td{text-align:left;padding:.65rem .75rem .65rem 0;border-top:1px solid var(--line);vertical-align:top}
+th{font:400 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+td:first-child{font-weight:600;white-space:nowrap}
+td{color:var(--ink2)} td:first-child{color:var(--ink)}
+.tablewrap{overflow-x:auto}
+.reply{margin-top:3rem;padding:1.1rem 1.25rem;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.reply p+p{margin-top:.4rem}
+@media (max-width:720px){.v{grid-template-columns:1fr}.zoom{zoom:1}h1{font-size:1.6rem}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · mockups for approval · nothing built yet</div>
+  <h1>What the menu bar and the island say at a glance</h1>
+  <p class="lede">Two decisions: how the menu bar names and colours what it shows, and what else earns a place in the collapsed island. Pick one menu bar number and any island letters.</p>
+
+  <h2>Menu bar</h2>
+  <div class="why">
+    <p><strong>Why "Fri" is faint.</strong> The reset day is drawn in the system's secondary text colour. macOS thins that colour against the wallpaper behind the menu bar, so it nearly disappears on some Macs. Every option below draws it at full strength.</p>
+    <p><strong>Why the 2% seems to switch.</strong> The menu bar shows whichever limit is highest right now (Fable, weekly or the 5-hour session) and never says which. Each strip below shows a different limit winning, so you can see what each option tells you when it changes.</p>
+  </div>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag now">Now</span><h3>Today</h3></div>
+      <p>Faint day, and three different limits look the same.</p>
+      <p class="fact">about 150 pt wide</p>
+    </div>
+    <div class="vmock"><div class="bars zoom" data-menu="today"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">1</span><h3>Full strength, spelled out</h3></div>
+      <p>The smallest change. Same layout, the day written out in the normal menu bar colour. Still doesn't say which limit.</p>
+      <p class="fact">about 18 pt wider</p>
+    </div>
+    <div class="vmock"><div class="bars zoom" data-menu="m1"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">2</span><h3>Named limit</h3><span class="rec">Recommended</span></div>
+      <p>Adds the limit's name before the number, so a change from Fable to Weekly is visible as a change. Everything at full strength.</p>
+      <p class="fact">about 55 pt wider; the widest option</p>
+    </div>
+    <div class="vmock"><div class="bars zoom" data-menu="m2"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">3</span><h3>Named limit, no app name</h3></div>
+      <p>The limit's name takes the place of "Claude Island". The ring already identifies the app. Best when menu bar space is tight.</p>
+      <p class="fact">about 40 pt narrower than today</p>
+    </div>
+    <div class="vmock"><div class="bars zoom" data-menu="m3"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">4</span><h3>Black capsule</h3></div>
+      <p>The item brings its own background, in the island's colours. It looks identical on every Mac and every wallpaper, at the cost of standing out from the other menu bar items.</p>
+      <p class="fact">about 25 pt narrower than today</p>
+    </div>
+    <div class="vmock"><div class="bars zoom" data-menu="m4"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag now">States</span><h3>Option 2 in other states</h3></div>
+      <p>Limit reached, first load, and data that has gone out of date. Options 3 and 4 follow the same pattern.</p>
+    </div>
+    <div class="vmock"><div class="bars zoom" data-menu-states></div></div>
+  </article>
+
+  <h2>Collapsed island</h2>
+  <div class="why">
+    <p>On a Mac with a notch the island only has a 70 pt wing on each side of the camera housing, and today that holds a ring, a name and one number. Options A to D below each add one piece of data the app already has. They can be combined, and where an option needs wider wings the mock is drawn at that width.</p>
+  </div>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag now">Now</span><h3>Today</h3></div>
+      <p>Ring, limit name, percent.</p>
+      <p class="fact">340 pt · wings 70 pt</p>
+    </div>
+    <div class="vmock"><div class="zoom" data-isl="today"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">A</span><h3>When it resets</h3><span class="rec">Recommended</span></div>
+      <p>The reset sits beside the number, matching the menu bar: a weekday, a clock time, or minutes when it is close.</p>
+      <p class="fact">368 pt · wings 84 pt</p>
+    </div>
+    <div class="vmock"><div class="zoom" data-isl="A"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">B</span><h3>Pace</h3><span class="rec">Recommended</span></div>
+      <p>The ring gains the same even-pace tick the menu bar ring has, and a dot beside the number goes green on pace or amber when you would run out before the reset. Fits the island as it is.</p>
+      <p class="fact">340 pt · no size change</p>
+    </div>
+    <div class="vmock"><div class="zoom" data-isl="B"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">C</span><h3>Two limits at once</h3></div>
+      <p>The 5-hour session stays on the left and the highest weekly limit on the right. Nothing switches places, so the question of which limit you are looking at goes away.</p>
+      <p class="fact">380 pt · wings 90 pt</p>
+    </div>
+    <div class="vmock"><div class="zoom" data-isl="C"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">D</span><h3>Where it is heading</h3></div>
+      <p>Shows the percent you will reach by the reset at your current rate, or the day you run out. The app already calculates this and shows it nowhere.</p>
+      <p class="fact">392 pt · wings 96 pt</p>
+    </div>
+    <div class="vmock"><div class="zoom" data-isl="D"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">E</span><h3>Live marker</h3></div>
+      <p>A green centre in the ring while live numbers are arriving from Claude Code. Today that is only visible as the LIVE tag after you expand the island.</p>
+      <p class="fact">340 pt · no size change</p>
+    </div>
+    <div class="vmock"><div class="zoom" data-isl="E"></div></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag now">States</span><h3>A + B in other states</h3></div>
+      <p>Near the limit, limit reached, first load, and data that has gone out of date.</p>
+    </div>
+    <div class="vmock"><div class="zoom" data-isl="states"></div></div>
+  </article>
+
+  <h2>Considered, not drawn</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Data</th><th>Does the app have it?</th><th>Why it is not in a mock</th></tr></thead>
+    <tbody>
+      <tr><td>Model your session is running</td><td>No. The app only knows limit names. Claude Code's live feed carries the model, but the app throws it away.</td><td>A separate feature. It mostly repeats the limit name while you are on Fable, and only works with the live feed turned on. Say the word and I will mock it.</td></tr>
+      <tr><td>Extra usage spend</td><td>Yes, shown in the popover.</td><td>Only matters after a limit is hit. It could replace the countdown in the limit state.</td></tr>
+      <tr><td>Usage history sparkline</td><td>Yes, saved locally.</td><td>No room beside the notch. It would fit the 240 pt pill on displays without a notch.</td></tr>
+      <tr><td>Plan name, account</td><td>Yes.</td><td>They never change during a day, so they waste glance space.</td></tr>
+      <tr><td>Tokens, cost, session count</td><td>No.</td><td>The usage service does not report them.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="reply">
+    <p><strong>To approve:</strong> reply with one menu bar number and any island letters, for example "2, A and B".</p>
+    <p>My pick is menu bar 2 (or 3 if width matters more than the app name) with island A and B.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ring=function(f,t,cls){return '<i class="ring'+(t!=null?' tick':'')+(cls?' '+cls:'')+'" style="--f:'+f+(t!=null?';--t:'+t:'')+'"></i>';};
+  var limits=[
+    {wp:'light',cap:'Light wallpaper',name:'Fable',pct:2,short:'Fri',long:'Friday',t:55},
+    {wp:'dark',cap:'Dark wallpaper',name:'Weekly',pct:2,short:'Fri',long:'Friday',t:55},
+    {wp:'warm',cap:'Busy wallpaper',name:'5-hour',pct:41,short:'42m',long:'42 min',t:86}
+  ];
+  var pct=function(l){return '<span class="pct">'+l.pct+'%</span>';};
+  var items={
+    today:function(l){return ring(l.pct,l.t)+'<b>Claude Island</b>'+pct(l)+'<span class="faint">· '+l.short+'</span>';},
+    m1:function(l){return ring(l.pct,l.t)+'<b>Claude Island</b>'+pct(l)+'<span>· '+l.long+'</span>';},
+    m2:function(l){return ring(l.pct,l.t)+'<b>Claude Island</b><span>·</span><b>'+l.name+'</b>'+pct(l)+'<span>· '+l.long+'</span>';},
+    m3:function(l){return ring(l.pct,l.t)+'<b>'+l.name+'</b>'+pct(l)+'<span>· '+l.long+'</span>';},
+    m4:function(l){return '<span class="capsule">'+ring(l.pct,l.t)+'<b>'+l.name+'</b>'+pct(l)+'<span class="mut">'+l.long+'</span></span>';}
+  };
+  var bar=function(wp,cap,inner){return '<div class="bar wp-'+wp+'"><span class="wpcap">'+cap+'</span><span class="mi">'+inner+'</span><span class="clock">Fri Nov 20 10:27 AM</span></div>';};
+  document.querySelectorAll('[data-menu]').forEach(function(el){
+    var fn=items[el.dataset.menu];
+    el.innerHTML=limits.map(function(l){return bar(l.wp,l.cap,fn(l));}).join('');
+  });
+  var st=document.querySelector('[data-menu-states]');
+  if(st){st.innerHTML=
+    bar('light','Limit reached',ring(100,null)+'<b>Claude Island</b><span>·</span><b>5-hour</b><span class="pct">Limit</span><span>· back 2:28 pm</span>')+
+    bar('light','First load',ring(0,null)+'<b>Claude Island</b><span class="pct">—</span>')+
+    bar('light','Out of date','<span class="mi dim">'+ring(2,55)+'<b>Claude Island</b><span>·</span><b>Fable</b><span class="pct">2%</span><span>· Friday</span></span>');
+  }
+
+  var ir=function(f,t,c){return ring(f,t,'ir'+(c?' '+c:''));};
+  var lab=function(t,c){return '<span class="lab'+(c?' '+c:'')+'">'+t+'</span>';};
+  var val=function(t,c){return '<span class="val'+(c?' '+c:'')+'">'+t+'</span>';};
+  var dot=function(c){return '<i class="dot '+c+'"></i>';};
+  var live=function(f){return '<span class="rw">'+ir(f)+'<i class="ld"></i></span>';};
+  var isl=function(wing,L,R,cap,dim){
+    return '<div class="stage"><div class="isl'+(dim?' dim':'')+'" style="--wing:'+wing+'px"><span class="side">'+L+'</span><span class="side">'+R+'</span></div></div>'+
+           (cap?'<p class="cap">'+cap+'</p>':'');
+  };
+  var islands={
+    today:[[70,ir(2)+lab('Fable'),val('2%')]],
+    A:[[84,ir(2)+lab('Fable'),val('2%')+lab('· Fri'),'Fable limit, resets Friday'],
+       [84,ir(41)+lab('5h'),val('41%')+lab('· 42m'),'5-hour session, resets in 42 minutes']],
+    B:[[70,ir(2,55)+lab('Fable'),dot('g')+val('2%'),'On pace'],
+       [70,ir(68,40,'w')+lab('Wk'),dot('w')+val('68%','w'),'Over pace: on course to run out before the reset']],
+    C:[[90,ir(41)+lab('5h')+val('41%'),ir(2)+lab('Fable')+val('2%'),'Session on the left, highest weekly limit on the right']],
+    D:[[96,ir(2)+lab('Fable'),val('2%')+lab('→')+val('34%'),'2% now, about 34% by the reset'],
+       [96,ir(68,null,'w')+lab('Wk'),val('68%','w')+lab('→')+lab('out Sun','w'),'Runs out Sunday, before the reset']],
+    E:[[70,live(2)+lab('Fable'),val('2%'),'Live numbers arriving'],
+       [70,ir(2)+lab('Fable'),val('2%'),'Not live']],
+    states:[[84,ir(86,70,'w')+lab('Fable'),dot('w')+val('86%','w')+lab('· Fri'),'Near the limit'],
+       [84,ir(100,null,'c')+lab('5h'),lab('back in 2h 14m','c'),'Limit reached'],
+       [84,ir(0)+lab('Loading'),val('—'),'First load'],
+       [84,ir(2,55)+lab('Fable'),val('2%')+lab('· Fri'),'Out of date: dimmed until the next update',true]]
+  };
+  document.querySelectorAll('[data-isl]').forEach(function(el){
+    el.style.display='grid';el.style.gap='8px';
+    el.innerHTML=islands[el.dataset.isl].map(function(a){return isl.apply(null,a);}).join('');
+  });
+})();
+</script>

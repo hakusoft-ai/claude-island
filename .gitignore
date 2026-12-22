@@ -1,0 +1,14 @@
+.claude/worktrees/
+.DS_Store
+build/
+DerivedData/
+.dev/refs/
+.build/
+.swiftpm/
+ClaudeIsland.xcodeproj/
+xcuserdata/
+docs/screens/
+.playwright-mcp/
+.handoff/
+.dev/*
+!.dev/release-notes/

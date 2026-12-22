@@ -1,0 +1,154 @@
+<title>API Keys by Service</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column. The full popover in its two everyday states first, then the open choice (how a collapsed group reads), then every issue a key can have. */
+:root{
+  --bg:#F8F9FB; --line:#E3E7EE; --ink:#0F141C; --ink2:#5F6878; --teal:#0B9A88;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --claude:#D97757; --codex:#3FA37A;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1218; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1218; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0 .75rem;text-wrap:balance}
+h2{font:600 1.25rem/1.25 var(--ui);margin:2.75rem 0 .35rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:68ch}
+.lede{color:var(--ink2);font-size:1.05rem}
+.sub{color:var(--ink2);font-size:.92rem;margin-bottom:1rem}
+.pair{display:flex;gap:22px;flex-wrap:wrap;min-width:0;align-items:flex-start}
+.cap{font:400 10.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:0 0 5px;max-width:392px}
+.scroll{overflow-x:auto;max-width:100%}
+.v{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.5rem;border-top:1px solid var(--line);align-items:start}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--ink2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);min-width:1.9rem;text-align:center;padding:.45rem .4rem;border-radius:5px;background:var(--ink);color:var(--bg)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+
+/* app tokens */
+.dark{--p-surface:#151A22;--p-surface2:#1B212B;--p-surface3:#242B37;--p-line:#262E3A;--p-lineStrong:#38414F;--p-ink:#EEF1F6;--p-ink2:#C3CAD5;--p-ink3:#8F99A8;--p-warn:#F0A830;--p-crit:#FF5A67;--p-ok:#4CC27A;--p-signal:#6A86FF;--p-fable:#14A894;--p-warnWash:rgba(240,168,48,.13);--p-critWash:rgba(255,90,103,.13)}
+.light{--p-surface:#F8F9FB;--p-surface2:#EEF1F5;--p-surface3:#E3E7EE;--p-line:#DDE2EA;--p-lineStrong:#C4CBD6;--p-ink:#0F141C;--p-ink2:#3F4856;--p-ink3:#5F6878;--p-warn:#C77700;--p-crit:#D7263D;--p-ok:#2C8A4B;--p-signal:#2B59FF;--p-fable:#0B9A88;--p-warnWash:rgba(199,119,0,.12);--p-critWash:rgba(215,38,61,.11)}
+.pop{width:392px;border-radius:16px;font:13px/1.35 var(--ui);box-sizing:border-box;overflow:hidden;padding-bottom:10px;
+  background:var(--p-surface);color:var(--p-ink);border:1px solid var(--p-line);font-variant-numeric:tabular-nums}
+.hdr{display:flex;align-items:center;gap:10px;padding:12px 12px 4px 16px}
+.hdr b{font-weight:600}
+.hdr span{font-size:11.5px;color:var(--p-ink3)}
+.sec{display:flex;align-items:center;gap:7px;margin:10px 16px 6px;font-size:12.5px;font-weight:600}
+.sec .badge{font:600 9px/1 var(--mono);letter-spacing:.08em;border:1px solid var(--p-lineStrong);border-radius:4px;padding:3px 5px;color:var(--p-ink3)}
+.sec em{font-style:normal;font-weight:400;color:var(--p-ink3);margin-left:auto;font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.hl{margin:0 12px 8px;border-radius:11px;background:var(--p-surface2);padding:10px 12px}
+.hl b{display:block;font-size:13.5px;font-weight:600}
+.hl span{font-size:11.5px;color:var(--p-ink3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 12px 8px}
+.card{border:1px solid var(--p-line);border-radius:11px;padding:9px 11px;background:var(--p-surface)}
+.card .t{display:flex;align-items:baseline;gap:6px;font-size:12px}
+.card .t b{font-weight:600}
+.card .t span{margin-left:auto;font-size:10.5px;color:var(--p-ink3)}
+.big{font:400 22px/1.15 var(--mono);margin:3px 0 5px;letter-spacing:-1px}
+.big small{font-size:11px;color:var(--p-ink3);letter-spacing:0}
+.meter{height:6px;border-radius:3px;background:var(--p-surface3);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px}
+.divider{height:1px;background:var(--p-line);margin:10px 0 2px}
+
+/* the API keys group inside a service */
+.keys{margin:0 12px 8px;border:1px solid var(--p-line);border-radius:11px;overflow:hidden;background:var(--p-surface)}
+.keys.issue{border-color:color-mix(in srgb,var(--p-crit) 40%,var(--p-line))}
+.kh{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:12px}
+.kh .chev{width:12px;color:var(--p-ink3);font-size:10px;flex:none;text-align:center}
+.kh b{font-weight:600}
+.kh .muted{color:var(--p-ink3)}
+.kh .right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.flag{font:600 10px/1 var(--ui);border-radius:99px;padding:3px 7px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.flag.crit{background:var(--p-critWash);color:var(--p-crit)}
+.flag.warn{background:var(--p-warnWash);color:var(--p-warn)}
+.flag.ok{color:var(--p-ok)}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:7px 11px;border-top:1px solid var(--p-line);font-size:12px}
+.krow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.krow .nm small{font:400 10px/1 var(--mono);color:var(--p-ink3)}
+.krow .amt{font:400 11.5px/1.4 var(--mono);text-align:right;white-space:nowrap}
+.krow .bar2{grid-column:1/-1;height:4px;border-radius:2px;background:var(--p-surface3);overflow:hidden;margin:2px 0}
+.krow .bar2 i{display:block;height:100%;border-radius:2px}
+.krow .meta{grid-column:1/-1;font-size:10.5px;color:var(--p-ink3)}
+.krow.prob{background:color-mix(in srgb,var(--p-critWash) 60%,transparent)}
+.kmore{padding:7px 11px;border-top:1px solid var(--p-line);font-size:11.5px;color:var(--p-signal);display:flex;justify-content:space-between}
+.kmore span{color:var(--p-ink3)}
+.connect{margin:0 12px 8px;border:1px dashed var(--p-line);border-radius:11px;padding:8px 11px;font-size:11.5px;color:var(--p-ink3);display:flex;align-items:center;gap:8px}
+.connect b{color:var(--p-signal);font-weight:500;margin-left:auto}
+.foot{display:flex;justify-content:space-between;padding:8px 16px 0;border-top:1px solid var(--p-line);margin-top:4px;font-size:11.5px;color:var(--p-ink3)}
+
+.ex{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}
+.ex p{font-size:.84rem;color:var(--ink2)}
+@media (max-width:820px){.v{grid-template-columns:1fr}h1{font-size:1.6rem}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · API keys under each service</div>
+  <h1>Keys sit under the service they bill to, and fold away</h1>
+  <p class="lede">Claude and Codex usage still lead each section. Below each service's usage is its API keys group: Anthropic keys under Claude, OpenAI keys under Codex. A group folds to a single line that still shows a red flag when any key has a problem. Each group remembers whether you left it open or closed. Key names and amounts are examples.</p>
+
+  <h2>1 · The popover</h2>
+  <p class="sub">Left: both groups folded, the everyday view, with one problem flagged. Right: the Claude group opened, problems first.</p>
+  <div class="pair" id="main"><div><div class="cap">both groups folded · light</div><div class="pop light"><div class="hdr"><b>Claude Island</b><span>maya@northwind.studio</span></div><div class="sec"><span class="dot" style="background:var(--claude)"></span>Claude<span class="badge">ULTRA</span><em>from Anthropic · just now</em></div>
+  <div class="hl"><b>Comfortable across every window</b><span>Busiest is Weekly at 4%, resets Fri 10 am.</span></div>
+  <div class="two"><div class="card"><div class="t"><b>Weekly</b><span>Fri</span></div><div class="big">4<small>%</small></div><div class="meter"><i style="width:4%;background:var(--p-signal)"></i></div></div>
+  <div class="card"><div class="t"><b>Fable</b><span>Fri</span></div><div class="big">2<small>%</small></div><div class="meter"><i style="width:2%;background:var(--p-fable)"></i></div></div></div><div class="keys "><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">15 · $107.60 this month</span><span class="right"><span class="flag warn">● 1 near limit</span></span></div></div><div class="divider"></div><div class="sec"><span class="dot" style="background:var(--codex)"></span>Codex<span class="badge">PLUS</span><em>last updated Dec 1</em></div>
+  <div class="two"><div class="card"><div class="t"><b>5-hour</b><span>Reset</span></div><div class="big">0<small>%</small></div><div class="meter"><i style="width:0"></i></div></div>
+  <div class="card"><div class="t"><b>Weekly</b><span>Tue</span></div><div class="big">15<small>%</small></div><div class="meter"><i style="width:15%;background:var(--codex)"></i></div></div></div><div class="keys issue"><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">2 · $28.30 this month</span><span class="right"><span class="flag crit">● 1 out of funds</span></span></div></div><div class="foot"><span>Pace · Bars · Rings</span><span>⚙ Quit</span></div></div></div><div><div class="cap">Claude's keys opened · dark</div><div class="pop dark"><div class="hdr"><b>Claude Island</b><span>maya@northwind.studio</span></div><div class="sec"><span class="dot" style="background:var(--claude)"></span>Claude<span class="badge">ULTRA</span><em>from Anthropic · just now</em></div>
+  <div class="hl"><b>Comfortable across every window</b><span>Busiest is Weekly at 4%, resets Fri 10 am.</span></div>
+  <div class="two"><div class="card"><div class="t"><b>Weekly</b><span>Fri</span></div><div class="big">4<small>%</small></div><div class="meter"><i style="width:4%;background:var(--p-signal)"></i></div></div>
+  <div class="card"><div class="t"><b>Fable</b><span>Fri</span></div><div class="big">2<small>%</small></div><div class="meter"><i style="width:2%;background:var(--p-fable)"></i></div></div></div><div class="keys issue"><div class="kh"><span class="chev">▾</span><b>API keys</b><span class="muted">15 · $107.60 this month</span><span class="right"><span class="flag crit">● 1 over budget</span></span></div>
+  <div class="krow prob"><span class="nm">atlas-2026-10<small>…Hq7e</small></span><span class="amt" style="color:var(--p-crit)">$1.40 over</span>
+  <span class="bar2"><i style="width:100%;background:var(--p-crit)"></i></span><span class="meta">Over budget · $61.40 of $60.00 · 2.1M tokens</span></div>
+  <div class="krow "><span class="nm">northwind.studio<small>…Lm2t</small></span><span class="amt" style="color:var(--p-warn)">$7.85 left</span>
+  <span class="bar2"><i style="width:84%;background:var(--p-warn)"></i></span><span class="meta">Near limit · $42.15 of $50.00 · 1.4M tokens</span></div>
+  <div class="krow "><span class="nm">recipe-bot<small>…Vd8k</small></span><span class="amt" >$20.96 left</span>
+  <span class="bar2"><i style="width:16%;background:var(--p-signal)"></i></span><span class="meta">$4.04 of $25.00 · 96K tokens</span></div>
+  <div class="krow "><span class="nm">Trivia night<small>…Ra3w</small></span><span class="amt" >$0.01</span>
+  <span class="meta">no budget · 310 tokens</span></div>
+  <div class="kmore">Show all 15 keys<span>Anthropic costs run ~4 h behind</span></div></div><div class="divider"></div><div class="sec"><span class="dot" style="background:var(--codex)"></span>Codex<span class="badge">PLUS</span><em>last updated Dec 1</em></div>
+  <div class="two"><div class="card"><div class="t"><b>5-hour</b><span>Reset</span></div><div class="big">0<small>%</small></div><div class="meter"><i style="width:0"></i></div></div>
+  <div class="card"><div class="t"><b>Weekly</b><span>Tue</span></div><div class="big">15<small>%</small></div><div class="meter"><i style="width:15%;background:var(--codex)"></i></div></div></div><div class="keys issue"><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">2 · $28.30 this month</span><span class="right"><span class="flag crit">● 1 out of funds</span></span></div></div><div class="foot"><span>Pace · Bars · Rings</span><span>⚙ Quit</span></div></div></div></div>
+
+  <h2>2 · The open choice: what a folded group says</h2>
+  <p class="sub">The folded line is what you'll see most, so it decides how much the keys take from the usage.</p>
+  <div id="variants"><section class="v">
+  <div class="vm"><div class="head"><span class="tag">A</span><h3>Count, spend and the worst problem</h3><span class="rec">recommended</span></div><p>“API keys · 15 · $107.60 this month” and, on the right, the single most serious problem as a coloured flag. All green shows a quiet check instead.</p></div>
+  <div class="scroll"><div class="pop light" style="padding:10px 0 2px"><div class="keys issue"><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">2 · $28.30 this month</span><span class="right"><span class="flag crit">● 1 out of funds</span></span></div></div><div class="keys "><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">15 · $107.60 this month</span><span class="right"><span class="flag warn">● 1 near limit</span></span></div></div><div class="keys "><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">15 · $107.60 this month</span><span class="right"><span class="flag ok">✓ all fine</span></span></div></div></div></div></section><section class="v">
+  <div class="vm"><div class="head"><span class="tag">B</span><h3>Only a problem count</h3></div><p>Shorter: no spend total, just how many keys need attention. The spend is one click away when you open the group.</p></div>
+  <div class="scroll"><div class="pop light" style="padding:10px 0 2px"><div class="keys issue"><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">2</span><span class="right"><span class="flag crit">● 1 needs attention</span></span></div></div><div class="keys "><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">15</span><span class="right"><span class="flag ok">✓ all fine</span></span></div></div></div></div></section></div>
+
+  <h2>3 · Every problem a key can show</h2>
+  <p class="sub">Problems sort to the top of the open list and colour the folded line. Red stops the key or needs money; amber is a warning.</p>
+  <div class="legend" id="legend"><div class="ex">
+  <div class="pop light" style="width:100%;padding:0"><div class="keys" style="margin:0;border:0"><div class="krow prob"><span class="nm">notes-reader<small>…Tz4p</small></span><span class="amt" style="color:var(--p-crit)">$0.00 left</span>
+  <span class="bar2"><i style="width:100%;background:var(--p-crit)"></i></span><span class="meta">Out of funds · hit its $20 OpenAI limit, blocked until Jan 1</span></div></div></div>
+  <p><b style="color:var(--ink)">Out of funds</b> · OpenAI keys with an enforced limit</p></div><div class="ex">
+  <div class="pop light" style="width:100%;padding:0"><div class="keys" style="margin:0;border:0"><div class="krow prob"><span class="nm">Security audit<small>…Gx5n</small></span><span class="amt" style="color:var(--p-crit)">expired</span>
+  <span class="meta">Expired Nov 1 · requests with it are refused</span></div></div></div>
+  <p><b style="color:var(--ink)">Key not working</b> · An expired or turned-off key that used to see traffic (anything it was in is now failing)</p></div><div class="ex">
+  <div class="pop light" style="width:100%;padding:0"><div class="keys" style="margin:0;border:0"><div class="krow prob"><span class="nm">atlas-2026-10<small>…Hq7e</small></span><span class="amt" style="color:var(--p-crit)">$1.40 over</span>
+  <span class="bar2"><i style="width:100%;background:var(--p-crit)"></i></span><span class="meta">Over budget · $61.40 of your $60.00 budget</span></div></div></div>
+  <p><b style="color:var(--ink)">Over budget</b> · Anthropic keys past the budget you set (Anthropic doesn't stop them)</p></div><div class="ex">
+  <div class="pop light" style="width:100%;padding:0"><div class="keys" style="margin:0;border:0"><div class="krow "><span class="nm">northwind.studio<small>…Lm2t</small></span><span class="amt" style="color:var(--p-warn)">$7.85 left</span>
+  <span class="bar2"><i style="width:84%;background:var(--p-warn)"></i></span><span class="meta">Near limit · 84% of $50.00</span></div></div></div>
+  <p><b style="color:var(--ink)">Near limit</b> · 80% or more of a limit or budget</p></div><div class="ex">
+  <div class="pop light" style="width:100%;padding:0"><div class="keys" style="margin:0;border:0"><div class="krow "><span class="nm">Puzzle prototype<small>…Ke9s</small></span><span class="amt" style="color:var(--p-warn)">in 3 days</span>
+  <span class="meta">Expires Dec 7 · make a new key before then</span></div></div></div>
+  <p><b style="color:var(--ink)">Expires soon</b> · A key with an expiry date in the next 7 days</p></div></div>
+
+  <h2>4 · Other states of a group</h2>
+  <div class="pair" id="states"><div><div class="cap">Codex keys not connected</div><div class="pop light" style="padding:10px 0 2px"><div class="connect">No OpenAI keys connected<b>Connect in Settings ›</b></div></div></div><div><div class="cap">can't read the keys right now</div><div class="pop light" style="padding:10px 0 2px"><div class="keys"><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">15 · as of 9:42 am</span><span class="right"><span class="flag warn">● couldn't update</span></span></div></div></div></div><div><div class="cap">the connection key was refused</div><div class="pop dark" style="padding:10px 0 2px"><div class="keys issue"><div class="kh"><span class="chev">▸</span><b>API keys</b><span class="muted">Anthropic refused the connection key</span><span class="right"><span class="flag crit">● fix in Settings</span></span></div></div></div></div></div>
+</div>
+
+

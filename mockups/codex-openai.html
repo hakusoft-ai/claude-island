@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex in Claude Island</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* One column of decisions. Each decision: rationale on the left, the mock on the right.
+   App surfaces use Theme.swift tokens (dark), the page itself follows light/dark. */
+:root{
+  --bg:#F8F9FB; --panel:#FFFFFF; --line:#E3E7EE; --ink:#0F141C; --ink2:#5F6878;
+  --signal:#2B59FF; --teal:#0B9A88; --warn:#9E5E00;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1218; --panel:#151A22; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8;
+  --signal:#8EA2FF; --teal:#2CC4AF; --warn:#F0A830; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1218; --panel:#151A22; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8;
+  --signal:#8EA2FF; --teal:#2CC4AF; --warn:#F0A830; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 16px 5rem}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0;text-wrap:balance}
+h2{font:600 1.35rem/1.2 var(--ui);letter-spacing:-.01em;margin:3.75rem 0 .4rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:68ch}
+.lede{color:var(--ink2);font-size:1.05rem}
+.sub{color:var(--ink2);font-size:.93rem;margin-bottom:1rem}
+code{font:400 .8em var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:.05em .35em}
+.toggle{position:fixed;top:12px;right:12px;font:400 11px/1 var(--mono);border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:99px;padding:.45rem .7rem;cursor:pointer;z-index:5}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:1.5rem}
+.rules div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.88rem;color:var(--ink2);background:var(--panel)}
+.rules b{display:block;color:var(--ink);font-size:.95rem;margin-bottom:3px}
+
+.v{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1rem 2.25rem;padding-block:1.75rem;border-top:1px solid var(--line);align-items:start}
+.vm{display:grid;gap:.55rem}
+.vm p{color:var(--ink2);font-size:.9rem}
+.vm ul{margin:0;padding-left:1.1rem;color:var(--ink2);font-size:.88rem}
+.vm li+li{margin-top:.2rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);min-width:1.9rem;text-align:center;padding:.45rem .4rem;border-radius:5px;background:var(--ink);color:var(--bg)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.vmock{min-width:0;overflow-x:auto;display:grid;gap:1.1rem;padding-bottom:4px}
+.cap{font:400 10.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.pro{font-size:.85rem;color:var(--ink2)}
+.pro b{color:var(--ink);font-weight:600}
+
+/* ---------- app tokens (Theme.swift, dark) ---------- */
+.app{--p-surface:#151A22;--p-surface2:#1B212B;--p-surface3:#242B37;--p-line:#262E3A;--p-lineStrong:#38414F;
+  --p-ink:#EEF1F6;--p-ink2:#C3CAD5;--p-ink3:#8F99A8;--p-ink4:#646E7E;--p-warn:#F0A830;--p-crit:#FF5A67;--p-ok:#4CC27A;
+  --p-signal:#6A86FF;--p-fable:#14A894;--p-credit:#B48CFF;
+  /* service hues: Claude keeps the app's ultramarine; Codex gets plain ink (monochrome) so warn/red stay reserved */
+  --claude:#6A86FF;--codex:#E4E8EF;
+  font:13px/1.35 var(--ui);color:var(--p-ink);font-variant-numeric:tabular-nums}
+.mark{width:15px;height:15px;flex:none;display:inline-block}
+.mark.s{width:13px;height:13px}
+.mark.l{width:20px;height:20px}
+.c-claude{color:var(--claude)} .c-codex{color:var(--codex)}
+.mono{font-family:var(--mono)}
+
+/* menu bar strip */
+.mbar{height:26px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 12px;border-radius:6px;
+  background:linear-gradient(90deg,#1A2030,#2B2242);color:#fff;font:11.5px/1 var(--ui);white-space:nowrap;min-width:max-content}
+.mbar .wp{margin-right:auto;font:400 8.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.55}
+.mi{display:inline-flex;align-items:center;gap:5px}
+.mi .mark{width:13px;height:13px}
+.mbar .sel{background:rgba(255,255,255,.16);border-radius:5px;padding:4px 7px;margin:-4px -7px}
+.faint{opacity:.55}
+
+/* rings (CSS conic) */
+.ring{--sz:16px;--lw:2.6px;--f:50;--col:var(--claude);--trk:#242B37;width:var(--sz);height:var(--sz);border-radius:50%;flex:none;display:inline-block;
+  background:conic-gradient(var(--col) calc(var(--f)*1%),var(--trk) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)))}
+
+/* island */
+.stage{background:linear-gradient(90deg,#1A2030,#2B2242);border-radius:6px;display:flex;justify-content:center;align-items:flex-start;min-width:max-content;padding:0 16px 14px}
+.isl{--wing:78px;width:calc(200px + 2*var(--wing));height:32px;flex:none;background:#000;color:#EEF1F6;border-radius:0 0 18px 18px;
+  display:flex;justify-content:space-between;align-items:center;padding:0 12px;position:relative;white-space:nowrap}
+.isl::before{content:"camera";position:absolute;left:var(--wing);right:var(--wing);top:0;bottom:7px;border-radius:0 0 9px 9px;
+  background:repeating-linear-gradient(135deg,#0B0B0B 0 4px,#141414 4px 8px);color:#3A3A3A;font:400 7px/25px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.side{display:inline-flex;align-items:center;gap:5px;position:relative;z-index:1}
+.lab{font:10.5px/1 var(--ui);color:#8F99A8}
+.val{font:400 12px/1 var(--mono)}
+.w{color:#F0A830}.cr{color:#FF5A67}
+.isx{width:560px;flex:none;background:#000;color:#EEF1F6;border-radius:0 0 24px 24px;padding:0 0 14px}
+.isx .top{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.isx .top .ttl{font-weight:600;font-size:12px}
+.isx .body{padding:6px 22px 0;display:grid;gap:6px}
+.isx .foot{display:flex;justify-content:space-between;font-size:11px;color:#8F99A8;padding:8px 22px 0}
+.isx .foot a{color:#8EA2FF;text-decoration:none}
+.ir{display:grid;grid-template-columns:96px minmax(0,1fr) 46px 112px;gap:12px;align-items:center;font-size:12px}
+.ir .l{color:#8F99A8;overflow:hidden;text-overflow:ellipsis}
+.ir .p{font:400 12px/1 var(--mono);text-align:right}
+.ir .t{font-size:11px;color:#8F99A8;text-align:right}
+.trk{height:6px;border-radius:3px;background:#242B37;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:3px;background:var(--col,var(--claude))}
+.grp{display:flex;align-items:center;gap:6px;font:600 9.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#C3CAD5;margin-top:6px}
+.grp .plan{font-weight:400;color:#646E7E;letter-spacing:.06em}
+.grp .rule{flex:1;height:1px;background:#1F2530}
+.verdict{font-size:11.5px;font-weight:600}
+
+/* two-column island (B) */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px 0 0}
+.col{padding:4px 22px 0;display:grid;gap:8px}
+.col+.col{border-left:1px solid #1F2530}
+.col h4{margin:0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.col h4 small{font:400 9.5px/1 var(--mono);color:#646E7E;letter-spacing:.06em;text-transform:uppercase;margin-left:auto}
+.cr2{display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:11.5px}
+.cr2 .l{color:#8F99A8}
+.cr2 .p{font:400 12px/1 var(--mono)}
+.cr2 .trk{grid-column:1/-1;height:5px}
+.cr2 .t{grid-column:1/-1;font-size:10.5px;color:#646E7E;margin-top:-1px}
+
+/* popover */
+.pop{width:392px;border-radius:16px;overflow:hidden;background:var(--p-surface);border:1px solid var(--p-line);padding-bottom:10px;flex:none}
+.ph{display:flex;align-items:center;gap:9px;padding:13px 12px 10px 16px}
+.ph b{font-weight:600;font-size:13px}
+.ph .ic{margin-left:auto;display:flex;gap:6px}
+.ib{width:24px;height:24px;border-radius:7px;border:1px solid var(--p-line);display:grid;place-items:center;color:var(--p-ink3);font-size:12px}
+.sec{margin:0 12px 8px;border:1px solid var(--p-line);border-radius:11px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--p-surface2)}
+.sh b{font-weight:600;font-size:12.5px}
+.sh .who{font-size:11px;color:var(--p-ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.badge{font:600 9px/1 var(--mono);letter-spacing:.08em;border:1px solid var(--p-lineStrong);border-radius:5px;padding:4px 5px;color:var(--p-ink2);white-space:nowrap}
+.sh .chev{margin-left:auto;color:var(--p-ink4);font-size:11px}
+.sb{padding:4px 11px 8px}
+.pr{display:grid;grid-template-columns:72px minmax(0,1fr) 40px;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--p-line)}
+.sb .pr:first-child{border-top:0}
+.pr .l{font-size:12px;font-weight:600}
+.pr .p{font:400 13px/1 var(--mono);text-align:right}
+.pr .trk{height:7px;background:var(--p-surface3)}
+.pr .t{grid-column:2/-1;font-size:10.5px;color:var(--p-ink3);margin-top:-2px}
+.pr .t .ok{color:var(--p-ok)} .pr .t .wn{color:var(--p-warn)}
+.note{font-size:11px;color:var(--p-ink3);padding:0 11px 9px}
+.note.wn{color:var(--p-warn)}
+.collapsed{display:flex;align-items:center;gap:8px;padding:9px 11px}
+.collapsed .sum{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--p-ink3)}
+.pf{display:flex;align-items:center;gap:10px;padding:6px 16px 0;font-size:11.5px;color:var(--p-ink3)}
+.pf .dotg{width:6px;height:6px;border-radius:50%;background:var(--p-ok)}
+.pf .btns{margin-left:auto;display:flex;gap:6px}
+.pf .btn{border:1px solid var(--p-line);border-radius:7px;padding:4px 9px;color:var(--p-ink2)}
+
+/* B: provider switch */
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 12px 10px}
+.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--p-line);border-radius:10px;padding:8px 10px;color:var(--p-ink3)}
+.sw b{font-size:12.5px;font-weight:600;color:var(--p-ink2)}
+.sw .pc{margin-left:auto;font:400 12px/1 var(--mono)}
+.sw.on{background:var(--p-surface2);border-color:var(--p-lineStrong);box-shadow:inset 0 -2px 0 var(--accent)}
+.sw.on b{color:var(--p-ink)}
+.card{margin:0 12px 8px;border:1px solid var(--p-line);border-radius:11px;padding:10px 12px}
+.ct{display:flex;align-items:baseline;gap:8px}
+.ct b{font-size:12.5px;font-weight:600}
+.ct span{font-size:11px;color:var(--p-ink3)}
+.big{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 7px}
+.big b{font:400 22px/1.1 var(--mono);letter-spacing:-1px}
+.big span{font-size:11px;color:var(--p-ink3)}
+.card .trk{height:8px;background:var(--p-surface3)}
+.acct{display:flex;align-items:center;gap:8px;margin:0 16px 10px;font-size:11.5px;color:var(--p-ink3)}
+
+/* C: urgency list */
+.ul{margin:0 12px 8px;border:1px solid var(--p-line);border-radius:11px;padding:2px 11px}
+.ui{display:grid;grid-template-columns:18px minmax(0,1fr) 42px;gap:3px 9px;align-items:center;padding:8px 0;border-top:1px solid var(--p-line)}
+.ui:first-child{border-top:0}
+.ui .l{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui .l small{font-weight:400;color:var(--p-ink3);font-size:11px}
+.ui .p{font:400 13px/1 var(--mono);text-align:right}
+.ui .trk{grid-column:2/-1;height:5px;background:var(--p-surface3)}
+.ui .t{grid-column:2/-1;font-size:10.5px;color:var(--p-ink3)}
+.chips{display:flex;gap:6px;margin:0 12px 10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--p-line);border-radius:99px;padding:5px 10px 5px 8px;font-size:11.5px;color:var(--p-ink2)}
+.chip .badge{padding:3px 4px;font-size:8.5px}
+.chip.on{background:var(--p-surface2);border-color:var(--p-lineStrong);color:var(--p-ink)}
+
+/* settings window */
+.win{width:820px;height:560px;flex:none;border-radius:12px;overflow:hidden;border:1px solid #2A3240;background:var(--p-surface);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.wt{height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#1B212B;border-bottom:1px solid var(--p-line);font-size:12px;color:var(--p-ink3)}
+.wt .tl{display:flex;gap:6px}.wt .tl i{width:11px;height:11px;border-radius:50%;background:#3A414D}
+.wt .ttl{flex:1;text-align:center;margin-right:60px}
+.wb{flex:1;display:flex;min-height:0}
+.side2{width:216px;flex:none;background:var(--p-surface2);border-right:1px solid var(--p-line);padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.search{border:1px solid var(--p-line);background:var(--p-surface);border-radius:8px;padding:5px 8px;font-size:12px;color:var(--p-ink4);margin-bottom:10px}
+.sgh{font:600 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--p-ink4);padding:10px 8px 5px}
+.si{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;font-size:13px;color:var(--p-ink2)}
+.si .ico{width:16px;text-align:center;color:var(--p-ink3);font-size:12px}
+.si.on{background:#3A56D9;color:#fff}.si.on .ico{color:#fff}
+.si .st{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--p-ok)}
+.si.add{color:var(--p-ink3)}
+.pane{flex:1;padding:20px 26px;overflow:hidden;min-width:0}
+.ptitle{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.ptitle h3{font-size:17px;font-weight:600}
+.pdesc{font-size:12px;color:var(--p-ink3);margin-bottom:14px}
+.tabs{display:flex;gap:2px;border:1px solid var(--p-line);border-radius:8px;padding:2px;width:max-content;margin-bottom:14px;font-size:12px;color:var(--p-ink3)}
+.tabs span{padding:4px 12px;border-radius:6px}
+.tabs .on{background:var(--p-surface3);color:var(--p-ink);font-weight:600}
+.grpbox{border:1px solid var(--p-line);border-radius:10px;margin-bottom:12px}
+.gh{font:600 9.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--p-ink3);padding:10px 14px 0;display:flex;align-items:center;gap:6px}
+.srow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--p-line);font-size:12.5px}
+.gh+.srow{border-top:0}
+.srow .d{display:grid;gap:1px;min-width:0}
+.srow .d small{font-size:11px;color:var(--p-ink3)}
+.srow .ctl{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.tg{width:30px;height:18px;border-radius:99px;background:#3A56D9;position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.tg.off{background:var(--p-surface3)}.tg.off::after{right:auto;left:2px}
+.pop2{border:1px solid var(--p-lineStrong);border-radius:6px;padding:3px 8px;font-size:12px;color:var(--p-ink2);background:var(--p-surface2)}
+.btn2{border:1px solid var(--p-lineStrong);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--p-ink2)}
+.btn2.pri{background:#3A56D9;border-color:#3A56D9;color:#fff}
+.btn2.dng{color:var(--p-crit)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.split .grpbox{margin-bottom:0}
+.colh{display:flex;align-items:center;gap:7px;padding:10px 14px 8px;border-bottom:1px solid var(--p-line);font-weight:600;font-size:12.5px;border-radius:10px 10px 0 0}
+.colh small{margin-left:auto;font:400 9.5px/1 var(--mono);color:var(--p-ink4);letter-spacing:.06em;text-transform:uppercase}
+.split .srow:first-of-type{border-top:0}
+.shared{font-size:11px;color:var(--p-ink3);display:flex;align-items:center;gap:6px;margin:-4px 0 12px}
+.shared i{font-style:normal;font:600 9px/1 var(--mono);letter-spacing:.08em;border:1px solid var(--p-line);border-radius:4px;padding:3px 5px}
+
+/* accounts list (S3) */
+.acc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--p-line)}
+.acc:first-child{border-top:0}
+.acc .d{display:grid;gap:2px}
+.acc .d b{font-size:13px}
+.acc .d small{font-size:11px;color:var(--p-ink3)}
+.acc .ctl{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* sheet / onboarding */
+.sheet{width:440px;flex:none;border-radius:12px;background:var(--p-surface);border:1px solid var(--p-lineStrong);padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sheet h4{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+.sheet p{font-size:12px;color:var(--p-ink3);margin-bottom:12px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--p-line);font-size:12.5px}
+.step .n{width:18px;height:18px;border-radius:50%;border:1px solid var(--p-lineStrong);display:grid;place-items:center;font:400 9.5px/1 var(--mono);color:var(--p-ink3);flex:none;margin-top:1px}
+.step .n.ok{background:var(--p-ok);border-color:var(--p-ok);color:#0B1A10}
+.step small{display:block;font-size:11px;color:var(--p-ink3)}
+.step code{background:var(--p-surface2);border-color:var(--p-line);color:var(--p-ink2)}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* architecture diagram */
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:.84rem}
+.box{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--panel)}
+.box h4{margin:0 0 6px;font-size:.9rem;display:flex;align-items:center;gap:6px}
+.box ul{margin:0;padding-left:1rem;color:var(--ink2)}
+.box li+li{margin-top:2px}
+.box.new{border-color:var(--teal)}
+.box .pill{font:400 9.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:3px 6px;margin-left:auto}
+.flow{grid-column:1/-1;text-align:center;font:400 11px/1 var(--mono);color:var(--ink2);letter-spacing:.06em}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:.75rem}
+th,td{text-align:left;padding:.6rem .75rem .6rem 0;border-top:1px solid var(--line);vertical-align:top}
+th{font:400 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+td{color:var(--ink2)} td:first-child{color:var(--ink);font-weight:600}
+.tablewrap{overflow-x:auto}
+.reply{margin-top:3rem;padding:1.1rem 1.25rem;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.reply p+p{margin-top:.4rem}
+@media (max-width:820px){.v{grid-template-columns:1fr}.arch{grid-template-columns:1fr}h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<!-- marks: Claude Island's own Dual Dial, and an abstract terminal mark for Codex (not OpenAI's logo) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="m-claude" viewBox="0 0 16 16">
+    <path d="M3.616 13.184A6.2 6.2 0 1 1 12.384 13.184" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M3.616 13.184A6.2 6.2 0 0 1 11.556 3.721" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M8 8.8L9.14 4.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="8" cy="8.8" r="1.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="m-codex" viewBox="0 0 16 16">
+    <rect x="1.8" y="2.3" width="12.4" height="11.4" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M5 6.1l2.2 2-2.2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8.9 10.3h2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<button class="toggle" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">light / dark</button>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · mockup · Codex &amp; OpenAI</div>
+  <h1>Adding Codex and OpenAI usage without crowding the island</h1>
+  <p class="lede">Three layouts for the island and popover, and two for Settings. All of them keep Claude looking exactly as it does today when Codex is off. Codex is opt-in, and nothing about OpenAI appears until you add it.</p>
+
+  <div class="rules">
+    <div><b>Every number carries its service</b>Each service has a mark and a name: the Dual Dial for Claude, a terminal mark for Codex. A percent never appears without one of them beside it, so “62%” can't be misread.</div>
+    <div><b>Colour means the service, not the state</b>Claude bars stay ultramarine and Codex bars are plain white. Amber and red stay reserved for near the limit and the limit, as they are now. Fable keeps teal and credits keep violet.</div>
+    <div><b>Settings answers “for which service?”</b>Sign-in, refresh speed and API spend belong to one service. Display, alerts, history and updates apply to the whole app. The Settings window makes that split obvious.</div>
+    <div><b>Off means invisible</b>With only Claude connected, the island, popover and Settings look exactly as they do in 0.2.14. Codex adds rows, never a new mode.</div>
+  </div>
+
+  <!-- ================================================================ -->
+  <h2>1 · Island and popover</h2>
+  <p class="sub">Shown with Claude Max 20x (weekly 62%, Fable 72%) and Codex on a ChatGPT Pro plan (5-hour 34%, weekly 81%, which is near its limit). Codex's weekly window is the most urgent number on screen.</p>
+
+  <!-- ---------- A ---------- -->
+  <div class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">A</span><h3>Most urgent wins, grouped below</h3><span class="rec">Recommended</span></div>
+      <p>The compact island keeps its one ring and one number. Whichever service is closest to a limit takes it, and the mark on the left says which one it is.</p>
+      <p>The expanded island and the popover list both services in groups, each under a thin header with its mark and plan. You can collapse a service to a single summary line.</p>
+      <ul>
+        <li>The compact island doesn't change size.</li>
+        <li>Popover height grows by about 3 rows per service.</li>
+        <li>It's the smallest code change: <code>IslandContent</code> already picks the most urgent window. It just picks across services now.</li>
+      </ul>
+    </div>
+    <div class="vmock app">
+      <div>
+        <p class="cap">Menu bar · most urgent, with its mark</p>
+        <div class="mbar"><span class="wp">Menu bar</span><span class="faint">Fri 9:41</span>
+          <span class="mi sel"><svg class="mark c-codex"><use href="#m-codex"/></svg><span class="ring" style="--sz:13px;--lw:2.2px;--f:81;--col:#F0A830;--trk:rgba(255,255,255,.25)"></span><b class="w">81%</b></span></div>
+      </div>
+      <div>
+        <p class="cap">Compact island · Codex is tighter, so Codex speaks</p>
+        <div class="stage"><div class="isl">
+          <span class="side"><svg class="mark s c-codex"><use href="#m-codex"/></svg><span class="ring" style="--f:81;--col:#F0A830"></span><span class="lab">Weekly</span></span>
+          <span class="side"><span class="val w">81%</span><span class="lab">· Tue</span></span>
+        </div></div>
+      </div>
+      <div>
+        <p class="cap">Expanded island · grouped by service</p>
+        <div class="stage"><div class="isx">
+          <div class="top"><span class="side" style="gap:7px"><svg class="mark s" style="color:#EEF1F6"><use href="#m-claude"/></svg><span class="ttl">Claude Island</span></span>
+            <span class="side"><span class="verdict w">Codex weekly runs out Mon</span></span></div>
+          <div class="body">
+            <div class="grp"><svg class="mark s c-claude"><use href="#m-claude"/></svg>Claude <span class="plan">· Max 20x</span><span class="rule"></span></div>
+            <div class="ir"><span class="l">Session</span><span class="trk"><i style="width:38%"></i></span><span class="p">38%</span><span class="t">Resets 3:40 pm</span></div>
+            <div class="ir"><span class="l">Weekly</span><span class="trk"><i style="width:62%"></i></span><span class="p">62%</span><span class="t">Resets Mon 9:00</span></div>
+            <div class="ir"><span class="l">Fable</span><span class="trk"><i style="width:72%;background:#14A894"></i></span><span class="p">72%</span><span class="t">Resets Mon 9:00</span></div>
+            <div class="grp"><svg class="mark s c-codex"><use href="#m-codex"/></svg>Codex <span class="plan">· ChatGPT Pro</span><span class="rule"></span></div>
+            <div class="ir" style="--col:var(--codex)"><span class="l">5-hour</span><span class="trk"><i style="width:34%"></i></span><span class="p">34%</span><span class="t">Resets 1:12 pm</span></div>
+            <div class="ir"><span class="l">Weekly</span><span class="trk"><i style="width:81%;background:#F0A830"></i></span><span class="p w">81%</span><span class="t">Resets Tue 6:20</span></div>
+          </div>
+          <div class="foot"><span>Updated 1 min ago</span><a href="#">Open details</a></div>
+        </div></div>
+      </div>
+      <div class="row">
+        <div>
+          <p class="cap">Popover · both open</p>
+          <div class="pop">
+            <div class="ph"><svg class="mark" style="color:var(--p-ink)"><use href="#m-claude"/></svg><b>Claude Island</b><span class="ic"><span class="ib">↻</span><span class="ib">⚙</span></span></div>
+            <div class="sec">
+              <div class="sh"><svg class="mark c-claude"><use href="#m-claude"/></svg><b>Claude</b><span class="badge">MAX 20X</span><span class="who">alex@studio.co</span><span class="chev">▾</span></div>
+              <div class="sb">
+                <div class="pr"><span class="l">Session</span><span class="trk"><i style="width:38%"></i></span><span class="p">38%</span><span class="t">Resets 3:40 pm · in 2h 14m</span></div>
+                <div class="pr"><span class="l">Weekly</span><span class="trk"><i style="width:62%"></i></span><span class="p">62%</span><span class="t"><span class="ok">●</span> On pace · resets Mon 9:00</span></div>
+                <div class="pr"><span class="l">Fable</span><span class="trk"><i style="width:72%;background:var(--p-fable)"></i></span><span class="p">72%</span><span class="t">Resets Mon 9:00</span></div>
+              </div>
+            </div>
+            <div class="sec">
+              <div class="sh"><svg class="mark c-codex"><use href="#m-codex"/></svg><b>Codex</b><span class="badge">CHATGPT PRO</span><span class="who">alex@studio.co</span><span class="chev">▾</span></div>
+              <div class="sb">
+                <div class="pr" style="--col:var(--codex)"><span class="l">5-hour</span><span class="trk"><i style="width:34%"></i></span><span class="p">34%</span><span class="t">Resets 1:12 pm · in 3h 31m</span></div>
+                <div class="pr"><span class="l">Weekly</span><span class="trk"><i style="width:81%;background:var(--p-warn)"></i></span><span class="p" style="color:var(--p-warn)">81%</span><span class="t"><span class="wn">▲</span> Runs out Mon at this pace · resets Tue 6:20</span></div>
+              </div>
+              <div class="note">From Codex's own logs · as of 4 min ago</div>
+            </div>
+            <div class="pf"><span class="dotg"></span>Updated 1 min ago<span class="btns"><span class="btn">Settings…</span><span class="btn">Quit</span></span></div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Popover · Claude collapsed to one line</p>
+          <div class="pop">
+            <div class="ph"><svg class="mark" style="color:var(--p-ink)"><use href="#m-claude"/></svg><b>Claude Island</b><span class="ic"><span class="ib">↻</span><span class="ib">⚙</span></span></div>
+            <div class="sec"><div class="collapsed" style="background:var(--p-surface2)"><svg class="mark c-claude"><use href="#m-claude"/></svg><b style="font-size:12.5px">Claude</b><span class="badge">MAX 20X</span>
+              <span class="sum"><span class="ring" style="--sz:14px;--lw:2.4px;--f:72;--col:var(--p-fable)"></span>Fable 72% <span style="color:var(--p-ink4)">▸</span></span></div></div>
+            <div class="sec">
+              <div class="sh"><svg class="mark c-codex"><use href="#m-codex"/></svg><b>Codex</b><span class="badge">CHATGPT PRO</span><span class="who">alex@studio.co</span><span class="chev">▾</span></div>
+              <div class="sb">
+                <div class="pr" style="--col:var(--codex)"><span class="l">5-hour</span><span class="trk"><i style="width:34%"></i></span><span class="p">34%</span><span class="t">Resets 1:12 pm · in 3h 31m</span></div>
+                <div class="pr"><span class="l">Weekly</span><span class="trk"><i style="width:81%;background:var(--p-warn)"></i></span><span class="p" style="color:var(--p-warn)">81%</span><span class="t"><span class="wn">▲</span> Runs out Mon at this pace · resets Tue 6:20</span></div>
+                <div class="pr" style="--col:var(--p-credit)"><span class="l">Credits</span><span class="trk"><i style="width:22%"></i></span><span class="p">$11</span><span class="t">$11 left of $50 · used after limits</span></div>
+              </div>
+            </div>
+            <div class="pf"><span class="dotg"></span>Updated 1 min ago<span class="btns"><span class="btn">Settings…</span><span class="btn">Quit</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- B ---------- -->
+  <div class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">B</span><h3>One wing each, one service at a time</h3></div>
+      <p>The notch already splits the island in two, so each wing gets a service: Claude on the left, Codex on the right. You see both numbers at once without expanding.</p>
+      <p>The popover opens with a two-button switch at the top. Each button shows that service's tightest number, and the cards below it are today's cards for whichever service is selected.</p>
+      <ul>
+        <li>Both services are always visible in the island.</li>
+        <li>The compact island loses the window label and the reset time, because there's no room left.</li>
+        <li>The popover stays short, but comparing services takes a click.</li>
+      </ul>
+    </div>
+    <div class="vmock app">
+      <div>
+        <p class="cap">Menu bar · both</p>
+        <div class="mbar"><span class="wp">Menu bar</span><span class="faint">Fri 9:41</span>
+          <span class="mi sel"><svg class="mark c-claude"><use href="#m-claude"/></svg><b>72%</b><span style="opacity:.35;margin:0 2px">|</span><svg class="mark c-codex"><use href="#m-codex"/></svg><b class="w">81%</b></span></div>
+      </div>
+      <div>
+        <p class="cap">Compact island · left wing Claude, right wing Codex</p>
+        <div class="stage"><div class="isl">
+          <span class="side"><svg class="mark s c-claude"><use href="#m-claude"/></svg><span class="ring" style="--f:72;--col:#14A894"></span><span class="val">72%</span></span>
+          <span class="side"><span class="val w">81%</span><span class="ring" style="--f:81;--col:#F0A830"></span><svg class="mark s c-codex"><use href="#m-codex"/></svg></span>
+        </div></div>
+      </div>
+      <div>
+        <p class="cap">Expanded island · two columns, same sides as the wings</p>
+        <div class="stage"><div class="isx">
+          <div class="top"><span class="side" style="gap:7px"><svg class="mark s" style="color:#EEF1F6"><use href="#m-claude"/></svg><span class="ttl">Claude Island</span></span><span class="side"><span class="verdict w">Codex weekly runs out Mon</span></span></div>
+          <div class="cols">
+            <div class="col">
+              <h4><svg class="mark s c-claude"><use href="#m-claude"/></svg>Claude<small>Max 20x</small></h4>
+              <div class="cr2"><span class="l">Session</span><span class="p">38%</span><span class="trk"><i style="width:38%"></i></span><span class="t">Resets 3:40 pm</span></div>
+              <div class="cr2"><span class="l">Weekly</span><span class="p">62%</span><span class="trk"><i style="width:62%"></i></span><span class="t">Resets Mon 9:00</span></div>
+              <div class="cr2"><span class="l">Fable</span><span class="p">72%</span><span class="trk"><i style="width:72%;background:#14A894"></i></span><span class="t">Resets Mon 9:00</span></div>
+            </div>
+            <div class="col" style="--col:var(--codex)">
+              <h4><svg class="mark s c-codex"><use href="#m-codex"/></svg>Codex<small>ChatGPT Pro</small></h4>
+              <div class="cr2"><span class="l">5-hour</span><span class="p">34%</span><span class="trk"><i style="width:34%"></i></span><span class="t">Resets 1:12 pm</span></div>
+              <div class="cr2"><span class="l">Weekly</span><span class="p w">81%</span><span class="trk"><i style="width:81%;background:#F0A830"></i></span><span class="t">Resets Tue 6:20 · runs out Mon</span></div>
+            </div>
+          </div>
+          <div class="foot"><span>Updated 1 min ago</span><a href="#">Open details</a></div>
+        </div></div>
+      </div>
+      <div class="row">
+        <div>
+          <p class="cap">Popover · Codex selected</p>
+          <div class="pop">
+            <div class="ph"><svg class="mark" style="color:var(--p-ink)"><use href="#m-claude"/></svg><b>Claude Island</b><span class="ic"><span class="ib">↻</span><span class="ib">⚙</span></span></div>
+            <div class="switch">
+              <div class="sw" style="--accent:var(--claude)"><svg class="mark c-claude"><use href="#m-claude"/></svg><b>Claude</b><span class="pc">72%</span></div>
+              <div class="sw on" style="--accent:var(--codex)"><svg class="mark c-codex"><use href="#m-codex"/></svg><b>Codex</b><span class="pc" style="color:var(--p-warn)">81%</span></div>
+            </div>
+            <div class="acct"><span class="badge">CHATGPT PRO</span>alex@studio.co<span style="margin-left:auto">from Codex logs · 4 min ago</span></div>
+            <div class="card"><div class="ct"><b>5-hour</b><span>resets 1:12 pm · in 3h 31m</span></div>
+              <div class="big"><b>34%</b><span>on pace</span></div><div class="trk"><i style="width:34%;background:var(--codex)"></i></div></div>
+            <div class="card" style="border-color:rgba(240,168,48,.45)"><div class="ct"><b>Weekly</b><span>resets Tue 6:20 am</span></div>
+              <div class="big"><b style="color:var(--p-warn)">81%</b><span style="color:var(--p-warn)">runs out Mon at this pace</span></div><div class="trk"><i style="width:81%;background:var(--p-warn)"></i></div></div>
+            <div class="pf"><span class="dotg"></span>Updated 1 min ago<span class="btns"><span class="btn">Settings…</span><span class="btn">Quit</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- C ---------- -->
+  <div class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">C</span><h3>One list, ordered by what runs out first</h3></div>
+      <p>The popover doesn't group by service. It answers one question: what will stop me first? Every window from every service goes into one list sorted by how close it is to its limit, and each row carries its service mark.</p>
+      <p>Service chips at the top act as filters, and they're where the plan and account live.</p>
+      <ul>
+        <li>This is the most useful view if you switch between Claude Code and Codex all day.</li>
+        <li>The order changes as usage moves, so a row isn't always in the same place.</li>
+        <li>It leans hardest on the marks to tell the services apart.</li>
+      </ul>
+    </div>
+    <div class="vmock app">
+      <div>
+        <p class="cap">Compact island · same as A (most urgent wins)</p>
+        <div class="stage"><div class="isl">
+          <span class="side"><svg class="mark s c-codex"><use href="#m-codex"/></svg><span class="ring" style="--f:81;--col:#F0A830"></span><span class="lab">Weekly</span></span>
+          <span class="side"><span class="val w">81%</span><span class="lab">· Tue</span></span>
+        </div></div>
+      </div>
+      <div>
+        <p class="cap">Expanded island · the three tightest, then a summary line</p>
+        <div class="stage"><div class="isx">
+          <div class="top"><span class="side" style="gap:7px"><svg class="mark s" style="color:#EEF1F6"><use href="#m-claude"/></svg><span class="ttl">Claude Island</span></span><span class="side"><span class="verdict w">Codex weekly runs out Mon</span></span></div>
+          <div class="body">
+            <div class="ir" style="grid-template-columns:18px 110px minmax(0,1fr) 46px 100px"><svg class="mark s c-codex"><use href="#m-codex"/></svg><span class="l">Codex weekly</span><span class="trk"><i style="width:81%;background:#F0A830"></i></span><span class="p w">81%</span><span class="t">Resets Tue 6:20</span></div>
+            <div class="ir" style="grid-template-columns:18px 110px minmax(0,1fr) 46px 100px"><svg class="mark s c-claude"><use href="#m-claude"/></svg><span class="l">Claude Fable</span><span class="trk"><i style="width:72%;background:#14A894"></i></span><span class="p">72%</span><span class="t">Resets Mon 9:00</span></div>
+            <div class="ir" style="grid-template-columns:18px 110px minmax(0,1fr) 46px 100px"><svg class="mark s c-claude"><use href="#m-claude"/></svg><span class="l">Claude weekly</span><span class="trk"><i style="width:62%"></i></span><span class="p">62%</span><span class="t">Resets Mon 9:00</span></div>
+            <div style="font-size:11px;color:#646E7E;padding-left:30px">+ 2 more under 40% · Claude session 38%, Codex 5-hour 34%</div>
+          </div>
+          <div class="foot"><span>Updated 1 min ago</span><a href="#">Open details</a></div>
+        </div></div>
+      </div>
+      <div class="row">
+        <div>
+          <p class="cap">Popover · all services, tightest first</p>
+          <div class="pop">
+            <div class="ph"><svg class="mark" style="color:var(--p-ink)"><use href="#m-claude"/></svg><b>Claude Island</b><span class="ic"><span class="ib">↻</span><span class="ib">⚙</span></span></div>
+            <div class="chips">
+              <span class="chip on">All</span>
+              <span class="chip"><svg class="mark s c-claude"><use href="#m-claude"/></svg>Claude <span class="badge">MAX 20X</span></span>
+              <span class="chip"><svg class="mark s c-codex"><use href="#m-codex"/></svg>Codex <span class="badge">PRO</span></span>
+            </div>
+            <div class="ul">
+              <div class="ui"><svg class="mark c-codex"><use href="#m-codex"/></svg><span class="l">Weekly <small>· Codex</small></span><span class="p" style="color:var(--p-warn)">81%</span><span class="trk"><i style="width:81%;background:var(--p-warn)"></i></span><span class="t"><span style="color:var(--p-warn)">▲ Runs out Mon</span> · resets Tue 6:20</span></div>
+              <div class="ui"><svg class="mark c-claude"><use href="#m-claude"/></svg><span class="l">Fable <small>· Claude</small></span><span class="p">72%</span><span class="trk"><i style="width:72%;background:var(--p-fable)"></i></span><span class="t">Resets Mon 9:00</span></div>
+              <div class="ui"><svg class="mark c-claude"><use href="#m-claude"/></svg><span class="l">Weekly <small>· Claude</small></span><span class="p">62%</span><span class="trk"><i style="width:62%"></i></span><span class="t">On pace · resets Mon 9:00</span></div>
+              <div class="ui"><svg class="mark c-claude"><use href="#m-claude"/></svg><span class="l">Session <small>· Claude</small></span><span class="p">38%</span><span class="trk"><i style="width:38%"></i></span><span class="t">Resets 3:40 pm</span></div>
+              <div class="ui" style="--col:var(--codex)"><svg class="mark c-codex"><use href="#m-codex"/></svg><span class="l">5-hour <small>· Codex</small></span><span class="p">34%</span><span class="trk"><i style="width:34%"></i></span><span class="t">Resets 1:12 pm</span></div>
+            </div>
+            <div class="pf"><span class="dotg"></span>Updated 1 min ago<span class="btns"><span class="btn">Settings…</span><span class="btn">Quit</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <h2>2 · Settings</h2>
+  <p class="sub">Today's sidebar has General, Account, Refresh, Display, Alerts, API keys, History and Advanced. Account, Refresh and API keys belong to a single service. The rest apply to the whole app. Each option below handles that split differently, and both work with any layout from section 1.</p>
+
+  <!-- ---------- S1 ---------- -->
+  <div class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">S1</span><h3>Services in the sidebar</h3><span class="rec">Recommended</span></div>
+      <p>The sidebar gets two headings. <b>Services</b> lists Claude and Codex, each with its mark and a status dot, plus “Add a service…”. <b>App</b> holds everything that applies to both.</p>
+      <p>Opening a service shows its own page with three tabs: Account, Refresh and API spend. Today's Account, Refresh and API keys panes move there unchanged, so Claude's page looks familiar.</p>
+      <ul>
+        <li>You can always tell which service a setting belongs to, because you're on that service's page.</li>
+        <li>A third service later is one more sidebar row.</li>
+        <li>Alerts gain a service column, shown below.</li>
+      </ul>
+    </div>
+    <div class="vmock app">
+      <div>
+        <p class="cap">Codex page · Account tab</p>
+        <div class="win">
+          <div class="wt"><span class="tl"><i></i><i></i><i></i></span><span class="ttl">Claude Island Settings</span></div>
+          <div class="wb">
+            <div class="side2">
+              <div class="search">⌕ Search settings</div>
+              <div class="sgh">Services</div>
+              <div class="si"><svg class="mark c-claude"><use href="#m-claude"/></svg>Claude<span class="st"></span></div>
+              <div class="si on"><svg class="mark" style="color:#fff"><use href="#m-codex"/></svg>Codex<span class="st" style="background:#fff"></span></div>
+              <div class="si add"><span class="ico">＋</span>Add a service…</div>
+              <div class="sgh">App</div>
+              <div class="si"><span class="ico">⚙</span>General</div>
+              <div class="si"><span class="ico">▭</span>Display</div>
+              <div class="si"><span class="ico">◔</span>Alerts</div>
+              <div class="si"><span class="ico">≡</span>History</div>
+              <div class="si"><span class="ico">⋯</span>Advanced &amp; About</div>
+            </div>
+            <div class="pane">
+              <div class="ptitle"><svg class="mark l c-codex"><use href="#m-codex"/></svg><h3>Codex</h3><span class="badge" style="margin-left:4px">CHATGPT PRO</span><span style="margin-left:auto" class="tg"></span></div>
+              <div class="pdesc">Usage limits for the Codex CLI and IDE extension on your ChatGPT plan. Everything on this page applies to Codex only.</div>
+              <div class="tabs"><span class="on">Account</span><span>Refresh</span><span>API spend</span></div>
+              <div class="grpbox">
+                <div class="gh">Signed-in account</div>
+                <div class="srow"><div class="d">alex@studio.co<small>ChatGPT Pro · read from ~/.codex</small></div><div class="ctl"><span class="btn2">Sign in again</span><span class="btn2 dng">Disconnect</span></div></div>
+              </div>
+              <div class="grpbox">
+                <div class="gh">Where the numbers come from</div>
+                <div class="srow"><div class="d">Codex session logs<small>Read on disk after each Codex reply. No network, and nothing is sent anywhere.</small></div><div class="ctl"><span class="tg"></span></div></div>
+                <div class="srow"><div class="d">Check with ChatGPT when Codex is idle<small>Keeps the numbers current between runs. Uses your Codex sign-in. Counts toward the request budget.</small></div><div class="ctl"><span class="tg"></span></div></div>
+              </div>
+              <div class="grpbox">
+                <div class="gh">Advanced</div>
+                <div class="srow"><div class="d">Codex folder<small>~/.codex</small></div><div class="ctl"><span class="btn2">Change…</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="cap">App › Alerts · one table, a column per service</p>
+        <div class="win" style="height:430px">
+          <div class="wt"><span class="tl"><i></i><i></i><i></i></span><span class="ttl">Claude Island Settings</span></div>
+          <div class="wb">
+            <div class="side2">
+              <div class="search">⌕ Search settings</div>
+              <div class="sgh">Services</div>
+              <div class="si"><svg class="mark c-claude"><use href="#m-claude"/></svg>Claude<span class="st"></span></div>
+              <div class="si"><svg class="mark c-codex"><use href="#m-codex"/></svg>Codex<span class="st"></span></div>
+              <div class="si add"><span class="ico">＋</span>Add a service…</div>
+              <div class="sgh">App</div>
+              <div class="si"><span class="ico">⚙</span>General</div>
+              <div class="si"><span class="ico">▭</span>Display</div>
+              <div class="si on"><span class="ico">◔</span>Alerts</div>
+              <div class="si"><span class="ico">≡</span>History</div>
+            </div>
+            <div class="pane">
+              <div class="ptitle"><h3>Alerts</h3></div>
+              <div class="pdesc">Notifications for every service. Each one names its service, e.g. “Codex weekly at 90%”.</div>
+              <div class="grpbox">
+                <div class="gh" style="display:grid;grid-template-columns:1fr 150px 150px;padding-bottom:8px"><span>Window</span><span style="display:flex;gap:5px;align-items:center"><svg class="mark s c-claude"><use href="#m-claude"/></svg>Claude</span><span style="display:flex;gap:5px;align-items:center"><svg class="mark s c-codex"><use href="#m-codex"/></svg>Codex</span></div>
+                <div class="srow" style="display:grid;grid-template-columns:1fr 150px 150px"><span>5-hour / session</span><span class="pop2" style="width:max-content">75 · 90 · 100</span><span class="pop2" style="width:max-content">90 · 100</span></div>
+                <div class="srow" style="display:grid;grid-template-columns:1fr 150px 150px"><span>Weekly</span><span class="pop2" style="width:max-content">75 · 90 · 100</span><span class="pop2" style="width:max-content">75 · 90 · 100</span></div>
+                <div class="srow" style="display:grid;grid-template-columns:1fr 150px 150px"><span>Model caps (Fable, Opus)</span><span class="pop2" style="width:max-content">90 · 100</span><span style="color:var(--p-ink4);font-size:12px">—</span></div>
+                <div class="srow" style="display:grid;grid-template-columns:1fr 150px 150px"><span>When a window resets</span><span class="tg"></span><span class="tg off"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- S2 ---------- -->
+  <div class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">S2</span><h3>Same sections, split inside</h3></div>
+      <p>The sidebar stays as it is today. Any section that has per-service settings (Account, Refresh, API spend, Alerts) shows two side-by-side cards headed by the service's mark and name. Sections that apply to the whole app say so with a small “All services” label.</p>
+      <ul>
+        <li>Nothing moves for existing users, and you can compare the two services' refresh settings at a glance.</li>
+        <li>Each pane is twice as dense, and it won't fit a third service.</li>
+        <li>Search results need a service label, e.g. “Refresh · Codex”.</li>
+      </ul>
+    </div>
+    <div class="vmock app">
+      <div>
+        <p class="cap">Refresh · Claude and Codex side by side</p>
+        <div class="win" style="height:470px">
+          <div class="wt"><span class="tl"><i></i><i></i><i></i></span><span class="ttl">Claude Island Settings</span></div>
+          <div class="wb">
+            <div class="side2">
+              <div class="search">⌕ Search settings</div>
+              <div class="si"><span class="ico">⚙</span>General</div>
+              <div class="si"><span class="ico">◉</span>Accounts</div>
+              <div class="si on"><span class="ico">↻</span>Refresh</div>
+              <div class="si"><span class="ico">▭</span>Display</div>
+              <div class="si"><span class="ico">◔</span>Alerts</div>
+              <div class="si"><span class="ico">$</span>API spend</div>
+              <div class="si"><span class="ico">≡</span>History</div>
+              <div class="si"><span class="ico">⋯</span>Advanced &amp; About</div>
+            </div>
+            <div class="pane">
+              <div class="ptitle"><h3>Refresh</h3></div>
+              <div class="pdesc">Each service has its own request budget, so a slow or blocked service never holds the other one back.</div>
+              <div class="split">
+                <div class="grpbox">
+                  <div class="colh" style="box-shadow:inset 0 2px 0 var(--claude)"><svg class="mark c-claude"><use href="#m-claude"/></svg>Claude<small>Max 20x</small></div>
+                  <div class="srow"><div class="d">Session window</div><div class="ctl"><span class="pop2">15 min ▾</span></div></div>
+                  <div class="srow"><div class="d">Weekly windows</div><div class="ctl"><span class="pop2">30 min ▾</span></div></div>
+                  <div class="srow"><div class="d">Live from Claude Code<small>status line feed</small></div><div class="ctl"><span class="tg"></span></div></div>
+                  <div class="srow"><div class="d">Faster near a limit</div><div class="ctl"><span class="tg"></span></div></div>
+                </div>
+                <div class="grpbox">
+                  <div class="colh" style="box-shadow:inset 0 2px 0 var(--codex)"><svg class="mark c-codex"><use href="#m-codex"/></svg>Codex<small>ChatGPT Pro</small></div>
+                  <div class="srow"><div class="d">Read Codex logs<small>after every reply</small></div><div class="ctl"><span class="tg"></span></div></div>
+                  <div class="srow"><div class="d">Check when idle</div><div class="ctl"><span class="pop2">30 min ▾</span></div></div>
+                  <div class="srow"><div class="d">Faster near a limit</div><div class="ctl"><span class="tg"></span></div></div>
+                </div>
+              </div>
+              <div class="shared" style="margin-top:14px"><i>ALL SERVICES</i> Refresh on wake, on network return and when the popover opens.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <h2>3 · Adding Codex, and the edge cases</h2>
+  <p class="sub">These apply whichever layout you pick. Codex is off until you add it, and Claude Island never installs or signs in to Codex for you.</p>
+
+  <div class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">E1</span><h3>“Add a service…” sheet</h3></div>
+      <p>The app finds Codex on its own. If <code>~/.codex</code> exists and holds a ChatGPT sign-in, setup is one click. Otherwise the sheet says exactly what's missing.</p>
+      <p>OpenAI API spend is a separate, optional step. It needs an admin key, just like the Anthropic API spend feature, and it stays off by default.</p>
+    </div>
+    <div class="vmock app">
+      <div class="row">
+        <div>
+          <p class="cap">Codex found</p>
+          <div class="sheet">
+            <h4><svg class="mark l c-codex"><use href="#m-codex"/></svg>Add Codex</h4>
+            <p>Shows your Codex 5-hour and weekly limits beside Claude's.</p>
+            <div class="step"><span class="n ok">✓</span><div>Codex CLI found<small>~/.codex · version 0.63</small></div></div>
+            <div class="step"><span class="n ok">✓</span><div>Signed in with ChatGPT<small>alex@studio.co · Pro plan</small></div></div>
+            <div class="step"><span class="n">3</span><div>Also track OpenAI API spend <span style="color:var(--p-ink4)">(optional)</span><small>Needs an OpenAI admin key. You can add it later in Codex › API spend.</small></div></div>
+            <div class="acts"><span class="btn2">Cancel</span><span class="btn2 pri">Add Codex</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Codex not signed in</p>
+          <div class="sheet">
+            <h4><svg class="mark l c-codex"><use href="#m-codex"/></svg>Add Codex</h4>
+            <p>Codex is installed but isn't signed in with a ChatGPT plan. API-key sign-ins have no usage limits to show.</p>
+            <div class="step"><span class="n ok">✓</span><div>Codex CLI found<small>~/.codex</small></div></div>
+            <div class="step"><span class="n" style="border-color:var(--p-warn);color:var(--p-warn)">!</span><div>Sign in to Codex with ChatGPT<small>Run <code>codex login</code> in Terminal. This sheet updates by itself when you're done.</small></div></div>
+            <div class="acts"><span class="btn2">Copy command</span><span class="btn2" style="opacity:.5">Add Codex</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">E2</span><h3>States per service</h3></div>
+      <p>A problem with one service only dims that service's section. The other keeps working, and the island only shows the issue when nothing else is more urgent. Shown in layout A.</p>
+    </div>
+    <div class="vmock app">
+      <div class="row">
+        <div>
+          <p class="cap">Codex idle for a day (stale numbers)</p>
+          <div class="pop" style="padding-bottom:4px">
+            <div class="sec" style="margin-top:12px">
+              <div class="sh"><svg class="mark c-codex"><use href="#m-codex"/></svg><b>Codex</b><span class="badge">CHATGPT PRO</span><span class="chev">▾</span></div>
+              <div class="sb" style="opacity:.55">
+                <div class="pr" style="--col:var(--codex)"><span class="l">5-hour</span><span class="trk"><i style="width:0%"></i></span><span class="p">—</span><span class="t">Reset since last run · refreshes when Codex next runs</span></div>
+                <div class="pr" style="--col:var(--codex)"><span class="l">Weekly</span><span class="trk"><i style="width:44%"></i></span><span class="p">44%</span><span class="t">Resets Tue 6:20</span></div>
+              </div>
+              <div class="note">As of yesterday 6:02 pm, the last time Codex ran. Turn on “Check with ChatGPT when Codex is idle” to keep this current.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Codex signed out · Claude unaffected</p>
+          <div class="pop" style="padding-bottom:4px">
+            <div class="sec" style="margin-top:12px">
+              <div class="sh"><svg class="mark c-claude"><use href="#m-claude"/></svg><b>Claude</b><span class="badge">MAX 20X</span><span class="chev">▾</span></div>
+              <div class="sb"><div class="pr"><span class="l">Weekly</span><span class="trk"><i style="width:62%"></i></span><span class="p">62%</span><span class="t">Resets Mon 9:00</span></div></div>
+            </div>
+            <div class="sec">
+              <div class="collapsed"><svg class="mark c-codex"><use href="#m-codex"/></svg><b style="font-size:12.5px">Codex</b>
+                <span class="sum" style="color:var(--p-warn)">Signed out of Codex <span class="btn2" style="padding:2px 8px">Fix…</span></span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Codex only (no Claude account)</p>
+          <div class="stage" style="padding-top:0;width:max-content"><div class="isl">
+            <span class="side"><svg class="mark s c-codex"><use href="#m-codex"/></svg><span class="ring" style="--f:34;--col:#E4E8EF"></span><span class="lab">5-hour</span></span>
+            <span class="side"><span class="val">34%</span><span class="lab">· 1:12 pm</span></span>
+          </div></div>
+          <p class="pro" style="margin-top:8px;max-width:360px">The app works with Codex alone. Claude's row in Settings says “Not connected” and doesn't nag.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <h2>4 · Back end</h2>
+  <p class="sub">Today there is one pipeline: Claude credential → <code>OAuthUsageSource</code> → <code>FetchCycle</code> → <code>UsageStore</code> → <code>IslandContent</code> / popover. The plan runs one copy of that pipeline per service and merges them only for display.</p>
+
+  <div class="arch">
+    <div class="box"><h4>Claude <span style="color:var(--ink2);font-weight:400">(today, unchanged)</span></h4><ul>
+      <li>Credential: Claude Code keychain</li><li>Source: <code>/api/oauth/usage</code> + credits</li><li>Live: status line feed</li><li>Spend: Anthropic Admin API</li></ul></div>
+    <div class="box new"><h4>Codex <span class="pill">new</span></h4><ul>
+      <li>Primary: <code>~/.codex/sessions/**/rollout-*.jsonl</code>, the newest <code>token_count</code> event's <code>rate_limits.primary</code> (5-hour) and <code>secondary</code> (weekly): percent used, window length, reset time. Read from disk, no network.</li>
+      <li>Optional: the ChatGPT usage endpoint, called with the token in <code>~/.codex/auth.json</code>, when Codex has been idle. Unofficial, the same kind of risk as Claude's endpoint.</li>
+      <li>Plan and email: the claims in the <code>auth.json</code> id token</li></ul></div>
+    <div class="box new"><h4>OpenAI API spend <span class="pill">new · optional</span></h4><ul>
+      <li>Admin key (<code>sk-admin-…</code>) kept in the Keychain</li>
+      <li><code>/v1/organization/costs</code> grouped by project, and <code>/usage/completions</code> grouped by <code>api_key_id</code></li>
+      <li>Reuses the API keys card and its budgets, with an OpenAI section added</li></ul></div>
+    <div class="flow">↓ each service runs its own FetchCycle · RefreshScheduler · RequestBudget · HistoryStore ↓</div>
+    <div class="box new" style="grid-column:1/-1"><h4>Shared layer <span class="pill">changed</span></h4><ul>
+      <li><code>ServiceID</code> (<code>.claude</code>, <code>.codex</code>) plus a small <code>UsageService</code> protocol that bundles a service's credential, source and normalizer. <code>UsageWindow.id</code> gets a service prefix (<code>codex.weekly</code>). Claude's existing ids stay as they are, so saved history and preferences still load.</li>
+      <li><code>UsageStore</code> holds one snapshot per service. <code>IslandContent.make(services:)</code> picks the most urgent window across all of them, which is the rule it uses today, run over more windows.</li>
+      <li>Alerts, history and the menu bar take a service. The alert copy names it (“Codex weekly at 90%”). A 429 or sign-out on one service never changes the other's state or polling.</li></ul></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <tr><th>Risk</th><th>What we'd do</th></tr>
+    <tr><td>Codex log format changes</td><td>Parse defensively: unknown fields are ignored, and a missing <code>rate_limits</code> shows “No data yet”, never 0%. A fixture test covers each Codex version we've seen.</td></tr>
+    <tr><td>Logs go stale while Codex is idle</td><td>Always show “as of …”. Once a reset time has passed, show “Reset since last run” instead of an old number (the same rule Claude windows follow now).</td></tr>
+    <tr><td>Unofficial ChatGPT endpoint</td><td>Off by default, with its own request budget and a 15-minute floor, like Claude's. If it fails, we fall back to the logs.</td></tr>
+    <tr><td>Field names above are from memory</td><td>Before building, a spike (S3) checks them against a real <code>~/.codex</code> and records them in <code>docs/endpoint-notes.md</code>.</td></tr>
+  </table></div>
+
+  <div class="reply">
+    <p><b>To approve, reply with one pick from each section,</b> e.g. “A + S1”.</p>
+    <p class="pro">My recommendation is <b>A + S1</b>. A keeps the compact island exactly the size it is now and only adds a mark. S1 answers “is this a Claude setting or an OpenAI setting?” before you read a single row, because you're on that service's page. B is the pick if you want both services' numbers on the island at all times. C is the pick if you care more about “what runs out first” than about which service it is.</p>
+  </div>
+</div>
+</body>
+</html>

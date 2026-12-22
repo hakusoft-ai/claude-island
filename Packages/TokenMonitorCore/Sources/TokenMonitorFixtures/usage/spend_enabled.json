@@ -1,0 +1,29 @@
+{
+ "limits": [
+  {
+   "kind": "session",
+   "group": "session",
+   "percent": 38,
+   "resets_at": "2026-11-20T00:00:00Z"
+  },
+  {
+   "kind": "weekly_all",
+   "group": "weekly",
+   "percent": 41,
+   "resets_at": "2026-11-23T17:00:00Z"
+  }
+ ],
+ "spend": {
+  "is_enabled": true,
+  "used": {
+   "amount_minor": 1240,
+   "currency": "USD",
+   "exponent": 2
+  },
+  "limit": {
+   "amount_minor": 5000,
+   "currency": "USD",
+   "exponent": 2
+  }
+ }
+}

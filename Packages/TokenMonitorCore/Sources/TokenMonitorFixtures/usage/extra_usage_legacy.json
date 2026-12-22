@@ -1,0 +1,16 @@
+{
+ "five_hour": {
+  "utilization": 38,
+  "resets_at": "2026-11-20T00:00:00Z"
+ },
+ "seven_day": {
+  "utilization": 41,
+  "resets_at": "2026-11-23T17:00:00Z"
+ },
+ "extra_usage": {
+  "is_enabled": true,
+  "monthly_limit": 5000,
+  "used_credits": 1240,
+  "utilization": 24.8
+ }
+}

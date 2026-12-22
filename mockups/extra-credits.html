@@ -1,0 +1,213 @@
+<title>Extra Credits Forecast</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column. First the glance decision (A/B rows: menu bar + collapsed island), then the surfaces both share. */
+:root{
+  --bg:#F8F9FB; --line:#E3E7EE; --ink:#0F141C; --ink2:#5F6878; --teal:#0B9A88; --sky1:#9BD3F8; --sky2:#7CC2F2;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1218; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; --sky1:#27405C; --sky2:#1F3550; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1218; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; --sky1:#27405C; --sky2:#1F3550; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0 .75rem;text-wrap:balance}
+h2{font:600 1.25rem/1.25 var(--ui);margin:2.75rem 0 .35rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:68ch}
+.lede{color:var(--ink2);font-size:1.05rem}
+.sub{color:var(--ink2);font-size:.92rem;margin-bottom:1rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:1.5rem 0 0}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.facts b{display:block;font:600 1.15rem/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.facts span{font-size:.8rem;color:var(--ink2)}
+.v{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.5rem;border-top:1px solid var(--line);align-items:start}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--ink2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);min-width:1.9rem;text-align:center;padding:.45rem .4rem;border-radius:5px;background:var(--ink);color:var(--bg)}
+.tag.now{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.vmock{min-width:0;overflow-x:auto}
+.zoom{zoom:1.4}
+.stack{display:grid;gap:8px;min-width:max-content}
+.cap{font:400 10.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:0 0 5px}
+.zoom .cap{font-size:7.5px;margin-bottom:3px}
+.scroll{overflow-x:auto;max-width:100%}
+.pair{display:flex;gap:18px;flex-wrap:wrap;min-width:0;align-items:flex-start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+
+/* ---- menu bar (depicts macOS) ---- */
+.bar{height:24px;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 10px;border-radius:5px;font:13px/1 var(--ui);white-space:nowrap;
+  background:linear-gradient(90deg,var(--sky1),var(--sky2));color:#101418}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar{color:#fff}}
+:root[data-theme="dark"] .bar{color:#fff}
+.mi{display:inline-flex;align-items:center;gap:5px}
+.mi b{font-weight:600;font-variant-numeric:tabular-nums}
+.mi .day{opacity:.85}
+.sys{display:inline-block;width:15px;height:11px;border-radius:3px;border:1.5px solid currentColor;opacity:.75;box-sizing:border-box}
+.clock{font-weight:500;opacity:.92}
+.ring{--lw:2.6px;--sz:15px;width:var(--sz);height:var(--sz);border-radius:50%;flex:none;display:inline-block;
+  background:conic-gradient(var(--c,currentColor) calc(var(--f)*1%),var(--t,color-mix(in srgb,currentColor 25%,transparent)) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)))}
+
+/* ---- island (always black; tokens from the Notch views) ---- */
+.sky{background:linear-gradient(90deg,var(--sky1),var(--sky2));padding:0 16px 7px;border-radius:5px;display:flex;justify-content:center}
+.isl{width:368px;height:32px;box-sizing:border-box;background:#000;border-radius:0 0 12px 12px;padding:0 12px;display:flex;align-items:center;
+  font:10.5px/1 var(--ui);color:#8F99A8;font-variant-numeric:tabular-nums}
+.side{flex:1;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.side.r{justify-content:flex-end;gap:3px}
+.notch{width:200px;flex:none}
+.live{width:6px;height:6px;border-radius:50%;background:#4CC27A;flex:none}
+.val{font:600 12px/1 var(--mono)}
+.ex{background:#000;color:#EEF1F6;border-radius:0 0 22px 22px;padding:10px 22px 14px;width:560px;font:13px/1.3 var(--ui);box-sizing:border-box;font-variant-numeric:tabular-nums}
+.ex .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ex .top b{font-size:15px}
+.ex .verdict{font-weight:600;font-size:14px}
+.ex .verdict b{color:#EEF1F6;margin-left:10px;font-family:var(--mono);font-size:13px}
+.fc{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 4px}
+.fc .s{font-weight:600;min-width:0}
+.fc .g{color:#8F99A8;font-size:12px;white-space:nowrap}
+.r{display:grid;grid-template-columns:76px 1fr 64px 112px;align-items:center;gap:12px;padding:5px 0}
+.r .n{color:#C3CAD5}
+.trk{height:7px;border-radius:4px;background:#262E3A;position:relative;overflow:hidden}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.r .p{font-weight:700;text-align:right;font-size:14px}
+.r .t{color:#8F99A8;text-align:right;font-size:12px;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;color:#8F99A8;font-size:12px;margin-top:10px}
+.foot a{color:#6A86FF}
+
+/* ---- popover (Theme.swift tokens, fixed per popover) ---- */
+.pop{width:392px;border-radius:16px;font:13px/1.35 var(--ui);box-sizing:border-box;overflow:hidden;padding-bottom:12px;
+  background:var(--p-surface);color:var(--p-ink);border:1px solid var(--p-line);font-variant-numeric:tabular-nums}
+.pop.dark,.card.dark{--p-surface:#151A22;--p-surface2:#1B212B;--p-line:#262E3A;--p-lineStrong:#38414F;--p-ink:#EEF1F6;--p-ink2:#C3CAD5;--p-ink3:#8F99A8;--p-warn:#F0A830;--p-crit:#F0655A;--p-ok:#4CC27A;--p-credit:#B48CFF;--p-wash:rgba(240,168,48,.13)}
+.pop.light,.card.light{--p-surface:#F8F9FB;--p-surface2:#EEF1F5;--p-line:#DDE2EA;--p-lineStrong:#C4CBD6;--p-ink:#0F141C;--p-ink2:#3F4856;--p-ink3:#5F6878;--p-warn:#C77700;--p-crit:#C8372D;--p-ok:#2C8A4B;--p-credit:#7A4FD6;--p-wash:rgba(199,119,0,.12)}
+.hdr{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px}
+.hdr .who{display:grid;gap:1px}
+.hdr .who b{font-weight:600}
+.hdr .who span{font-size:11.5px;color:var(--p-ink3)}
+.hdr .plan{margin-left:auto;font:600 9.5px/1 var(--mono);letter-spacing:.08em;border:1px solid var(--p-lineStrong);border-radius:5px;padding:4px 6px;color:var(--p-ink2)}
+.hl{margin:0 12px 8px;border-radius:11px;background:var(--p-surface2);padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.hl i{width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--p-warn);background:var(--p-wash)}
+.hl b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.hl span{font-size:11.5px;color:var(--p-ink3)}
+.card{margin:0 12px 8px;border:1px solid var(--p-line);border-radius:12px;padding:12px 14px;background:var(--p-surface);color:var(--p-ink);font:13px/1.35 var(--ui);font-variant-numeric:tabular-nums}
+.grid .card{margin:0}
+.ct{display:flex;align-items:baseline;gap:8px}
+.ct b{font-weight:600}
+.ct span{font-size:11.5px;color:var(--p-ink3)}
+.ct .rt{margin-left:auto}
+.big{font:600 26px/1.15 var(--mono);margin:4px 0 2px}
+.big small{font:400 12px/1 var(--ui);color:var(--p-ink3);margin-left:6px}
+.meter{height:7px;border-radius:4px;background:var(--p-surface2);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--p-credit)}
+.say{font-size:12.5px;color:var(--p-ink3)}
+.say b{color:var(--p-ink);font-weight:600}
+.kv{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--p-ink3);margin-top:6px}
+.kv b{color:var(--p-ink2);font-weight:600}
+.slim{display:flex;justify-content:space-between;color:var(--p-ink3);font-size:11.5px}
+@media (max-width:820px){.v{grid-template-columns:1fr}.zoom{zoom:1}h1{font-size:1.6rem}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · extra credits</div>
+  <h1>Showing your credits, and when they run out</h1>
+  <p class="lede">Anthropic reports your credit balance on its own endpoint, which the app doesn't read today. These are your real figures from this morning; the run-out time is an example that assumes a steady $8.40 an hour.</p>
+  <div class="facts">
+    <div><b>$100.00</b><span>credits bought</span></div>
+    <div><b>$91.25</b><span>left at 7:56 am</span></div>
+    <div><b>100%</b><span>weekly limit, resets Fri 10 am</span></div>
+    <div><b>today 6:50 pm</b><span>example run-out at $8.40/h</span></div>
+  </div>
+
+  <h2>1 · What you see at a glance while you're on credits</h2>
+  <p class="sub">Once a limit is at 100% and credits are paying, the percentage has nothing left to say. This is the one open choice.</p>
+  <div id="glance"></div>
+
+  <h2>2 · Expanded island</h2>
+  <p class="sub">Same in A and B. The forecast line switches from tokens to credits, and a Credits row joins the limits. The wait is from the credit run-out to the weekly reset.</p>
+  <div class="scroll" id="expanded"></div>
+
+  <h2>3 · Popover</h2>
+  <p class="sub">Same in A and B. The headline talks about credits, and a Credits card replaces today's one-line “Extra usage” row.</p>
+  <div class="pair" id="popover"></div>
+
+  <h2>4 · Other states of the Credits card</h2>
+  <p class="sub">The card is there whenever you hold credits, including when you aren't drawing on them.</p>
+  <div class="grid" id="states"></div>
+</div>
+
+<script>
+const ring = (f, c, t) => `<span class="ring" style="--f:${f}${c ? `;--c:${c}` : ""}${t ? `;--t:${t}` : ""}"></span>`;
+const neighbours = `<span class="sys"></span><span class="sys"></span><span class="clock">Tue Dec 1&nbsp; 7:56 AM</span>`;
+const bar = item => `<div class="bar"><span class="mi">${item}</span>${neighbours}</div>`;
+const isl = (l, r) => `<div class="sky"><div class="isl"><div class="side">${l}</div><div class="notch"></div><div class="side r">${r}</div></div></div>`;
+const live = `<span class="live"></span>`;
+const PURPLE = "#B48CFF", RED = "#F0655A", TRACK = "#262E3A";
+const glance = [
+  { tag:"Now", now:true, title:"Only the limit",
+    why:"What ships today. It says the weekly limit is hit and when it comes back, as if you were stopped. Nothing shows that credits are paying or how much is left.",
+    mb: `${ring(100)}<b>Weekly</b><b>Fri</b>`,
+    il: isl(`${live}${ring(100, RED, TRACK)}<span>Weekly</span>`, `<span class="val" style="color:${RED}">● Fri</span>`) },
+  { tag:"A", rec:true, title:"Switch to credits",
+    why:"While credits are paying, the ring shows how much of your credit is left and the number is the balance, with the run-out time beside it. It switches back to the percentage when the limit resets.",
+    mb: `${ring(91)}<b>Credits</b><b>$91</b><span class="day">· out 6:50 pm</span>`,
+    il: isl(`${live}${ring(91, PURPLE, TRACK)}<span>Credits</span>`, `<span class="val" style="color:#EEF1F6">$91.25</span><span>· 6:50 pm</span>`) },
+  { tag:"B", title:"Keep the limit, add the balance",
+    why:"The limit and its reset day stay where they are, and the balance is added next to them. More complete, but tighter, and there is no room for the run-out time.",
+    mb: `${ring(100)}<b>Weekly</b><b>Fri</b><span class="day">· $91 credits</span>`,
+    il: isl(`${live}${ring(100, RED, TRACK)}<span>Weekly · Fri</span>`, `<span class="val" style="color:#EEF1F6">$91.25</span><span>left</span>`) },
+];
+document.getElementById("glance").innerHTML = glance.map(v => `<section class="v">
+  <div class="vm"><div class="head"><span class="tag ${v.now ? "now" : ""}">${v.tag}</span><h3>${v.title}</h3>${v.rec ? `<span class="rec">recommended</span>` : ""}</div><p>${v.why}</p></div>
+  <div class="vmock"><div class="zoom"><div class="stack"><div><div class="cap">menu bar</div>${bar(v.mb)}</div><div><div class="cap">collapsed island</div>${v.il}</div></div></div></div>
+</section>`).join("");
+
+const row = (n, c, w, p, t) => `<div class="r"><span class="n">${n}</span><span class="trk"><i style="width:${w}%;background:${c}"></i></span><span class="p">${p}</span><span class="t">${t}</span></div>`;
+document.getElementById("expanded").innerHTML = `<div class="ex">
+  <div class="top"><span>${ring(91, PURPLE, TRACK)} <b style="margin-left:6px">Claude Island</b></span><span class="verdict" style="color:${PURPLE}">On credits<b>$91.25</b></span></div>
+  <div class="fc"><span class="s" style="color:#F0A830">At this rate, your credits run out today at 6:50 pm.</span><span class="g">then wait 2d 15h</span></div>
+  ${row("Credits", PURPLE, 91, "$91.25", "of $100 · $8.40/h")}
+  ${row("Weekly", RED, 100, "100%", "Resets Fri 10 am")}
+  ${row("Fable", "#14A894", 31, "31%", "Resets Fri 10 am")}
+  <div class="foot"><span>Updated 1 min ago</span><a>Open details</a></div></div>`;
+
+const creditCard = (theme, o) => `<div class="card ${theme}">
+  <div class="ct"><b>Credits</b><span>Extra usage</span><span class="rt">${o.right}</span></div>
+  <div class="big" ${o.colour ? `style="color:var(--p-${o.colour})"` : ""}>${o.big}<small>${o.small}</small></div>
+  <div class="meter"><i style="width:${o.pct}%${o.colour ? `;background:var(--p-${o.colour})` : ""}"></i></div>
+  <div class="say">${o.say}</div>
+  ${o.kv ? `<div class="kv">${o.kv}</div>` : ""}</div>`;
+const active = { right:"paying now", big:"$91.25", small:"left of $100.00", pct:91,
+  say:`<b>At this rate, your credits run out today at 6:50 pm</b>, then wait 2d 15h for the weekly reset.`,
+  kv:`<span><b>$8.75</b> used</span><span>about <b>$8.40</b> an hour</span>` };
+const pop = theme => `<div class="scroll"><div class="pop ${theme}">
+  <div class="hdr">${ring(91)}<div class="who"><b>Claude Island</b><span>maya@northwind.studio</span></div><span class="plan">ULTRA</span></div>
+  <div class="hl"><i>▲</i><div><b>Weekly limit reached. You're running on credits.</b><span>$91.25 left. At this rate they run out today at 6:50 pm, 2d 15h before the weekly reset Fri at 10 am.</span></div></div>
+  ${creditCard(theme, active)}
+  <div class="card ${theme}"><div class="ct"><b>Weekly</b><span>All models</span><span class="rt">resets Fri 10 am</span></div><div class="big" style="font-size:20px">100<small>%  ·  limit reached, credits are paying</small></div></div>
+  <div class="card ${theme}"><div class="slim"><span>Fable card and footer (unchanged)</span></div></div>
+</div></div>`;
+document.getElementById("popover").innerHTML = pop("dark") + pop("light");
+
+const states = [
+  ["Credits held, not in use (under your limits)", { right:"not in use", big:"$91.25", small:"left of $100.00", pct:91,
+    say:"Credits are only used after you reach a plan limit." }],
+  ["Paying, and they'll last until the reset", { right:"paying now", big:"$91.25", small:"left of $100.00", pct:91,
+    say:`<b>At this rate, your credits last until the weekly reset</b> Fri at 10 am.`, kv:`<span><b>$8.75</b> used</span><span>about <b>$0.90</b> an hour</span>` }],
+  ["Paying, but too new to know the rate", { right:"paying now", big:"$99.60", small:"left of $100.00", pct:99,
+    say:"Working out how fast you're spending. A forecast appears after a few minutes of use." }],
+  ["Running low (under an hour left)", { right:"paying now", big:"$6.10", small:"left of $100.00", pct:6, colour:"warn",
+    say:`<b>At this rate, your credits run out today at 8:40 am</b>, then wait 3d 1h for the weekly reset.`, kv:`<span><b>$93.90</b> used</span><span>about <b>$8.40</b> an hour</span>` }],
+  ["Used up", { right:"used up", big:"$0.00", small:"left of $100.00", pct:0, colour:"crit",
+    say:`<b>Credits used up.</b> Weekly comes back Fri at 10 am.` }],
+];
+document.getElementById("states").innerHTML = states.map(([c, o]) => `<div><div class="cap">${c}</div>${creditCard("dark", o)}</div>`).join("");
+</script>

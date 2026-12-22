@@ -1,0 +1,61 @@
+{
+ "limits": [
+  {
+   "kind": "session",
+   "group": "session",
+   "percent": 38,
+   "resets_at": "2026-11-20T00:00:00Z"
+  },
+  {
+   "kind": "session",
+   "group": "session",
+   "percent": 99,
+   "resets_at": "2026-11-20T00:00:00Z"
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": 52,
+   "resets_at": "2026-11-23T17:00:00Z"
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": null,
+   "resets_at": "2026-11-23T17:00:00Z",
+   "scope": {
+    "model": {
+     "id": "claude-fable-5-2",
+     "display_name": "Fable 5.2"
+    }
+   }
+  },
+  {
+   "group": "weekly",
+   "percent": 10
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": 52,
+   "resets_at": "2026-11-23T17:00:00Z",
+   "scope": {
+    "model": {
+     "id": "claude-fable-5-2",
+     "display_name": "Fable 5.2"
+    }
+   }
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": 77,
+   "resets_at": "2026-11-23T17:00:00Z",
+   "scope": {
+    "model": {
+     "display_name": "Fable 5.2"
+    }
+   }
+  }
+ ]
+}

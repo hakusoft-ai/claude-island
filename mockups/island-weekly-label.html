@@ -1,0 +1,85 @@
+<title>Island Weekly Label</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of decision rows, same shape as menubar-short-name.html. Rationale left, collapsed island at 1.5x right. */
+:root{
+  --bg:#F8F9FB; --line:#E3E7EE; --ink:#0F141C; --ink2:#5F6878; --teal:#0B9A88; --sky1:#9BD3F8; --sky2:#7CC2F2;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151A22; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; --sky1:#27405C; --sky2:#1F3550; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151A22; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; --sky1:#27405C; --sky2:#1F3550; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0 .75rem;text-wrap:balance}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:65ch}
+.lede{color:var(--ink2);font-size:1.05rem;margin-bottom:2rem}
+.v{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.5rem;border-top:1px solid var(--line);align-items:start}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--ink2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);min-width:1.9rem;text-align:center;padding:.45rem .4rem;border-radius:5px;background:var(--ink);color:var(--bg)}
+.tag.now{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.fact{font:400 11px/1.5 var(--mono);color:var(--ink2)}
+.vmock{min-width:0;overflow-x:auto}
+.zoom{zoom:1.5}
+.stack{display:grid;gap:8px;min-width:max-content}
+.cap{font:400 7.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}
+
+/* ---- collapsed island, real size: 200 pt notch + two 84 pt wings, 12 pt side padding (NotchMetrics, NotchViews). Always black. ---- */
+.sky{background:linear-gradient(90deg,var(--sky1),var(--sky2));padding:0 16px 7px;border-radius:5px;display:flex;justify-content:center}
+.isl{width:368px;height:32px;box-sizing:border-box;background:#000;border-radius:0 0 12px 12px;padding:0 12px;display:flex;align-items:center;
+  font:10.5px/1 var(--ui);color:#8F99A8;font-variant-numeric:tabular-nums}
+.side{flex:1;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.side.r{justify-content:flex-end;gap:3px}
+.notch{width:200px;flex:none}
+.live{width:6px;height:6px;border-radius:50%;background:#4CC27A;flex:none}
+.ring{--lw:2.6px;width:16px;height:16px;border-radius:50%;flex:none;
+  background:conic-gradient(var(--c) calc(var(--f)*1%),#262E3A 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)))}
+.dot{width:6px;height:6px;border-radius:50%;flex:none;margin-right:2px}
+.val{font:600 12px/1 var(--mono)}
+.rst{color:#6A86FF;font-weight:700;font-size:11px}
+@media (max-width:760px){.v{grid-template-columns:1fr}.zoom{zoom:1}h1{font-size:1.6rem}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · collapsed island</div>
+  <h1>“Weekly” in place of “Wk”</h1>
+  <p class="lede">The label sits beside the ring on the left wing. That wing has 72 pt of room; the live dot, the ring and “Weekly” need about 65 pt, so the word fits at full size, with no shrinking. The right side doesn't change.</p>
+  <div id="rows"></div>
+</div>
+
+<script>
+const ring = (f, c) => `<span class="ring" style="--f:${f};--c:${c}"></span>`;
+const isl = (left, right) => `<div class="sky"><div class="isl"><div class="side">${left}</div><div class="notch"></div><div class="side r">${right}</div></div></div>`;
+const live = `<span class="live"></span>`;
+const states = (wk, s5) => [
+  ["Weekly at 1%, live (your screenshot)", isl(`${live}${ring(1,"#6A86FF")}<span>${wk}</span>`, `<span class="dot" style="background:#4CC27A"></span><span class="val" style="color:#EEF1F6">1%</span><span>· Fri</span>`)],
+  ["Weekly at 84%, near the limit", isl(`${live}${ring(84,"#F0A830")}<span>${wk}</span>`, `<span class="val" style="color:#F0A830">▲ 84%</span><span>· Fri</span>`)],
+  ["Just after a reset", isl(`<span class="rst">↻</span><span>${wk}</span>`, `<span style="color:#6A86FF;font-size:11.5px">Reset…</span>`)],
+  ["5-hour session is the one to watch", isl(`${live}${ring(72,"#C3CAD5")}<span>${s5}</span>`, `<span class="dot" style="background:#F0A830"></span><span class="val" style="color:#EEF1F6">72%</span><span>· 3:59 pm</span>`)],
+];
+const variants = [
+  { tag:"Now", now:true, title:"“Wk”", why:"What ships today. Short, but it reads as a code, not a word.", fact:"left side about 43 pt of 72", s:states("Wk","5h") },
+  { tag:"A", rec:true, title:"“Weekly”, session stays “5h”", why:"Exactly what you asked for. “5h” is left alone: it is already a plain reading of “5 hours”, and the model labels (“Fable”) are already whole words.", fact:"left side about 65 pt of 72", s:states("Weekly","5h") },
+  { tag:"B", title:"“Weekly” and “5-hour”", why:"Spells out both, matching the row names in the expanded island. Only matters on plans with a 5-hour session.", fact:"left side about 65 pt of 72 for both", s:states("Weekly","5-hour") },
+];
+document.getElementById("rows").innerHTML = variants.map(v => `<section class="v">
+  <div class="vm">
+    <div class="head"><span class="tag ${v.now ? "now" : ""}">${v.tag}</span><h3>${v.title}</h3>${v.rec ? `<span class="rec">recommended</span>` : ""}</div>
+    <p>${v.why}</p>
+    <div class="fact">${v.fact}</div>
+  </div>
+  <div class="vmock"><div class="zoom"><div class="stack">${v.s.map(([c, h]) => `<div><div class="cap">${c}</div>${h}</div>`).join("")}</div></div></div>
+</section>`).join("");
+</script>

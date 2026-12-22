@@ -1,0 +1,177 @@
+<title>Near-Limit Glow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a sticky percent slider drives every mock; below it, decision rows (rationale left, live mock right). */
+:root{
+  --bg:#F8F9FB; --panel:#FFFFFF; --line:#E3E7EE; --ink:#0F141C; --ink2:#5F6878; --teal:#0B9A88; --accent:#2B59FF;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1218; --panel:#1B212B; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; --accent:#6A86FF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1218; --panel:#1B212B; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; --accent:#6A86FF; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0 .75rem;text-wrap:balance}
+h2{font:600 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin:2.5rem 0 .25rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:65ch}
+.lede{color:var(--ink2);font-size:1.05rem}
+.lede+.lede{margin-top:.6rem}
+.dial{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:1.5rem 0 0;padding:.8rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.4rem 1rem;align-items:center}
+.dial label{font-weight:600}
+.dial input{width:100%;accent-color:var(--accent);min-width:0}
+.dial output{font:600 1.1rem/1 var(--mono);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.dial .state{grid-column:1/-1;font:400 11px/1.4 var(--mono);color:var(--ink2)}
+.v{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.4rem;border-top:1px solid var(--line);align-items:start}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--ink2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);min-width:1.9rem;text-align:center;padding:.45rem .4rem;border-radius:5px;background:var(--ink);color:var(--bg)}
+.tag.now{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.vmock{min-width:0;overflow-x:auto;display:grid;gap:10px}
+
+/* ---- desktop mock (fixed look: it depicts macOS). --i is 0 at 80% and 1 at 100%. ---- */
+.scene{--i:0;--glow:#F0A830;--tint:#9E5E00;min-width:520px;border-radius:8px;overflow:hidden;position:relative;font:13px/1 var(--ui);white-space:nowrap}
+.scene.dark{--tint:#F0A830}
+.scene.red{--glow:#FF5A67;--tint:#D7263D}
+.scene.dark.red{--tint:#FF5A67}
+.mb{height:30px;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 12px;position:relative}
+.scene.light .mb{background:linear-gradient(90deg,#9BD3F8,#7CC2F2);color:#101418}
+.scene.dark .mb{background:linear-gradient(90deg,#1A2030,#2B2242);color:#FFFFFF}
+.desk{height:26px;background:#1A1E26}
+.scene.light .desk{background:#20252E}
+.sys{width:15px;height:11px;border-radius:3px;border:1.5px solid currentColor;opacity:.7;box-sizing:border-box}
+.clock{font-weight:500;opacity:.92}
+.ring{--sz:15px;--lw:2.6px;width:var(--sz);height:var(--sz);border-radius:50%;flex:none;display:inline-block;
+  background:conic-gradient(currentColor calc(var(--f,84)*1%),color-mix(in srgb,currentColor 25%,transparent) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)))}
+.pct{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* island: hangs from the top edge at the left, like the screenshot */
+.isl{position:absolute;left:24px;top:0;width:300px;height:30px;background:#000;color:#EEF1F6;border-radius:0 0 12px 12px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-sizing:border-box;z-index:2}
+.isl .l,.isl .r{display:flex;align-items:center;gap:6px}
+.isl .l{color:#8F99A8}
+.isl .l .ring{--sz:17px;--lw:3px;color:#8F99A8}
+.isl .r .pct{font-size:14px}
+.isl .r .d{color:#8F99A8}
+.isl .warnmark{font-size:9px;display:none}
+.hot .isl .l .ring,.hot .isl .r .pct,.hot .isl .warnmark{color:var(--glow)}
+.hot .isl .warnmark{display:inline}
+.halo{position:absolute;left:24px;top:0;width:300px;height:30px;border-radius:0 0 12px 12px;z-index:1;opacity:0;pointer-events:none}
+
+@keyframes breathe{0%,100%{opacity:.12}50%{opacity:1}}
+.hot .anim{animation:breathe calc(2.6s - 1.3s*var(--i)) ease-in-out infinite}
+.crit .anim{animation-duration:1.2s}
+
+/* island variants */
+.hot.i-now .isl .l,.hot.i-now .isl .r{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--glow) 50%,transparent))}
+.hot.i-halo .halo{box-shadow:0 0 calc(10px + 16px*var(--i)) calc(1px + 4px*var(--i)) var(--glow)}
+.hot.i-rim .isl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 -2px 0 0 var(--glow),inset 0 calc(-8px - 6px*var(--i)) 12px -8px var(--glow);animation:breathe calc(2.6s - 1.3s*var(--i)) ease-in-out infinite}
+.hot.i-both .halo{box-shadow:0 0 calc(8px + 12px*var(--i)) calc(1px + 3px*var(--i)) var(--glow)}
+.hot.i-both .isl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 -1.5px 0 0 var(--glow);opacity:.9}
+
+/* menu bar item variants: everything stays inside the item's own box */
+.mi{display:inline-flex;align-items:center;gap:5px;position:relative;padding:3px 7px;border-radius:6px}
+.mi b{font-weight:600}
+.mi .d{opacity:.85}
+.mi .cap{position:absolute;inset:0;border-radius:6px;background:color-mix(in srgb,var(--glow) 38%,transparent);opacity:0;z-index:0}
+.mi>*:not(.cap){position:relative;z-index:1}
+.mi .wm{font-size:9px;display:none;color:var(--tint)}
+.hot.m-tint .mi .ring,.hot.m-tint .mi .pct{color:var(--tint)}
+.hot.m-tint .mi .wm{display:inline}
+.hot.m-ring .mi .ring,.hot.m-ring .mi .pct{color:var(--tint)}
+.hot.m-ring .mi .rw{display:inline-flex;border-radius:50%;position:relative}
+.m-ring .mi .rw::after{content:"";position:absolute;inset:-1px;border-radius:50%;box-shadow:0 0 calc(4px + 4px*var(--i)) calc(1px + 1.5px*var(--i)) var(--glow);opacity:0}
+.hot.m-ring .mi .rw::after{animation:breathe calc(2.6s - 1.3s*var(--i)) ease-in-out infinite}
+.crit.m-ring .mi .rw::after{animation-duration:1.2s}
+.hot.m-cap .mi .cap{animation:breathe calc(2.6s - 1.3s*var(--i)) ease-in-out infinite}
+.crit.m-cap .mi .cap{animation-duration:1.2s}
+
+@media (prefers-reduced-motion:reduce){
+  .hot .anim,.hot.i-rim .isl::after,.hot.m-ring .mi .rw::after,.hot.m-cap .mi .cap{animation:none;opacity:.8}
+}
+@media (max-width:760px){.v{grid-template-columns:1fr}h1{font-size:1.6rem}.dial{grid-template-columns:minmax(0,1fr) auto}.dial label{grid-column:1/-1}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · near a limit</div>
+  <h1>Making the island and the menu bar glow from 80% to 100%</h1>
+  <p class="lede">The island already has a glow, and it was on in your screenshot at 84%. You can't see it because it is drawn behind the ring and the number, on black, and anything outside the island's box is cut off. So this is a change to where the glow goes, not a new feature.</p>
+  <p class="lede">Drag the percentage to see each option from calm to full. Nothing glows below 80%. From 80% the glow is amber and breathes faster and wider as it climbs; from 90% it is red.</p>
+
+  <div class="dial">
+    <label for="pct">Weekly usage</label>
+    <input id="pct" type="range" min="60" max="100" value="84" step="1">
+    <output id="pctOut" for="pct">84%</output>
+    <div class="state" id="state"></div>
+  </div>
+
+  <h2>The island</h2>
+  <div id="island"></div>
+
+  <h2>The menu bar item</h2>
+  <p class="lede" style="font-size:.95rem">macOS only lets a menu bar item draw inside its own box, so it can't throw light onto the items beside it. These three stay inside that box.</p>
+  <div id="menubar"></div>
+</div>
+
+<script>
+const island = [
+  { cls:"i-now", tag:"Now", now:true, title:"Glow behind the contents",
+    why:"What ships today. The light sits behind the ring and the number on a black background, so it barely registers." },
+  { cls:"i-halo", tag:"A", rec:true, title:"Halo around the island",
+    why:"The light spills out from under the island's edge onto the menu bar and the desktop. Visible from across the room, and it reads as the island itself warming up." },
+  { cls:"i-rim", tag:"B", title:"Lit rim, nothing outside",
+    why:"A thin line along the bottom edge with light rising inside the island. Quieter, and nothing overlaps your windows." },
+  { cls:"i-both", tag:"C", title:"Steady rim, breathing halo",
+    why:"The rim stays lit so the state is readable in a still glance; only the halo breathes. The strongest of the three." },
+];
+const menubar = [
+  { cls:"m-tint", tag:"Now", now:true, title:"Colour only",
+    why:"What ships today with “Tint at thresholds” on: the ring and the number turn amber, with a warning mark. No motion." },
+  { cls:"m-ring", tag:"A", rec:true, title:"The ring breathes",
+    why:"The ring and number turn amber and a small glow pulses around the ring. It matches the island without lighting up the whole item." },
+  { cls:"m-cap", tag:"B", title:"A soft capsule behind the item",
+    why:"The whole item sits on an amber capsule that breathes, the way macOS marks an active recording. The loudest option; hard to ignore for days at 84%." },
+];
+const item = `<span class="mi"><span class="cap"></span><span class="rw"><span class="ring"></span></span><b>Weekly</b><span class="wm">▲</span><span class="pct"></span><span class="d">· Friday</span></span>`;
+const sys = `<span class="sys"></span><span class="sys"></span>`;
+const islandScene = (v, wp) => `<div class="scene ${wp} ${v.cls}"><div class="halo anim"></div>
+  <div class="isl"><span class="l"><span class="ring"></span>Wk</span><span class="r"><span class="warnmark">▲</span><span class="pct"></span><span class="d">· Fri</span></span></div>
+  <div class="mb">${sys}<span class="clock">Mon Nov 23&nbsp; 12:58 PM</span></div><div class="desk"></div></div>`;
+const menuScene = (v, wp) => `<div class="scene ${wp} ${v.cls}"><div class="mb">${sys}${item}<span class="clock">Mon Nov 23&nbsp; 12:58 PM</span></div></div>`;
+const rows = (list, scene) => list.map(v => `<section class="v">
+  <div class="vm"><div class="head"><span class="tag ${v.now ? "now" : ""}">${v.tag}</span><h3>${v.title}</h3>${v.rec ? `<span class="rec">recommended</span>` : ""}</div><p>${v.why}</p></div>
+  <div class="vmock">${scene(v, "light")}${scene(v, "dark")}</div></section>`).join("");
+document.getElementById("island").innerHTML = rows(island, islandScene);
+document.getElementById("menubar").innerHTML = rows(menubar, menuScene);
+
+const slider = document.getElementById("pct"), out = document.getElementById("pctOut"), state = document.getElementById("state");
+function apply() {
+  const p = Number(slider.value), hot = p >= 80, red = p >= 90, crit = p >= 100;
+  out.textContent = p + "%";
+  state.textContent = crit ? "100%: limit reached. Red, quick pulse."
+    : red ? `90 to 99%: red. Breathes every ${(2.6 - 1.3 * (p - 80) / 20).toFixed(1)} s.`
+    : hot ? `80 to 89%: amber. Breathes every ${(2.6 - 1.3 * (p - 80) / 20).toFixed(1)} s and widens as it climbs.`
+    : "Below 80%: no glow, no colour.";
+  document.querySelectorAll(".scene").forEach(s => {
+    s.classList.toggle("hot", hot); s.classList.toggle("red", red); s.classList.toggle("crit", crit);
+    s.style.setProperty("--i", hot ? ((p - 80) / 20).toFixed(2) : 0);
+  });
+  document.querySelectorAll(".scene .ring").forEach(r => r.style.setProperty("--f", p));
+  document.querySelectorAll(".scene .pct").forEach(e => e.textContent = p + "%");
+}
+slider.addEventListener("input", apply);
+apply();
+</script>

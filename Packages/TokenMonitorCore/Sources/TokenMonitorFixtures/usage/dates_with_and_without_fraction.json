@@ -1,0 +1,39 @@
+{
+ "limits": [
+  {
+   "kind": "session",
+   "group": "session",
+   "percent": 38,
+   "resets_at": "2026-11-20T00:00:00.123456+00:00"
+  },
+  {
+   "kind": "weekly_all",
+   "group": "weekly",
+   "percent": 41,
+   "resets_at": "2026-11-23T17:00:00Z"
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": 52,
+   "resets_at": "2026-11-23T17:00:00.5Z",
+   "scope": {
+    "model": {
+     "id": "claude-fable-5-2",
+     "display_name": "Fable 5.2"
+    }
+   }
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": 22,
+   "resets_at": 1795453200,
+   "scope": {
+    "model": {
+     "display_name": "Opus"
+    }
+   }
+  }
+ ]
+}

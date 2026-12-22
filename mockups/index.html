@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Island — Mockups</title>
+<style>
+  :root { --bg:#f6f4ef; --ink:#1d1b18; --muted:#6b665e; --card:#fff; --line:#e4dfd5; --accent:#c4643b; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --ink:#efe9df; --muted:#9a948a; --card:#1f1d1a; --line:#2f2c28; --accent:#e08a5f; color-scheme: dark; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:48px 20px 64px; }
+  h1 { font-size:30px; letter-spacing:-.02em; margin:0 0 6px; }
+  p.lede { color:var(--muted); margin:0 0 32px; max-width:62ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap:18px; }
+  .latest { display:block; width:100%; height:auto; }
+  a.card { display:block; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; transition:transform .15s, border-color .15s; }
+  a.card:hover { transform:translateY(-2px); border-color:var(--accent); }
+  .shot { aspect-ratio:16/10; background-size:cover; background-position:top center; border-bottom:1px solid var(--line); }
+  .body { padding:14px 16px 16px; }
+  .n { font-size:12px; color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  h2 { margin:2px 0 4px; font-size:19px; }
+  .body p { margin:0; color:var(--muted); font-size:14px; }
+  .note { margin-top:32px; padding:14px 16px; border:1px dashed var(--line); border-radius:12px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Claude Island mockups</h1>
+  <p class="lede">Open a mockup to try different plans, usage levels, and views. The latest redesign also lets you choose Light, Dark, or System.</p>
+  <div class="grid">
+    <a class="card" href="claude-island.html">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="shots/claude-island-dark.jpg">
+        <img class="shot latest" src="shots/claude-island-light.jpg" alt="Claude Island usage popover on a mountain lake desktop">
+      </picture>
+      <div class="body"><div class="n">Latest redesign</div><h2>Claude Island</h2><p>Switch between Claude and Codex, check your forecast, and compare the desktop in light and dark modes.</p></div>
+    </a>
+    <a class="card" href="monitor-1-glass.html"><div class="shot" style="background-image:url(shots/1.png)"></div><div class="body"><div class="n">01 · Glass</div><h2>Native Liquid Glass + rings</h2><p>Feels like part of macOS. One concentric ring per usage window, Settings styled like System Settings.</p></div></a>
+    <a class="card" href="monitor-2-console.html"><div class="shot" style="background-image:url(shots/2.png)"></div><div class="body"><div class="n">02 · Console</div><h2>Developer terminal bars</h2><p>Monospace, segmented bars with an even-pace tick, a Today strip with tokens/cost, keyboard shortcuts.</p></div></a>
+    <a class="card" href="monitor-3-paper.html"><div class="shot" style="background-image:url(shots/3.png)"></div><div class="body"><div class="n">03 · Paper</div><h2>Editorial, plain-language</h2><p>Serif almanac card; the headline is a sentence. Hairline bars with alert-threshold ticks.</p></div></a>
+    <a class="card" href="monitor-4-forecast.html"><div class="shot" style="background-image:url(shots/4.png)"></div><div class="body"><div class="n">04 · Forecast</div><h2>Pace instrument</h2><p>Burn-down chart per window with a projection: "on pace to run out Sat 11 am — 2 days early".</p></div></a>
+    <a class="card" href="monitor-5-island.html"><div class="shot" style="background-image:url(shots/5.png)"></div><div class="body"><div class="n">05 · Island</div><h2>Dynamic-Island-first bento</h2><p>The notch is the hero: liquid-fill pill springs open into gradient tiles; island "moments" at 75/90/limit/reset.</p></div></a>
+  </div>
+  <p class="note">The five earlier concepts use the working name Claude Token Monitor. The latest mockup uses Claude Island, a five-minute minimum refresh interval, Claude Code sign-in, and the Ultra label for the weekly-only plan.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "five_hour": null,
+ "seven_day": null,
+ "limits": [
+  {
+   "kind": "session",
+   "group": "session",
+   "percent": 38,
+   "resets_at": "2026-11-20T00:00:00Z"
+  },
+  {
+   "kind": "weekly_all",
+   "group": "weekly",
+   "percent": 63,
+   "resets_at": "2026-11-23T17:00:00Z"
+  }
+ ]
+}

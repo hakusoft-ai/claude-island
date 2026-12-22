@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Token Monitor — Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --num:"Geist","SF Pro Display",-apple-system,"Helvetica Neue",sans-serif;
+  /* light: warm paper terminal */
+  --page:#e9e3d4; --strip:#f4efe3; --strip-line:#d6cdb8;
+  --bg:#f7f2e6; --panel:#fbf8f0; --panel-2:#f1ebdc; --line:#ddd3bd; --line-2:#cfc4aa;
+  --ink:#27231c; --ink-2:#5d5546; --dim:#8b8170; --faint:#b7ab93;
+  --ok:#1d7a45; --ok-dim:#cfe3cf; --ok-glow:rgba(29,122,69,.0);
+  --warn:#b0650a; --warn-dim:#f0dcbc; --crit:#bf2f24; --crit-dim:#f2cfc8;
+  --cell-off:#e4dccb; --accent:#1d7a45;
+  --menubar:rgba(250,246,236,.72); --menubar-ink:#211d17;
+  --shadow:0 24px 60px -18px rgba(60,45,20,.38),0 0 0 .5px rgba(60,45,20,.22);
+  --wall-a:#d9cdb2; --wall-b:#c4b48f; --wall-grid:rgba(80,60,20,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --page:#060707; --strip:#0c0e0d; --strip-line:#1c211f;
+    --bg:#0b0d0c; --panel:#0f1211; --panel-2:#141817; --line:#1e2422; --line-2:#2a322f;
+    --ink:#dfe7e1; --ink-2:#a8b3ac; --dim:#6c7a72; --faint:#3b4541;
+    --ok:#62f08e; --ok-dim:#163322; --ok-glow:rgba(98,240,142,.35);
+    --warn:#ffb547; --warn-dim:#3a2a10; --crit:#ff5a4b; --crit-dim:#3a1512;
+    --cell-off:#1a201e; --accent:#62f08e;
+    --menubar:rgba(16,19,18,.62); --menubar-ink:#e8eee9;
+    --shadow:0 30px 70px -20px rgba(0,0,0,.85),0 0 0 .5px rgba(255,255,255,.09);
+    --wall-a:#0d1512; --wall-b:#030504; --wall-grid:rgba(98,240,142,.045);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#060707; --strip:#0c0e0d; --strip-line:#1c211f;
+  --bg:#0b0d0c; --panel:#0f1211; --panel-2:#141817; --line:#1e2422; --line-2:#2a322f;
+  --ink:#dfe7e1; --ink-2:#a8b3ac; --dim:#6c7a72; --faint:#3b4541;
+  --ok:#62f08e; --ok-dim:#163322; --ok-glow:rgba(98,240,142,.35);
+  --warn:#ffb547; --warn-dim:#3a2a10; --crit:#ff5a4b; --crit-dim:#3a1512;
+  --cell-off:#1a201e; --accent:#62f08e;
+  --menubar:rgba(16,19,18,.62); --menubar-ink:#e8eee9;
+  --shadow:0 30px 70px -20px rgba(0,0,0,.85),0 0 0 .5px rgba(255,255,255,.09);
+  --wall-a:#0d1512; --wall-b:#030504; --wall-grid:rgba(98,240,142,.045);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:13px/1.45 var(--mono);-webkit-font-smoothing:antialiased;padding:0 16px 28px}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* ---------- control strip ---------- */
+.strip{max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 4px 12px;font-size:11px}
+.strip .title{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:600;letter-spacing:.02em}
+.strip .title small{font-weight:400;color:var(--dim)}
+.grp{display:flex;align-items:center;gap:8px}
+.grp > label{color:var(--dim);text-transform:uppercase;letter-spacing:.12em;font-size:10px}
+.seg{display:inline-flex;border:1px solid var(--strip-line);background:var(--strip);border-radius:6px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:4px 9px;border-radius:4px;color:var(--ink-2);font-size:11px;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+
+/* ---------- stage ---------- */
+.stage-wrap{max-width:1440px;margin:0 auto;position:relative;overflow:clip;border-radius:14px}
+.stage{position:relative;width:1440px;height:880px;transform-origin:0 0;border-radius:14px;overflow:hidden;
+  background:
+    radial-gradient(1200px 700px at 78% 18%, var(--wall-a), transparent 70%),
+    radial-gradient(900px 600px at 10% 100%, var(--wall-a), transparent 60%),
+    var(--wall-b);
+  box-shadow:0 0 0 1px var(--strip-line)}
+.stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--wall-grid) 1px,transparent 1px),linear-gradient(90deg,var(--wall-grid) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.035) 2px 3px)}
+
+/* menu bar */
+.menubar{position:absolute;inset:0 0 auto 0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+  background:var(--menubar);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);color:var(--menubar-ink);z-index:30;
+  font:500 13px/1 var(--num)}
+.mb-left,.mb-right{display:flex;align-items:center;gap:18px}
+.mb-left b{font-weight:700}
+.mb-right{gap:14px}
+.mb-right svg{display:block}
+.notch{position:absolute;left:50%;top:0;width:196px;height:34px;transform:translateX(-50%);background:#000;border-radius:0 0 13px 13px;z-index:40}
+.status-item{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:5px;border:0;background:transparent;font:600 12px/1 var(--mono);color:var(--menubar-ink)}
+.status-item:hover,.status-item.open{background:rgba(127,127,127,.22)}
+.mark{display:inline-grid;grid-template-columns:repeat(2,5px);grid-auto-rows:5px;gap:1.5px}
+.mark i{background:currentColor;opacity:.28;border-radius:1px}
+.mark i:nth-child(1),.mark i:nth-child(4){opacity:1}
+.si-bars{display:grid;gap:2px}
+.si-bars span{display:block;width:26px;height:3.5px;border-radius:1px;background:rgba(127,127,127,.35);position:relative;overflow:hidden}
+.si-bars span i{position:absolute;inset:0 auto 0 0;background:currentColor}
+.si-txt.warn{color:var(--warn)} .si-txt.crit{color:var(--crit)}
+
+/* desktop terminal (context) */
+.term{position:absolute;left:70px;top:110px;width:600px;height:400px;border-radius:10px;background:rgba(10,12,11,.82);box-shadow:0 30px 80px -30px rgba(0,0,0,.7),0 0 0 .5px rgba(255,255,255,.08);
+  color:#9fb1a6;font:12px/1.65 var(--mono);padding:40px 20px 16px;overflow:hidden;filter:saturate(.8);opacity:.9}
+:root[data-theme="light"] .term{background:rgba(252,249,240,.85);color:#5d5546;box-shadow:0 30px 80px -30px rgba(60,45,20,.4),0 0 0 .5px rgba(60,45,20,.2)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .term{background:rgba(252,249,240,.85);color:#5d5546;box-shadow:0 30px 80px -30px rgba(60,45,20,.4),0 0 0 .5px rgba(60,45,20,.2)}}
+.term .tl{position:absolute;top:13px;left:14px;display:flex;gap:8px}
+.tl i{width:12px;height:12px;border-radius:50%;background:#ff5f57;display:block}
+.tl i:nth-child(2){background:#febc2e}.tl i:nth-child(3){background:#28c840}
+.term .ttl{position:absolute;top:11px;left:0;right:0;text-align:center;font-size:11px;opacity:.6}
+.term .g{color:var(--ok)} .term .d{opacity:.55}
+
+/* generic panel */
+.panel{background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.kbd{display:inline-flex;align-items:center;gap:1px;font:500 10px/1 var(--mono);color:var(--dim);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:2px 4px;background:var(--panel)}
+.btn{border:1px solid var(--line-2);background:var(--panel);border-radius:6px;padding:6px 10px;font-size:11.5px;display:inline-flex;gap:8px;align-items:center;color:var(--ink)}
+.btn:hover{border-color:var(--dim)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.go{background:var(--ok);color:#06140b;border-color:var(--ok);font-weight:600}
+.badge{white-space:nowrap;font:600 9.5px/1 var(--mono);letter-spacing:.14em;padding:4px 6px 3px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);text-transform:uppercase}
+
+/* ---------- popover ---------- */
+.popover{position:absolute;top:42px;right:176px;width:384px;z-index:25;overflow:hidden}
+.popover::before{content:"";position:absolute;top:-6px;right:58px;width:12px;height:12px;background:var(--bg);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.pv-head{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px dashed var(--line-2)}
+.pv-head .who{display:grid;line-height:1.25;min-width:0}
+.pv-head .who b{font-weight:600;font-size:12px}
+.pv-head .who span{color:var(--dim);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-head .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+.viewtog{display:inline-flex;border:1px solid var(--line-2);border-radius:5px;overflow:hidden}
+.viewtog button{border:0;background:transparent;padding:3px 7px;font-size:10px;color:var(--dim)}
+.viewtog button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink)}
+.prompt{color:var(--ok);font-weight:700}
+.pv-body{padding:6px 16px 4px}
+.sect{font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:12px 0 8px;display:flex;align-items:center;gap:8px}
+.sect::after{content:"";flex:1;border-top:1px dashed var(--line-2)}
+
+.meter{padding:9px 0 11px;border-bottom:1px solid var(--line)}
+.meter:last-child{border-bottom:0}
+.m-top{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+.m-top .lbl{font-size:11.5px;color:var(--ink-2)}
+.m-top .lbl b{color:var(--ink);font-weight:600}
+.m-top .pct{margin-left:auto;font:600 20px/1 var(--num);letter-spacing:-.02em}
+.m-top .pct small{font-size:11px;color:var(--dim);font-weight:500;margin-left:1px}
+.m-bot{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--dim)}
+.m-bot .r{color:var(--ink-2)}
+.lv-ok{--c:var(--ok);--cd:var(--ok-dim)} .lv-warn{--c:var(--warn);--cd:var(--warn-dim)} .lv-crit{--c:var(--crit);--cd:var(--crit-dim)}
+.meter .pct{color:var(--ink)} .meter.lv-warn .pct,.meter.lv-crit .pct{color:var(--c)}
+
+.cells{position:relative;display:grid;grid-template-columns:repeat(var(--n,32),1fr);gap:2px;height:12px}
+.cells i{background:var(--cell-off);border-radius:1px}
+.cells i.on{background:var(--c);box-shadow:0 0 6px var(--ok-glow)}
+.lv-warn .cells i.on,.lv-crit .cells i.on{box-shadow:none}
+.cells i.half{background:linear-gradient(90deg,var(--c) 50%,var(--cell-off) 50%)}
+.cells .pace{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);opacity:.75}
+.cells .pace::after{content:"";position:absolute;top:-3px;left:-2.5px;border:3px solid transparent;border-top-color:var(--ink)}
+.lv-crit .cells{animation:none}
+.meter.lv-crit .m-top .pct::after{content:" LIMIT";font:600 9px/1 var(--mono);letter-spacing:.14em;vertical-align:3px;margin-left:6px;color:var(--crit)}
+
+/* rings */
+.rings{display:grid;grid-template-columns:repeat(var(--cols,2),1fr);gap:10px;padding:8px 0 4px}
+.ring{display:grid;justify-items:center;gap:4px;text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.ring svg{display:block}
+.ring .rl{font-size:10.5px;color:var(--ink-2)} .ring .rr{font-size:10px;color:var(--dim)}
+
+.forecast{margin:10px 0 2px;padding:8px 10px;border-left:2px solid var(--c,var(--ok));background:var(--panel-2);font-size:11px;color:var(--ink-2);border-radius:0 6px 6px 0}
+.forecast b{color:var(--c,var(--ok));font-weight:600}
+
+.today{display:grid;grid-template-columns:repeat(3,1fr) 1.25fr;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.today > div{padding:8px 10px;border-right:1px solid var(--line)}
+.today > div:last-child{border-right:0;padding:6px 8px}
+.today .k{font-size:9.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.today .v{font:600 15px/1.3 var(--num)}
+.spark path.a{fill:var(--ok-dim);opacity:.7} .spark path.l{fill:none;stroke:var(--ok);stroke-width:1.25}
+
+.pv-foot{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px dashed var(--line-2);font-size:10.5px;color:var(--dim)}
+.pv-foot .act{margin-left:auto;display:flex;gap:4px}
+.pv-foot button.lnk{border:0;background:transparent;padding:4px 6px;border-radius:5px;display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-size:11px}
+.pv-foot button.lnk:hover{background:var(--panel-2);color:var(--ink)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 6px var(--ok-glow)}
+.dot.bad{background:var(--crit);box-shadow:none}
+.dot.busy{background:var(--warn);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.spin{display:inline-block;width:1ch}
+.refreshing .cells i.on{animation:scan .6s ease}
+@keyframes scan{0%{opacity:.25}100%{opacity:1}}
+
+.banner{margin:12px 0 4px;border:1px solid var(--crit);background:var(--crit-dim);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--ink)}
+.banner b{color:var(--crit)}
+.banner .row{display:flex;gap:8px;margin-top:8px}
+.stale{opacity:.45;filter:grayscale(1)}
+.skel .cells i{animation:skel 1.2s linear infinite}
+.skel .cells i:nth-child(odd){animation-delay:.15s}
+@keyframes skel{0%,100%{background:var(--cell-off)}50%{background:var(--line-2)}}
+.skel .pct,.skel .r{color:var(--faint)!important}
+
+.empty{padding:26px 18px 22px;text-align:left}
+.empty pre{margin:0 0 14px;font:12px/1.6 var(--mono);color:var(--dim)}
+.empty pre .prompt{color:var(--ok)}
+.empty h3{margin:0 0 6px;font:600 17px/1.25 var(--num)}
+.empty p{margin:0 0 14px;color:var(--ink-2);font-size:11.5px}
+
+/* ---------- island ---------- */
+.island{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:45;background:#000;color:#dfe7e1;font-family:var(--mono);
+  width:340px;height:34px;border-radius:0 0 16px 16px;transition:width .35s cubic-bezier(.3,1.3,.5,1),height .35s cubic-bezier(.3,1.3,.5,1),border-radius .3s;overflow:hidden;cursor:pointer;
+  --iok:#62f08e;--iwarn:#ffb547;--icrit:#ff5a4b}
+.island .compact{position:absolute;inset:0 0 auto 0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 14px;transition:opacity .2s}
+.island .compact .l{display:flex;align-items:center;gap:7px;color:var(--ic,var(--iok))}
+.island .compact .r{font:600 11.5px/1 var(--mono);color:var(--ic,#dfe7e1);white-space:nowrap}
+.island .compact .r .d{color:#6c7a72}
+.island.warn{--ic:var(--iwarn);animation:breathe 2.4s ease-in-out infinite}
+.island.crit{--ic:var(--icrit);animation:breathe-c 1.6s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 4px 22px -2px rgba(255,181,71,.45)}}
+@keyframes breathe-c{50%{box-shadow:0 4px 26px 0 rgba(255,90,75,.55)}}
+.island.exp{width:600px;height:var(--eh,248px);border-radius:0 0 26px 26px}
+.island.exp .compact{opacity:0;pointer-events:none}
+.island .expanded{position:absolute;inset:34px 0 auto 0;padding:6px 22px 16px;opacity:0;transition:opacity .2s .1s;pointer-events:none}
+.island.exp .expanded{opacity:1;pointer-events:auto}
+.island .ehead{display:flex;justify-content:space-between;font-size:10px;color:#6c7a72;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.island .ehead b{color:#dfe7e1;font-weight:600;letter-spacing:.14em}
+.irow{display:grid;grid-template-columns:104px 1fr 48px 150px;align-items:center;gap:12px;padding:6px 0;font-size:11px}
+.irow .n{color:#a8b3ac}
+.irow .p{font:600 15px/1 var(--num);text-align:right;color:#dfe7e1}
+.irow .t{color:#6c7a72;font-size:10.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .cells i{background:#1a201e}.irow .cells i.on{background:var(--c);box-shadow:none}.irow .cells i.half{background:linear-gradient(90deg,var(--c) 50%,#1a201e 50%)}
+.irow.lv-ok{--c:var(--iok)} .irow.lv-warn{--c:var(--iwarn)} .irow.lv-crit{--c:var(--icrit)}
+.irow.lv-warn .p,.irow.lv-crit .p{color:var(--c)}
+.irow .cells .pace{background:#dfe7e1}.irow .cells .pace::after{border-top-color:#dfe7e1}
+.island .efoot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;gap:12px;margin-top:8px;padding-top:8px;border-top:1px dashed #2a322f;font-size:10.5px;color:#a8b3ac;display:flex;justify-content:space-between}
+.island .efoot b{color:var(--ic,var(--iok));font-weight:600}
+.ring-mini{display:block}
+.island-hint{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px;z-index:20;white-space:nowrap}
+.island.exp ~ .island-hint{display:none}
+
+/* ---------- window chrome ---------- */
+.win{position:absolute;overflow:hidden;z-index:22}
+.win .chrome{height:40px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel-2);font-size:11.5px;color:var(--ink-2)}
+.win .chrome .tl{display:flex;gap:8px}
+.win .chrome .wt{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+
+/* settings */
+.settings{left:50%;top:88px;transform:translateX(-50%);width:860px;height:620px}
+.settings .body{display:grid;grid-template-columns:220px 1fr;height:calc(100% - 40px)}
+.side{border-right:1px solid var(--line);background:var(--panel);padding:12px 10px;overflow:auto}
+.search{display:flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:6px;padding:6px 8px;background:var(--bg);margin-bottom:12px}
+.search input{border:0;outline:0;background:transparent;font:12px var(--mono);color:var(--ink);width:100%}
+.search .kbd{flex:none}
+.side h6{margin:12px 6px 4px;font:500 9.5px/1 var(--mono);letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.side button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:transparent;text-align:left;padding:6px 8px;border-radius:5px;font-size:12px;color:var(--ink-2)}
+.side button .g{width:14px;color:var(--dim);font-size:11px}
+.side button:hover{background:var(--panel-2)}
+.side button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.side button[aria-current="true"] .g{color:var(--bg)}
+.side button .hit{margin-left:auto;font-size:9.5px;color:var(--ok)}
+.main{overflow:auto;padding:20px 26px 26px}
+.main h2{font:600 20px/1.2 var(--num);margin:0 0 2px;letter-spacing:-.01em}
+.main .sub{color:var(--dim);font-size:11px;margin:0 0 16px}
+.card{border:1px solid var(--line);border-radius:9px;background:var(--panel);margin-bottom:14px}
+.card > .hd{padding:9px 14px;font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:500;font-size:12px;color:var(--ink)}
+.row .tx span{display:block;color:var(--dim);font-size:10.5px;margin-top:2px}
+.row.off{opacity:.5}
+.row mark{background:var(--ok-dim);color:inherit;border-radius:2px}
+.sw{width:34px;height:19px;border-radius:5px;border:1px solid var(--line-2);background:var(--cell-off);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:3px;background:var(--dim);transition:.15s}
+.sw[aria-checked="true"]{background:var(--ok-dim);border-color:var(--ok)}
+.sw[aria-checked="true"]::after{left:17px;background:var(--ok)}
+.mseg{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden;flex:none;flex-wrap:wrap}
+.mseg button{border:0;border-right:1px solid var(--line-2);background:var(--bg);padding:5px 9px;font-size:11px;color:var(--ink-2)}
+.mseg button:last-child{border-right:0}
+.mseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.styles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+.styles button{border:1px solid var(--line-2);background:var(--bg);border-radius:8px;padding:12px 8px 10px;display:grid;gap:10px;justify-items:center;font-size:10.5px;color:var(--ink-2)}
+.styles button[aria-pressed="true"]{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset;color:var(--ink)}
+.styles .pv{height:24px;display:flex;align-items:center;gap:6px;padding:0 8px;border-radius:5px;background:var(--menubar);font:600 11px/1 var(--mono);color:var(--menubar-ink);border:1px solid var(--line)}
+.matrix{width:100%;border-collapse:collapse;font-size:11px}
+.matrix th,.matrix td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix th{font-weight:500;color:var(--dim);font-size:10px;letter-spacing:.1em}
+.matrix tr:last-child td{border-bottom:0}
+.chk{border:1px solid var(--line-2);background:var(--bg);border-radius:4px;width:30px;height:20px;font:600 10.5px/1 var(--mono);color:var(--dim);padding:0}
+.chk[aria-checked="true"]{color:var(--ok);border-color:var(--ok);background:var(--ok-dim)}
+.chk[disabled]{opacity:.3;cursor:not-allowed}
+.acct{display:flex;gap:12px;align-items:center;padding:14px}
+.avatar{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:600 14px var(--num)}
+.hist{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;padding:16px 14px 10px;align-items:end;height:170px}
+.hist .col{display:grid;gap:2px;align-content:end;height:120px}
+.hist .col i{height:6px;background:var(--ok);border-radius:1px;opacity:.85}
+.hist .col i.off{background:var(--cell-off)}
+.hist .lab{text-align:center;font-size:10px;color:var(--dim);margin-top:6px}
+.hist .val{text-align:center;font:600 11px var(--num)}
+.note{font-size:10.5px;color:var(--dim);padding:10px 14px;border-top:1px dashed var(--line-2)}
+.note b{color:var(--ink-2);font-weight:500}
+.cadence{display:flex;gap:2px;align-items:end;height:30px;padding:0 14px 12px}
+.cadence i{flex:1;background:var(--cell-off);border-radius:1px;height:8px}
+.cadence i.p{background:var(--ok);height:18px}
+.cadence i.f{background:var(--warn);height:26px}
+
+/* sign-in */
+.signin{left:50%;top:120px;transform:translateX(-50%);width:520px}
+.si-body{padding:30px 34px 28px}
+.si-steps{display:flex;gap:6px;margin-bottom:22px}
+.si-steps button{flex:1;border:0;background:transparent;padding:0;text-align:left;font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.si-steps button::before{content:"";display:block;height:3px;border-radius:1px;background:var(--cell-off);margin-bottom:6px}
+.si-steps button[aria-current="true"],.si-steps button.done{color:var(--ink)}
+.si-steps button[aria-current="true"]::before,.si-steps button.done::before{background:var(--ok)}
+.si-body h3{font:600 24px/1.2 var(--num);margin:0 0 8px;letter-spacing:-.02em}
+.si-body p{color:var(--ink-2);font-size:12px;margin:0 0 18px}
+.term-box{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:11.5px;line-height:1.75;color:var(--ink-2);margin-bottom:18px}
+.term-box .ok{color:var(--ok)} .term-box .w{color:var(--warn)}
+.code{font:600 22px/1 var(--mono);letter-spacing:.24em;color:var(--ink)}
+.bigmark{display:inline-grid;grid-template-columns:repeat(2,12px);grid-auto-rows:12px;gap:3px;color:var(--ok);margin-bottom:18px}
+.bigmark i{background:currentColor;border-radius:2px;opacity:.25}.bigmark i:nth-child(1),.bigmark i:nth-child(4){opacity:1}
+.loader{display:inline-flex;gap:3px}
+.loader i{width:7px;height:12px;background:var(--cell-off);border-radius:1px;animation:ld 1.2s infinite}
+.loader i:nth-child(2){animation-delay:.15s}.loader i:nth-child(3){animation-delay:.3s}.loader i:nth-child(4){animation-delay:.45s}.loader i:nth-child(5){animation-delay:.6s}
+@keyframes ld{0%,100%{background:var(--cell-off)}30%{background:var(--ok)}}
+
+.hidden{display:none!important}
+.legend{max-width:1440px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:10.5px;color:var(--dim);padding:0 4px}
+.legend b{color:var(--ink-2);font-weight:500}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="strip" role="toolbar" aria-label="Mockup controls">
+  <div class="title"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Claude Token Monitor <small>/ 02 Console</small></div>
+  <div class="grp"><label>Plan</label><div class="seg" data-ctl="plan">
+    <button data-v="pro">Pro</button><button data-v="max">Max 20x</button><button data-v="ult">Ultimate</button><button data-v="team">Team</button></div></div>
+  <div class="grp"><label>State</label><div class="seg" data-ctl="state">
+    <button data-v="out">Signed out</button><button data-v="loading">Loading</button><button data-v="normal">Normal</button><button data-v="near">Near limit</button><button data-v="limit">Limit hit</button><button data-v="error">Expired</button></div></div>
+  <div class="grp"><label>Surface</label><div class="seg" data-ctl="surface">
+    <button data-v="popover">Popover</button><button data-v="island">Dynamic Island</button><button data-v="settings">Settings</button><button data-v="signin">Sign-in</button></div></div>
+  <div class="grp"><label>Theme</label><div class="seg" data-ctl="theme">
+    <button data-v="system">Auto</button><button data-v="light">Paper</button><button data-v="dark">Night</button></div></div>
+</div>
+
+<div class="stage-wrap" id="wrap">
+<div class="stage" id="stage">
+  <div class="menubar">
+    <div class="mb-left"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
+    <div class="mb-right">
+      <button class="status-item" id="statusItem" aria-label="Claude Token Monitor status item"></button>
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor" aria-hidden="true"><path d="M8.5 2.2c2.3 0 4.4.9 6 2.4l1.1-1.2A10.4 10.4 0 0 0 8.5.6 10.4 10.4 0 0 0 1.4 3.4l1.1 1.2a8.6 8.6 0 0 1 6-2.4Zm0 3.3c1.4 0 2.6.5 3.6 1.4l1.1-1.2a7 7 0 0 0-9.4 0l1.1 1.2c1-.9 2.2-1.4 3.6-1.4Zm0 3.3c.5 0 1 .2 1.3.5L8.5 10.8 7.2 9.3c.3-.3.8-.5 1.3-.5Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg>
+      <span>Thu 19 Nov&nbsp; 11:46</span>
+    </div>
+  </div>
+  <div class="notch" aria-hidden="true"></div>
+
+  <div class="term" aria-hidden="true">
+    <div class="tl"><i></i><i></i><i></i></div>
+    <div class="ttl">~/GitHub/claude-island — claude</div>
+    <div><span class="g">❯</span> claude</div>
+    <div class="d">  Fable 5.2 · /Volumes/Hakusoft/GitHub/claude-island</div>
+    <div>&nbsp;</div>
+    <div><span class="g">●</span> Reading Sources/UsageClient.swift</div>
+    <div><span class="g">●</span> Update(Sources/Windows/WindowModel.swift)</div>
+    <div class="d">  ⎿ Added 18 lines, removed 4 lines</div>
+    <div><span class="g">●</span> Bash(xcodebuild -scheme TokenMonitor test)</div>
+    <div class="d">  ⎿ Test Suite 'All tests' passed (42 tests, 1.9 s)</div>
+    <div>&nbsp;</div>
+    <div><span class="g">❯</span> <span style="opacity:.8">wire the weekly Fable window into the island</span>▍</div>
+  </div>
+
+  <!-- island -->
+  <div class="island" id="island" role="button" tabindex="0" aria-label="Dynamic Island, click to expand"></div>
+  <div class="island-hint" id="islandHint">hover the island to peek · click to pin it open</div>
+
+  <!-- popover -->
+  <div class="panel popover" id="popover"></div>
+
+  <!-- settings -->
+  <div class="panel win settings" id="settings">
+    <div class="chrome"><div class="tl"><i></i><i></i><i></i></div><div class="wt">Claude Token Monitor — Settings</div></div>
+    <div class="body">
+      <nav class="side" id="side"></nav>
+      <section class="main" id="main"></section>
+    </div>
+  </div>
+
+  <!-- sign-in -->
+  <div class="panel win signin" id="signin">
+    <div class="chrome"><div class="tl"><i></i><i></i><i></i></div><div class="wt">Sign in — Claude Token Monitor</div></div>
+    <div class="si-body" id="siBody"></div>
+  </div>
+</div>
+</div>
+<div class="legend">
+  <span><b>▮▮▮▯</b> 32-cell meter, one cell ≈ 3%</span>
+  <span><b>▼ tick</b> even-pace marker: where usage would be if spread evenly to reset</span>
+  <span><b>green</b> &lt; 85% · <b>amber</b> ≥ 85% · <b>red</b> limit hit</span>
+  <span><b>⌘R</b> refresh · <b>⌘,</b> settings · <b>⌘Q</b> quit (live in this mock)</span>
+</div>
+
+<script>
+const PLANS={
+  pro:{name:'Pro',email:'river@northlight.dev',windows:[
+    {id:'session',label:'5-hour session',short:'5h',pct:62,reset:'resets in 2h 14m',clock:'2:14',pace:.55},
+    {id:'weekly',label:'Weekly · all models',short:'wk',pct:41,reset:'resets Mon 9:00',clock:'Mon',pace:.62}]},
+  max:{name:'Max 20x',email:'river@northlight.dev',windows:[
+    {id:'session',label:'5-hour session',short:'5h',pct:38,reset:'resets in 3h 02m',clock:'3:02',pace:.39},
+    {id:'weekly',label:'Weekly · all models',short:'wk',pct:57,reset:'resets Mon 9:00',clock:'Mon',pace:.62},
+    {id:'fable',label:'Weekly · Fable',short:'fable',pct:71,reset:'resets Mon 9:00',clock:'Mon',pace:.62},
+    {id:'opus',label:'Weekly · Opus',short:'opus',pct:24,reset:'resets Mon 9:00',clock:'Mon',pace:.62}]},
+  ult:{name:'Ultimate',email:'river@northlight.dev',windows:[
+    {id:'weekly',label:'Weekly · all models',short:'wk',pct:41,reset:'resets Mon 9:00',clock:'Mon',pace:.62},
+    {id:'fable',label:'Weekly · Fable',short:'fable',pct:66,reset:'resets Mon 9:00',clock:'Mon',pace:.62}]},
+  team:{name:'Team',email:'river@northlight.studio',windows:[
+    {id:'session',label:'5-hour session',short:'5h',pct:62,reset:'resets in 2h 14m',clock:'2:14',pace:.55},
+    {id:'weekly',label:'Weekly · all models',short:'wk',pct:48,reset:'resets Mon 9:00',clock:'Mon',pace:.62},
+    {id:'extra',label:'Extra usage credits',short:'cr',pct:25,reset:'$12.40 of $50.00 · renews Dec 1',clock:'$37.60',pace:null}]}
+};
+const OVR={
+  near:{pro:{session:{pct:88,reset:'resets in 41m',clock:'0:41'},weekly:{pct:72}},
+        max:{session:{pct:79},fable:{pct:93}},
+        ult:{weekly:{pct:89},fable:{pct:94}},
+        team:{session:{pct:91,reset:'resets in 41m',clock:'0:41'},extra:{pct:62,reset:'$31.00 of $50.00 · renews Dec 1',clock:'$19.00'}}},
+  limit:{pro:{session:{pct:100,reset:'limit hit · resumes 12:33',clock:'0:47'},weekly:{pct:78}},
+        max:{session:{pct:71},fable:{pct:100,reset:'Fable paused · resumes Mon 9:00'}},
+        ult:{weekly:{pct:100,reset:'limit hit · resumes Mon 9:00'},fable:{pct:100,reset:'resumes Mon 9:00'}},
+        team:{session:{pct:100,reset:'limit hit · resumes 12:33',clock:'0:47'},extra:{pct:34,reset:'drawing on credits · $17.10 of $50.00',clock:'$32.90'}}}
+};
+const FORECAST={
+  normal:{pro:['ok','pace ok','weekly lands near <b>68%</b> by Mon 9:00 reset'],
+          max:['warn','at this pace','you\'ll hit the <b>Fable weekly limit Sat 18:00</b>'],
+          ult:['ok','pace ok','weekly lands near <b>66%</b> by Mon 9:00 reset'],
+          team:['ok','pace ok','credits untouched this session · weekly lands near <b>74%</b>']},
+  near:{pro:['warn','at this pace','you\'ll hit the <b>5-hour limit in 22m</b> (before 12:08)'],
+        max:['warn','at this pace','you\'ll hit the <b>Fable weekly limit tonight 21:40</b>'],
+        ult:['warn','at this pace','you\'ll hit the <b>weekly limit Sat 14:00</b>, 43h before reset'],
+        team:['warn','heads up','5-hour limit in ~18m, then <b>extra credits</b> take over']},
+  limit:{pro:['crit','limit hit','<b>5-hour window is full</b> · resumes 12:33 (in 47m)'],
+         max:['crit','limit hit','<b>Fable paused until Mon 9:00</b> · other models still available'],
+         ult:['crit','limit hit','<b>weekly limit reached</b> · everything resumes Mon 9:00'],
+         team:['crit','limit hit','5-hour full · <b>now drawing extra credits</b> ($32.90 left)']}
+};
+const S={plan:'max',state:'normal',surface:'popover',theme:'system',view:'bars',siStyle:'bars',islandExp:false,section:'general',q:'',si:0,
+  sw:{login:true,battery:true,lowpower:true,wake:true,adaptive:true,island:true,hover:true,resetN:true,dimStale:true},
+  openOn:'Where I left it',sessInt:'1m',weekInt:'5m',islandShow:'When active or near limit',islandMeter:'Most urgent',accent:'Phosphor',
+  alerts:{}};
+
+const lvl=p=>p>=100?'crit':p>=85?'warn':'ok';
+const esc=s=>String(s);
+function windows(){
+  const base=PLANS[S.plan].windows.map(w=>({...w}));
+  const o=(OVR[S.state]||{})[S.plan]||{};
+  return base.map(w=>({...w,...(o[w.id]||{})}));
+}
+function urgent(ws){const top=ws.reduce((a,b)=>(b.pct>a.pct?b:a),ws[0]);return top.pct>=85?top:ws[0];}
+function cells(pct,pace,n=32){
+  const f=pct/100*n; let h='';
+  for(let i=0;i<n;i++){h+= i<Math.floor(f)?'<i class="on"></i>':(i<f&&f-i>=.4?'<i class="half"></i>':'<i></i>');}
+  if(pace!=null) h+=`<span class="pace" style="left:calc(${(pace*100).toFixed(1)}% - .75px)" title="even pace"></span>`;
+  return `<div class="cells" style="--n:${n}">${h}</div>`;
+}
+function ringSVG(pct,size=64,ticks=40,color){
+  const c=size/2,r=size/2-4,on=Math.round(pct/100*ticks);let s='';
+  for(let i=0;i<ticks;i++){const a=(i/ticks)*Math.PI*2-Math.PI/2;const r1=r-6,x1=c+Math.cos(a)*r1,y1=c+Math.sin(a)*r1,x2=c+Math.cos(a)*r,y2=c+Math.sin(a)*r;
+    s+=`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${i<on?color:'var(--cell-off)'}" stroke-width="2.2" stroke-linecap="butt"/>`;}
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${s}<text x="${c}" y="${c+5}" text-anchor="middle" font-family="Geist,sans-serif" font-weight="600" font-size="15" fill="var(--ink)">${pct}</text></svg>`;
+}
+function miniRing(pct,col){
+  const r=6.5,C=2*Math.PI*r;
+  return `<svg class="ring-mini" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="${r}" fill="none" stroke="#1f2724" stroke-width="2.5"/><circle cx="9" cy="9" r="${r}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="${(pct/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 9 9)"/></svg>`;
+}
+const SPARK=[2,1,0,0,0,0,0,1,4,9,14,11,7,12,16,13,8,10,15,18,12,6,3,5];
+function spark(w=118,h=30){
+  const mx=Math.max(...SPARK),st=w/SPARK.length;let d=`M0 ${h}`;let l='';
+  SPARK.forEach((v,i)=>{const y=(h-2-(v/mx)*(h-4)).toFixed(1);d+=` L${(i*st).toFixed(1)} ${y} L${((i+1)*st).toFixed(1)} ${y}`;l+=`${i?'L':'M'}${(i*st).toFixed(1)} ${y} L${((i+1)*st).toFixed(1)} ${y} `;});
+  d+=` L${w} ${h} Z`;
+  return `<svg class="spark" width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="a" d="${d}"/><path class="l" d="${l}"/></svg>`;
+}
+const MARK='<span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+
+/* ---------- status item ---------- */
+function renderStatus(){
+  const el=document.getElementById('statusItem');const ws=windows();const u=urgent(ws);
+  el.classList.toggle('open',S.surface==='popover');
+  if(S.state==='out'){el.innerHTML=MARK+'<span class="si-txt" style="opacity:.6">—</span>';return;}
+  if(S.state==='loading'){el.innerHTML=MARK+'<span class="si-txt" style="opacity:.6">···</span>';return;}
+  if(S.state==='error'){el.innerHTML=MARK+'<span class="si-txt crit">!</span>';return;}
+  const lv=lvl(u.pct);const cls=lv==='ok'?'':lv;
+  const bars=ws.slice(0,2).map(w=>`<span><i style="width:${Math.min(100,w.pct)}%;${lvl(w.pct)!=='ok'?`background:var(--${lvl(w.pct)})`:''}"></i></span>`).join('');
+  if(S.siStyle==='icon') el.innerHTML=`<span class="si-txt ${cls}">${MARK}</span>`;
+  else if(S.siStyle==='pct') el.innerHTML=MARK+`<span class="si-txt ${cls}">${u.short} ${u.pct}%</span>`;
+  else if(S.siStyle==='countdown') el.innerHTML=MARK+`<span class="si-txt ${cls}">${u.short} ${u.clock}</span>`;
+  else el.innerHTML=MARK+`<span class="si-bars">${bars}</span><span class="si-txt ${cls}">${u.pct}%</span>`;
+}
+
+/* ---------- popover ---------- */
+function popHead(){
+  const p=PLANS[S.plan];
+  return `<div class="pv-head">
+    <span class="avatar" style="width:30px;height:30px;font-size:12px;border-radius:7px">R</span>
+    <div class="who"><b>${p.email}</b><span><span class="dot ${S.state==='error'?'bad':S.state==='loading'?'busy':''}"></span> ${S.state==='error'?'session expired':S.state==='loading'?'syncing':'connected'}</span></div>
+    <div class="sp"><span class="badge">${p.name}</span>
+      <span class="viewtog" role="group" aria-label="Meter style"><button data-view="bars" aria-pressed="${S.view==='bars'}">bars</button><button data-view="rings" aria-pressed="${S.view==='rings'}">rings</button></span></div>
+  </div>`;
+}
+function metersHTML(ws,cls=''){
+  if(S.view==='rings'){
+    return `<div class="rings ${cls}" style="--cols:${ws.length>2?Math.min(ws.length,4):2}">`+ws.map(w=>{
+      const lv=lvl(w.pct);const col=S.state==='loading'?'var(--cell-off)':`var(--${lv})`;
+      return `<div class="ring lv-${lv}">${ringSVG(S.state==='loading'?0:w.pct,ws.length>2?60:72,40,col)}<div class="rl">${w.label.replace('Weekly · ','wk · ')}</div><div class="rr">${S.state==='loading'?'—':w.reset.replace('resets ','↻ ')}</div></div>`;}).join('')+'</div>';
+  }
+  return ws.map(w=>{const lv=lvl(w.pct);
+    const pctTxt=S.state==='loading'?'--':w.pct;
+    const pre=w.id==='extra'?'credits':w.id==='session'?'rolling':'7-day';
+    return `<div class="meter lv-${lv} ${cls}">
+      <div class="m-top"><span class="lbl"><b>${w.label}</b></span><span class="pct num">${pctTxt}<small>%</small></span></div>
+      ${cells(S.state==='loading'?0:w.pct,S.state==='loading'?null:w.pace)}
+      <div class="m-bot"><span>${pre}</span><span class="r">${S.state==='loading'?'fetching…':w.reset}</span></div>
+    </div>`;}).join('');
+}
+function renderPopover(){
+  const el=document.getElementById('popover');const ws=windows();const plan=S.plan;
+  if(S.state==='out'){
+    el.innerHTML=`<div class="empty">
+      <pre><span class="prompt">❯</span> ctm status
+no account connected
+windows: unknown · polling: idle</pre>
+      <h3>Connect your Claude account</h3>
+      <p>Sign in through Anthropic in your browser. We read your plan and every usage window it reports: 5-hour, weekly, Fable, Opus, credits. The session is kept alive automatically.</p>
+      <button class="btn go" data-go="signin">Sign in with Claude &nbsp;<span style="opacity:.6">↗</span></button>
+    </div>
+    <div class="pv-foot"><span>not signed in</span><div class="act"><button class="lnk" data-go="settings">Settings <span class="kbd">⌘,</span></button><button class="lnk">Quit <span class="kbd">⌘Q</span></button></div></div>`;
+    return;
+  }
+  const fc=FORECAST[S.state]?.[plan];
+  const weeklyOnly=!ws.some(w=>w.id==='session');
+  let mid='';
+  if(S.state==='error'){
+    mid=`<div class="banner"><b>Session expired.</b> Anthropic asked us to sign in again (refresh token revoked 09:12). Numbers below are from 2h 34m ago.
+      <div class="row"><button class="btn primary" data-go="signin">Re-authenticate</button><button class="btn">Details</button></div></div>`;
+  }
+  const head=weeklyOnly?`<div class="sect">weekly windows · no short window on ${PLANS[plan].name}</div>`:`<div class="sect">usage windows · ${ws.length}</div>`;
+  const today=`<div class="sect">today</div><div class="today">
+      <div><div class="k">tokens</div><div class="v num">${S.state==='loading'?'—':'1.84M'}</div></div>
+      <div><div class="k">est. cost</div><div class="v num">${S.state==='loading'?'—':'$14.20'}</div></div>
+      <div><div class="k">active</div><div class="v num">${S.state==='loading'?'—':'3h 12m'}</div></div>
+      <div><div class="k" style="display:flex;justify-content:space-between"><span>24h</span><span>now</span></div>${spark()}</div></div>`;
+  const fcHTML=fc&&S.state!=='loading'?`<div class="forecast lv-${fc[0]}">${fc[1]} → ${fc[2]}</div>`:'';
+  el.innerHTML=popHead()+`<div class="pv-body ${S.state==='error'?'':''}">${mid}<div class="${S.state==='error'?'stale':''} ${S.state==='loading'?'skel':''}">${head}${metersHTML(ws)}${fcHTML}</div>${today}</div>
+    <div class="pv-foot"><span class="dot ${S.state==='error'?'bad':S.state==='loading'?'busy':''}"></span><span id="upd">${S.state==='error'?'last good 09:12':S.state==='loading'?'fetching usage…':'updated 14s ago · next 46s'}</span>
+      <div class="act"><button class="lnk" data-act="refresh" title="Refresh">↻ <span class="kbd">⌘R</span></button><button class="lnk" data-go="settings">Settings <span class="kbd">⌘,</span></button><button class="lnk">Quit <span class="kbd">⌘Q</span></button></div></div>`;
+}
+
+/* ---------- island ---------- */
+function renderIsland(){
+  const el=document.getElementById('island');const ws=windows();const u=urgent(ws);
+  const lv=S.state==='error'?'crit':(['out','loading'].includes(S.state)?'ok':lvl(u.pct));
+  el.className='island'+(S.islandExp?' exp':'')+(lv==='warn'?' warn':lv==='crit'?' crit':'');
+  const col=lv==='crit'?'#ff5a4b':lv==='warn'?'#ffb547':'#62f08e';
+  let right;
+  if(S.state==='out') right='<span class="d">sign in</span>';
+  else if(S.state==='loading') right='<span class="d">syncing ···</span>';
+  else if(S.state==='error') right='re-auth <span class="d">·</span> !';
+  else if(u.pct>=100) right=`${u.short} LIMIT <span class="d">·</span> ${u.id==='session'?u.clock:'Mon'}`;
+  else right=`${u.short} ${u.pct}% <span class="d">·</span> ${u.clock}`;
+  const leftPct=['out','loading','error'].includes(S.state)?0:u.pct;
+  let rows='';
+  if(S.state==='out') rows=`<div style="padding:22px 0;color:#a8b3ac;font-size:12px">No account connected. <b style="color:#62f08e">Sign in with Claude</b> from the menu bar to see your windows here.</div>`;
+  else rows=ws.map(w=>`<div class="irow lv-${lvl(w.pct)}" ${S.state==='error'?'style="opacity:.4"':''}><span class="n">${w.label.replace('Weekly · ','wk · ').replace('5-hour session','5h session').replace('Extra usage credits','credits')}</span>${cells(S.state==='loading'?0:w.pct,S.state==='loading'?null:w.pace,28)}<span class="p">${S.state==='loading'?'--':w.pct+'%'}</span><span class="t">${S.state==='loading'?'…':w.reset.replace('resets ','↻ ').replace(' · renews Dec 1','').replace('drawing on credits · ','').replace('limit hit · ','')}</span></div>`).join('');
+  const fc=FORECAST[S.state]?.[S.plan];
+  const foot=S.state==='error'?`<div class="efoot"><span><b>session expired</b> · data 2h 34m old</span><span>open menu to re-authenticate</span></div>`
+    :S.state==='out'?'':S.state==='loading'?`<div class="efoot"><span>fetching usage…</span><span></span></div>`
+    :`<div class="efoot"><span>${fc?fc[2].replace(/<\/?b>/g,''):''}</span><span>${PLANS[S.plan].name}</span></div>`;
+  el.innerHTML=`<div class="compact"><span class="l">${miniRing(leftPct,col)}<span style="font:600 10px var(--mono);letter-spacing:.14em;color:#6c7a72">CTM</span></span><span class="r">${right}</span></div>
+    <div class="expanded"><div class="ehead"><b>Claude Token Monitor</b><span>${S.state==='normal'||S.state==='near'||S.state==='limit'?'updated 14s ago':''}</span></div>${rows}${foot}</div>`;
+  const ex=el.querySelector('.expanded');el.style.setProperty('--eh',(34+ex.scrollHeight)+'px');
+}
+
+/* ---------- settings ---------- */
+const NAV=[
+  ['App',[['general','◇','General','launch login open on'],['account','◉','Account','sign out re-authenticate profiles plan keychain'],['refresh','↻','Refresh','interval poll adaptive battery wake session weekly']]],
+  ['Display',[['menubar','▭','Menu Bar','status item style icon countdown bars percent'],['island','◖','Dynamic Island','notch hover expanded meter'],['appearance','◐','Appearance','rings bars accent theme']]],
+  ['Monitoring',[['alerts','!','Alerts','thresholds notifications reset 50 75 90 100'],['history','▤','History','chart week export']]],
+  ['System',[['about','i','About','version updates']]]
+];
+const sw=(k,label,sub,dis)=>`<div class="row ${dis?'off':''}" data-k="${label} ${sub}"><div class="tx"><b>${label}</b><span>${sub}</span></div><button class="sw" role="switch" data-sw="${k}" aria-checked="${!!S.sw[k]}" aria-label="${label}" ${dis?'disabled':''}></button></div>`;
+const seg=(k,label,sub,opts,dis)=>`<div class="row ${dis?'off':''}" data-k="${label} ${sub}"><div class="tx"><b>${label}</b><span>${sub}</span></div><div class="mseg">${opts.map(o=>`<button data-seg="${k}" data-v="${o}" aria-pressed="${S[k]===o}" ${dis?'disabled':''}>${o}</button>`).join('')}</div></div>`;
+function section(id){
+  const p=PLANS[S.plan];const ws=PLANS[S.plan].windows;const hasSess=ws.some(w=>w.id==='session');
+  switch(id){
+  case 'general':return `<h2>General</h2><p class="sub">How the app starts and where it opens.</p>
+    <div class="card"><div class="hd">startup</div>${sw('login','Launch at login','Registered as a login item; no background agents.')}
+    ${seg('openOn','Open on','Popover page shown when you click the status item.',['Where I left it','All windows','Most urgent'])}</div>
+    <div class="card"><div class="hd">in the popover</div>${sw('dimStale','Today strip','Tokens, est. cost and active time, from local Claude Code logs.')}
+    ${sw('wake','Pace forecast','“At this pace you\u2019ll hit …” line under the meters.')}</div>`;
+  case 'account':return `<h2>Account</h2><p class="sub">The Claude account usage is read from.</p>
+    <div class="card"><div class="hd">signed in</div><div class="acct"><span class="avatar">R</span><div style="flex:1"><b style="font-weight:600">${p.email}</b><div style="color:var(--dim);font-size:10.5px">Claude account via Anthropic OAuth · token in Keychain · refreshed 14m ago</div></div><span class="badge">${p.name}</span></div>
+    <div class="row"><div class="tx"><b>Plan detected</b><span>${p.name} reports ${ws.length} window${ws.length>1?'s':''}: ${ws.map(w=>w.label).join(', ')}.</span></div></div>
+    <div class="row"><div class="tx"><b>Keep session alive</b><span>Access token is refreshed silently before it expires. You're only asked again if Anthropic revokes it.</span></div><span style="color:var(--ok);font-size:11px">● active</span></div>
+    <div class="row"><div class="tx"><b>Session</b><span>Re-run the browser sign-in, or remove the token from Keychain.</span></div><button class="btn" data-go="signin">Re-authenticate</button><button class="btn">Sign out</button></div></div>
+    <div class="card"><div class="hd">profiles</div>
+    <div class="row"><div class="tx"><b>● Personal</b><span>river@northlight.dev · ${p.name}</span></div><span style="font-size:10.5px;color:var(--dim)">active</span></div>
+    <div class="row"><div class="tx"><b>○ Northlight Studio</b><span>river@northlight.studio · Team</span></div><button class="btn">Switch</button></div>
+    <div class="row"><div class="tx"><b>+ Add profile</b><span>Each profile signs in separately and has its own refresh settings.</span></div><button class="btn">Add…</button></div></div>`;
+  case 'refresh':{const ints=['30s','1m','2m','5m','15m','manual'];
+    const cad=Array.from({length:40},(_,i)=>i%4===0?(i>27?'f':'p'):'').map(c=>`<i class="${c}"></i>`).join('');
+    return `<h2>Refresh</h2><p class="sub">How often usage is pulled from your account. Short and weekly windows poll on their own schedules.</p>
+    <div class="card"><div class="hd">intervals</div>
+    ${seg('sessInt','5-hour session window',hasSess?'Moves fast; poll often.':`Not reported on ${p.name}. Kicks in automatically if the plan gains one.`,ints,!hasSess)}
+    ${seg('weekInt','Weekly windows','All models, Fable, Opus and credits.',ints)}
+    ${sw('adaptive','Poll faster near limits','At ≥ 85% on any window, drop to 30s until it resets or falls back.')}
+    <div class="note">next hour, at current settings &nbsp;<b>▮ poll</b> &nbsp;<b style="color:var(--warn)">▮ adaptive (near limit)</b></div><div class="cadence">${cad}</div></div>
+    <div class="card"><div class="hd">power</div>
+    ${sw('battery','Pause on battery','Weekly windows only; session window keeps polling at 5m.')}
+    ${sw('lowpower','Respect Low Power Mode','Switch to manual while Low Power Mode is on.')}
+    ${sw('wake','Refresh on wake','Pull fresh numbers right after the Mac wakes or the network returns.')}
+    <div class="row"><div class="tx"><b>Manual refresh</b><span>Anywhere the app is focused.</span></div><span class="kbd">⌘R</span></div></div>`;}
+  case 'menubar':{const st=[['icon','Icon only'],['pct','Percent'],['bars','Mini bars'],['countdown','Countdown']];
+    const ws2=windows(),u=urgent(ws2);
+    const pv={icon:MARK,pct:MARK+` ${u.short} ${u.pct}%`,bars:MARK+`<span class="si-bars">${ws2.slice(0,2).map(w=>`<span><i style="width:${w.pct}%"></i></span>`).join('')}</span>${u.pct}%`,countdown:MARK+` ${u.short} ${u.clock}`};
+    return `<h2>Menu Bar</h2><p class="sub">What the status item shows. Changes apply live to the menu bar above.</p>
+    <div class="card"><div class="hd">display style</div><div class="styles">${st.map(([k,l])=>`<button data-sistyle="${k}" aria-pressed="${S.siStyle===k}"><span class="pv">${pv[k]}</span>${l}${k==='bars'?' · default':''}</button>`).join('')}</div>
+    <div class="note">The percent always follows the <b>most urgent</b> window. On weekly-only plans the bars show weekly + Fable.</div></div>
+    <div class="card"><div class="hd">behaviour</div>${sw('hover','Colour shift near limits','Amber at ≥ 85%, red when a window is full.')}</div>`;}
+  case 'island':return `<h2>Dynamic Island</h2><p class="sub">A live readout that hugs the notch on notched MacBooks.</p>
+    <div class="card"><div class="hd">notch activity</div>${sw('island','Show in the notch','Falls back to a floating pill on displays without a notch.')}
+    ${seg('islandShow','Show','When the compact pill is visible.',['Always','When active or near limit','Only near limit'],!S.sw.island)}
+    ${seg('islandMeter','Compact readout','Which window the right side shows.',['Most urgent',hasSess?'5-hour':'Weekly','Fable'],!S.sw.island)}
+    ${sw('hover','Expand on hover','Otherwise expand on click only.',!S.sw.island)}</div>
+    <div class="card"><div class="hd">preview</div><div style="padding:16px;display:grid;gap:8px;font-size:11px;color:var(--ink-2)">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="background:#000;color:#dfe7e1;padding:7px 14px;border-radius:0 0 12px 12px;font-weight:600">${hasSess?'5h 62% · 2:14':'wk 41% · Mon'}</span><span>normal</span>
+      <span style="background:#000;color:#ffb547;padding:7px 14px;border-radius:0 0 12px 12px;font-weight:600">${hasSess?'5h 88% · 0:41':'wk 89% · Mon'}</span><span>near limit, gentle pulse</span>
+      <span style="background:#000;color:#ff5a4b;padding:7px 14px;border-radius:0 0 12px 12px;font-weight:600">${hasSess?'5h LIMIT · 0:47':'wk LIMIT · Mon'}</span><span>limit hit</span></div></div></div>`;
+  case 'appearance':return `<h2>Appearance</h2><p class="sub">Meter style and colour.</p>
+    <div class="card"><div class="hd">meters</div>${seg('view','Popover meters','Bars line every window up; rings answer “which runs out first”.',['bars','rings'])}
+    ${seg('accent','Healthy colour','Used below 85%. Amber and red are fixed so warnings stay unambiguous.',['Phosphor','Ice','Mono'])}
+    ${seg('theme','Theme','Night is near-black; Paper is a warm light terminal.',['system','light','dark'])}</div>`;
+  case 'alerts':{const th=[50,75,90,100];
+    return `<h2>Alerts</h2><p class="sub">Notifications when a window crosses a threshold.</p>
+    <div class="card"><div class="hd">thresholds per window</div><table class="matrix"><thead><tr><th>WINDOW</th>${th.map(t=>`<th>${t}%</th>`).join('')}</tr></thead><tbody>
+    ${['session','weekly','fable','opus','extra'].map(id=>{const w=[...PLANS.max.windows,...PLANS.team.windows].find(x=>x.id===id);const has=ws.some(x=>x.id===id);
+      return `<tr style="${has?'':'opacity:.45'}"><td>${w.label}${has?'':` <span style="color:var(--dim);font-size:10px">· not on ${p.name}</span>`}</td>${th.map(t=>{const k=id+t;const on=S.alerts[k]??(t>=75);return `<td><button class="chk" data-al="${k}" aria-checked="${on&&has}" ${has?'':'disabled'} aria-label="${w.label} ${t}%">${on&&has?'[x]':'[ ]'}</button></td>`;}).join('')}</tr>`;}).join('')}
+    </tbody></table></div>
+    <div class="card"><div class="hd">resets</div>${sw('resetN','Notify when a window resets','“5-hour window is fresh”, “Weekly reset — Fable back to 0%”.')}</div>`;}
+  case 'history':{const d=[['Thu',34],['Fri',51],['Sat',12],['Sun',8],['Mon',46],['Tue',63],['Wed',58]];
+    return `<h2>History</h2><p class="sub">Weekly all-models usage per day, last 7 days.</p>
+    <div class="card"><div class="hd">this week · ${p.name}</div><div class="hist">${d.map(([l,v])=>`<div><div class="val">${v}%</div><div class="col">${Array.from({length:16},(_,i)=>`<i class="${15-i<Math.round(v/100*16)?'':'off'}"></i>`).join('')}</div><div class="lab">${l}</div></div>`).join('')}</div>
+    <div class="note">Stored locally for 90 days · <b>Export CSV</b></div></div>
+    <div class="card"><div class="hd">last 24 hours · tokens per hour</div><div style="padding:14px">${spark(600,60)}</div></div>`;}
+  case 'about':return `<h2>About</h2><p class="sub">Claude Token Monitor</p>
+    <div class="card"><div class="acct"><span class="bigmark" style="margin:0"><i></i><i></i><i></i><i></i></span><div style="flex:1"><b style="font-weight:600">Claude Token Monitor 0.1.0</b><div style="color:var(--dim);font-size:10.5px">build 14 · macOS 14+ · up to date</div></div><button class="btn">Check for updates</button></div>
+    <div class="row"><div class="tx"><b>Logs</b><span>Request timings and errors, no tokens or message content.</span></div><button class="btn">Open</button></div>
+    <div class="row"><div class="tx"><b>Reset app data</b><span>Removes profiles, history and Keychain items.</span></div><button class="btn">Reset…</button></div></div>`;
+  }
+}
+function renderSettings(){
+  const q=S.q.trim().toLowerCase();
+  const hits=id=>{if(!q)return 0;const tmp=document.createElement('div');tmp.innerHTML=section(id);const kw=NAV.flatMap(g=>g[1]).find(n=>n[0]===id)[3];
+    return [...tmp.querySelectorAll('.row')].filter(r=>(r.dataset.k||r.textContent).toLowerCase().includes(q)).length+(kw.includes(q)?0:0);};
+  let side=`<label class="search"><span style="color:var(--dim)">⌕</span><input id="sq" placeholder="Search settings…" value="${S.q}" aria-label="Search settings"><span class="kbd">⌘F</span></label>`;
+  NAV.forEach(([g,items])=>{const vis=items.filter(([id,,l,kw])=>!q||hits(id)>0||l.toLowerCase().includes(q)||kw.includes(q));
+    if(!vis.length)return;side+=`<h6>${g}</h6>`+vis.map(([id,gl,l])=>{const h=hits(id);return `<button data-sec="${id}" aria-current="${S.section===id}"><span class="g">${gl}</span>${l}${q&&h?`<span class="hit">${h}</span>`:''}</button>`;}).join('');});
+  if(q&&!side.includes('data-sec'))side+=`<div style="color:var(--dim);font-size:11px;padding:8px">no settings match “${S.q}”</div>`;
+  document.getElementById('side').innerHTML=side;
+  const main=document.getElementById('main');main.innerHTML=section(S.section);
+  if(q)main.querySelectorAll('.row').forEach(r=>{if((r.dataset.k||r.textContent).toLowerCase().includes(q)){const b=r.querySelector('.tx b');if(b)b.innerHTML=b.textContent.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<mark>$1</mark>');}});
+}
+
+/* ---------- sign-in ---------- */
+function renderSignin(){
+  const st=['connect','authorize','done'];const p=PLANS[S.plan];
+  const steps=`<div class="si-steps">${st.map((s,i)=>`<button data-si="${i}" aria-current="${S.si===i}" class="${i<S.si?'done':''}">${i+1} · ${s}</button>`).join('')}</div>`;
+  let b='';
+  if(S.si===0)b=`<span class="bigmark"><i></i><i></i><i></i><i></i></span><h3>Sign in with Claude</h3>
+    <p>We open Anthropic's sign-in page in your default browser. Approve access there and you're done. Your password never touches this app.</p>
+    <div class="term-box"><span class="ok">✓</span> reads: plan, usage windows, reset times<br><span class="ok">✓</span> stored: one OAuth token, in your macOS Keychain<br><span style="color:var(--dim)">✕</span> never: your conversations or files</div>
+    <div style="display:flex;gap:10px;align-items:center"><button class="btn go" data-si="1">Sign in with Claude &nbsp;↗</button><button class="btn">Use Claude Code login instead</button></div>`;
+  else if(S.si===1)b=`<h3>Waiting for your browser…</h3>
+    <p>A tab opened at <b style="color:var(--ink)">claude.ai</b>. Approve “Claude Token Monitor”, then come back. If asked, confirm this code:</p>
+    <div class="term-box" style="display:flex;justify-content:space-between;align-items:center"><span class="code">K7QF-2MXD</span><span class="loader"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="term-box" style="font-size:11px"><span class="ok">❯</span> opened browser · 11:46:02<br><span class="w">…</span> listening on localhost callback · expires in 9:41</div>
+    <div style="display:flex;gap:10px"><button class="btn">Copy link</button><button class="btn">Reopen browser</button><button class="btn" data-si="0" style="margin-left:auto">Cancel</button><button class="btn primary" data-si="2">Simulate approval</button></div>`;
+  else b=`<span class="bigmark"><i></i><i></i><i></i><i></i></span><h3>You're connected.</h3>
+    <p>Signed in as <b style="color:var(--ink)">${p.email}</b>. Plan detected: <span class="badge" style="vertical-align:2px">${p.name}</span></p>
+    <div class="term-box"><span class="ok">✓</span> found ${p.windows.length} usage window${p.windows.length>1?'s':''}: ${p.windows.map(w=>w.label).join(' · ')}<br><span class="ok">✓</span> token saved to Keychain<br><span class="ok">✓</span> session kept alive automatically: refreshed in the background, you're only asked again if Anthropic revokes it</div>
+    <div style="display:flex;gap:10px"><button class="btn go" data-go="popover" data-state="normal">Open the monitor</button><button class="btn" data-go="settings" data-sec="refresh">Set refresh intervals</button></div>`;
+  document.getElementById('siBody').innerHTML=steps+b;
+}
+
+/* ---------- orchestration ---------- */
+function applyTheme(){const r=document.documentElement;if(S.theme==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);}
+function syncStrip(){document.querySelectorAll('.seg[data-ctl]').forEach(g=>{const k=g.dataset.ctl;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[k]===b.dataset.v));});}
+function render(){
+  applyTheme();syncStrip();renderStatus();renderIsland();
+  document.getElementById('popover').classList.toggle('hidden',S.surface!=='popover');
+  document.getElementById('settings').classList.toggle('hidden',S.surface!=='settings');
+  document.getElementById('signin').classList.toggle('hidden',S.surface!=='signin');
+  document.getElementById('islandHint').classList.toggle('hidden',S.surface!=='island');
+  if(S.surface==='popover')renderPopover();
+  if(S.surface==='settings')renderSettings();
+  if(S.surface==='signin')renderSignin();
+}
+function set(k,v){S[k]=v;if(k==='surface'){S.islandExp=false;}render();}
+
+document.querySelectorAll('.seg[data-ctl]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(g.dataset.ctl,b.dataset.v);}));
+document.getElementById('statusItem').addEventListener('click',()=>set('surface',S.surface==='popover'?'island':'popover'));
+const isl=document.getElementById('island');
+isl.addEventListener('click',()=>{if(S._hov){S._hov=false;}else{S.islandExp=!S.islandExp;}renderIsland();});
+isl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();S.islandExp=!S.islandExp;renderIsland();}});
+isl.addEventListener('mouseenter',()=>{if(S.sw.hover&&!S.islandExp){S.islandExp=true;S._hov=true;renderIsland();}});
+isl.addEventListener('mouseleave',()=>{if(S._hov){S.islandExp=false;S._hov=false;renderIsland();}});
+
+document.getElementById('stage').addEventListener('click',e=>{
+  const t=e.target;
+  const go=t.closest('[data-go]');if(go){if(go.dataset.state)S.state=go.dataset.state;if(go.dataset.sec)S.section=go.dataset.sec;if(go.dataset.go==='signin')S.si=0;set('surface',go.dataset.go);return;}
+  const v=t.closest('[data-view]');if(v){S.view=v.dataset.view;renderPopover();return;}
+  const r=t.closest('[data-act="refresh"]');if(r){refresh();return;}
+  const sec=t.closest('[data-sec]');if(sec){S.section=sec.dataset.sec;renderSettings();return;}
+  const s=t.closest('[data-sw]');if(s&&!s.disabled){S.sw[s.dataset.sw]=!S.sw[s.dataset.sw];renderSettings();return;}
+  const sg=t.closest('[data-seg]');if(sg&&!sg.disabled){S[sg.dataset.seg]=sg.dataset.v;if(sg.dataset.seg==='theme'){applyTheme();syncStrip();}renderSettings();return;}
+  const st=t.closest('[data-sistyle]');if(st){S.siStyle=st.dataset.sistyle;renderStatus();renderSettings();return;}
+  const al=t.closest('[data-al]');if(al&&!al.disabled){const k=al.dataset.al;S.alerts[k]=al.getAttribute('aria-checked')!=='true';renderSettings();return;}
+  const si=t.closest('[data-si]');if(si){S.si=+si.dataset.si;renderSignin();return;}
+});
+document.getElementById('side').addEventListener('input',e=>{if(e.target.id==='sq'){S.q=e.target.value;renderSettings();const i=document.getElementById('sq');i.focus();i.setSelectionRange(i.value.length,i.value.length);}});
+function refresh(){
+  if(S.surface!=='popover'||['out','error'].includes(S.state))return;
+  const el=document.getElementById('upd');if(!el)return;const fr='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';let i=0;
+  document.getElementById('popover').classList.add('refreshing');
+  const t=setInterval(()=>{el.textContent=fr[i++%fr.length]+' refreshing…';},70);
+  setTimeout(()=>{clearInterval(t);document.getElementById('popover').classList.remove('refreshing');el.textContent='updated just now · next 1m';},900);
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.metaKey||e.ctrlKey))return;
+  if(e.key==='r'){e.preventDefault();if(S.surface!=='popover')set('surface','popover');refresh();}
+  if(e.key===','){e.preventDefault();set('surface','settings');}
+  if(e.key==='f'&&S.surface==='settings'){e.preventDefault();document.getElementById('sq').focus();}
+});
+function fit(){const w=document.getElementById('wrap').clientWidth;const sc=Math.min(1,w/1440);const st=document.getElementById('stage');st.style.transform=`scale(${sc})`;document.getElementById('wrap').style.height=(880*sc)+'px';}
+window.addEventListener('resize',fit);fit();render();
+</script>
+</body>
+</html>

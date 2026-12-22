@@ -1,0 +1,7 @@
+{
+ "type": "error",
+ "message": "something else",
+ "data": {
+  "x": 1
+ }
+}

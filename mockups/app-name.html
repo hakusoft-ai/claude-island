@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App name placement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675; --ok:#2c8a4b;
+  --mb-bg:#dfe3ea; --mb-ink:#1b1f26; --mb-muted:#5b6370;
+  --i-ink:#eef1f6; --i-ink2:#c3cad5; --i-ink3:#8f99a8; --i-track:#262e3a; --i-blue:#6a86ff; --i-fable:#14a894;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--ok:#4cc27a;--mb-bg:#2a2e36;--mb-ink:#f1f3f6;--mb-muted:#a6aebb;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--ok:#4cc27a;--mb-bg:#2a2e36;--mb-ink:#f1f3f6;--mb-muted:#a6aebb;color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0}
+header p,.why{color:var(--page-muted);font-size:13.5px;line-height:1.55;max-width:780px}
+header p{margin:6px 0 0}
+.why{margin:0 0 12px;font-size:13px}
+h2{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--page-muted);margin:36px 0 4px;font-weight:600}
+h3{font-size:14px;margin:26px 0 4px}
+.rec{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.lbl{font-size:11.5px;font-weight:600;color:var(--page-muted);margin:10px 0 6px}
+.scroll{overflow-x:auto}
+/* menu bar strip, right half of a notched MacBook */
+.mb{display:flex;align-items:center;justify-content:flex-end;gap:16px;height:26px;padding:0 14px;background:var(--mb-bg);color:var(--mb-ink);font-size:13px;width:620px;box-sizing:border-box;border-radius:8px}
+.mb .other{color:var(--mb-muted);font-size:12.5px}
+.si{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;padding:2px 6px;border-radius:5px;background:rgba(127,127,127,.18)}
+.si svg{width:15px;height:15px}
+.si .nm{font-weight:600}
+.si .nm.light{font-weight:500;color:var(--mb-muted)}
+.stack{display:inline-flex;flex-direction:column;line-height:1;align-items:flex-start}
+.stack small{font-size:7.5px;letter-spacing:.02em;color:var(--mb-muted);font-weight:600}
+.stack b{font-size:11px;font-weight:600}
+/* island */
+.isl{background:#000;color:var(--i-ink);border-radius:0 0 22px 22px;padding:9px 22px 13px;width:560px;font-size:13px;box-sizing:border-box}
+.cmp{background:#000;color:var(--i-ink);border-radius:0 0 14px 14px;height:32px;width:360px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;box-sizing:border-box;position:relative;font-size:11px}
+.cmp .notch{position:absolute;left:50%;transform:translateX(-50%);width:150px;height:32px;background:repeating-linear-gradient(45deg,#0d0d0d 0 6px,#000 6px 12px);border-radius:0 0 10px 10px}
+.side{display:flex;align-items:center;gap:6px;z-index:1}
+.ring{width:15px;height:15px;border-radius:50%;border:2.5px solid #262e3a;border-top-color:var(--i-ink);border-right-color:var(--i-ink);box-sizing:border-box;flex:none}
+.mut{color:var(--i-ink3)}
+.pct{font-family:var(--mono);font-weight:600;font-size:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.top .side{font-size:12px}
+.brand{font-weight:600;color:var(--i-ink2);letter-spacing:.01em}
+.r{display:grid;grid-template-columns:96px 1fr 52px 112px;align-items:center;gap:12px;padding:4px 0}
+.r .n{color:var(--i-ink3)}
+.bar{height:6px;border-radius:3px;background:var(--i-track);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.r .p{font-family:var(--mono);font-weight:600;text-align:right;font-size:12px}
+.r .t{color:var(--i-ink3);text-align:right;font-size:11px;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;color:var(--i-ink3);font-size:11px;margin-top:8px}
+.foot a{color:var(--i-blue)}
+.pair{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Claude Island · app name</h1>
+  <p>Today neither the menu bar item nor the island says which app it belongs to. The menu bar shows a gauge, a pace arrow and a percent, and the island shows a ring, the window's name and a percent.
+  Menu bar space is tight on notched Macs: macOS hides items that don't fit beside the notch, so a longer item is more likely to be hidden.</p>
+</header>
+
+<h2>Menu bar</h2>
+<h3>A · Full name <span class="rec">recommended</span></h3>
+<p class="why">Reads “Claude Island 52%” and can't be missed. It adds about 80 pt of width.</p>
+<div class="scroll"><div class="mb"><span class="other">Wi-Fi</span><span class="other">100%</span>
+  <span class="si"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12a6 6 0 1 1 10 0"/><path d="M8 9l2.6-3"/></svg><span class="nm">Claude Island</span>→ 52%</span>
+  <span class="other">Thu 7:12 AM</span></div></div>
+
+<h3>B · Short name</h3>
+<p class="why">Reads “Island 52%”, half the width of A. The full name stays in the popover and in VoiceOver.</p>
+<div class="scroll"><div class="mb"><span class="other">Wi-Fi</span><span class="other">100%</span>
+  <span class="si"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12a6 6 0 1 1 10 0"/><path d="M8 9l2.6-3"/></svg><span class="nm light">Island</span>→ 52%</span>
+  <span class="other">Thu 7:12 AM</span></div></div>
+
+<h3>C · Name above the number</h3>
+<p class="why">A tiny “CLAUDE ISLAND” caption sits above the percent, adding almost no width. At 7.5 pt it's hard to read on a non-Retina display.</p>
+<div class="scroll"><div class="mb"><span class="other">Wi-Fi</span><span class="other">100%</span>
+  <span class="si"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12a6 6 0 1 1 10 0"/><path d="M8 9l2.6-3"/></svg><span class="stack"><small>CLAUDE ISLAND</small><b>→ 52%</b></span></span>
+  <span class="other">Thu 7:12 AM</span></div></div>
+
+<h2>Island</h2>
+<h3>1 · Name in the expanded header <span class="rec">recommended</span></h3>
+<p class="why">When you hover, the expanded island opens with “Claude Island” on the left, and the window name moves to the right beside its percent. The compact island stays as it is, because its wings are too small for more text.</p>
+<div class="pair">
+  <div><div class="lbl">Compact (unchanged)</div><div class="cmp"><span class="notch"></span><span class="side"><span class="ring"></span><span class="mut">Fable</span></span><span class="side pct">52%</span></div></div>
+  <div><div class="lbl">Expanded</div><div class="scroll"><div class="isl">
+    <div class="top"><span class="side"><span class="ring"></span><span class="brand">Claude Island</span></span><span class="side"><span class="mut">Fable</span><span class="pct" style="font-size:14px">52%</span></span></div>
+    <div class="r"><span class="n">Weekly</span><span class="bar"><i style="width:41%;background:var(--i-blue)"></i></span><span class="p">41%</span><span class="t">Resets Mon 9 am</span></div>
+    <div class="r"><span class="n">Fable 5.2</span><span class="bar"><i style="width:52%;background:var(--i-fable)"></i></span><span class="p">52%</span><span class="t">Resets Mon 9 am</span></div>
+    <div class="foot"><span>Updated 3 min ago</span><a>Open details</a></div>
+  </div></div></div>
+</div>
+
+<h3>2 · Name in the footer</h3>
+<p class="why">The header stays as it is, and the footer reads “Claude Island · Updated 3 min ago”. It's quieter but easy to miss.</p>
+<div class="scroll"><div class="isl">
+  <div class="top"><span class="side"><span class="ring"></span><span class="mut">Fable</span></span><span class="pct" style="font-size:14px">52%</span></div>
+  <div class="r"><span class="n">Weekly</span><span class="bar"><i style="width:41%;background:var(--i-blue)"></i></span><span class="p">41%</span><span class="t">Resets Mon 9 am</span></div>
+  <div class="r"><span class="n">Fable 5.2</span><span class="bar"><i style="width:52%;background:var(--i-fable)"></i></span><span class="p">52%</span><span class="t">Resets Mon 9 am</span></div>
+  <div class="foot"><span><b style="color:var(--i-ink2);font-weight:600">Claude Island</b> · Updated 3 min ago</span><a>Open details</a></div>
+</div></div>
+
+<h3>3 · Name in the compact island too</h3>
+<p class="why">The left wing always says “Claude Island”, and the window name moves to the right wing (“Fable 52%”). The name is always visible, but the left wing has room for about 13 characters, so the ring and name crowd each other on smaller notches.</p>
+<div class="pair">
+  <div><div class="lbl">Compact</div><div class="cmp"><span class="notch"></span><span class="side"><span class="ring"></span><span class="brand" style="font-size:10.5px">Claude Island</span></span><span class="side"><span class="mut">Fable</span><span class="pct">52%</span></span></div></div>
+  <div><div class="lbl">Expanded: same as 1</div></div>
+</div>
+</main>
+</body>
+</html>

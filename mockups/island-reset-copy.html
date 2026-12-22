@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Island reset copy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675; --line:#dde2ea;
+  --ok:#2c8a4b; --signal:#2b59ff;
+  /* island is always black, tokens from Notch views */
+  --i-ink:#eef1f6; --i-ink2:#c3cad5; --i-ink3:#8f99a8; --i-track:#262e3a;
+  --i-weekly:#6a86ff; --i-fable:#14a894; --i-session:#c3cad5; --i-warn:#f0a830; --i-link:#6a86ff;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--line:#262e3a;--ok:#4cc27a;--signal:#6a86ff;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--line:#262e3a;--ok:#4cc27a;--signal:#6a86ff;color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0}
+header p{color:var(--page-muted);font-size:13.5px;line-height:1.55;max-width:760px;margin:6px 0 0}
+h2{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--page-muted);margin:34px 0 4px;font-weight:600}
+.why{color:var(--page-muted);font-size:13px;line-height:1.5;margin:0 0 14px;max-width:760px}
+.rec{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,530px),1fr));gap:18px 24px}
+.state .lbl{font-size:11.5px;font-weight:600;color:var(--page-muted);margin-bottom:6px}
+.scroll{overflow-x:auto}
+/* expanded island, sized like the real one (~550pt) */
+.isl{background:#000;color:var(--i-ink);border-radius:0 0 22px 22px;padding:10px 22px 14px;width:520px;font-size:13px;box-sizing:border-box}
+.isl .top{display:flex;justify-content:space-between;align-items:center;color:var(--i-ink3);font-size:12px;margin-bottom:10px}
+.isl .top b{color:var(--i-ink);font-size:15px}
+.ring{width:16px;height:16px;border-radius:50%;border:2.5px solid #262e3a;border-top-color:var(--i-ink3);display:inline-block;vertical-align:-4px;margin-right:6px}
+.r{display:grid;grid-template-columns:76px 1fr 54px 112px;align-items:center;gap:12px;padding:5px 0}
+.r .n{color:var(--i-ink2)}
+.bar{height:7px;border-radius:4px;background:var(--i-track);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.r .p{font-weight:700;text-align:right;font-size:14px}
+.r .t{color:var(--i-ink3);text-align:right;font-size:12px;white-space:nowrap}
+.r .t.warn{color:var(--i-warn)}
+.shared{color:var(--i-ink3);font-size:12px;padding:6px 0 0;border-top:1px solid #1b212b;margin-top:6px}
+.shared b{color:var(--i-ink2);font-weight:600}
+.foot{display:flex;justify-content:space-between;color:var(--i-ink3);font-size:12px;margin-top:10px}
+.foot a{color:var(--i-link);text-decoration:none}
+.note{font-size:12px;color:var(--page-muted);margin-top:6px;line-height:1.45;max-width:520px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Island · reset copy</h1>
+  <p>Today the right column of the expanded island says only “in 3h 9m”, so it doesn't say what happens then. Each version below shows three states:
+  the case from your screenshot, where Weekly and Fable reset together; a mix with the 5-hour session, where resets differ; and a limit that has already reset.
+  Weekly and Fable are separate limits. Fable is a model cap inside the weekly limit, and on your account both happen to reset at 10:00 AM this week.</p>
+</header>
+
+<h2>A · Add the verb</h2>
+<p class="why">Smallest change: “Resets in 3h 9m”, matching the popover's wording. The same reset can still repeat on two rows.</p>
+<div class="states" id="A"></div>
+
+<h2>B · Clock time first <span class="rec">recommended</span></h2>
+<p class="why">“Resets 10:00 AM” tells you exactly when. A countdown takes over in the last hour (“Resets in 42m”), and a reset more than a day away shows the weekday (“Resets Mon 10 AM”).
+This makes it obvious that two rows reset at the same moment.</p>
+<div class="states" id="B"></div>
+
+<h2>C · Group shared resets</h2>
+<p class="why">Rows that reset at the same moment drop their own time, and one line under them says it once: “Weekly and Fable reset to 0% at 10:00 AM · in 3h 9m”.
+This is the clearest explanation, but it adds a line and the right column changes shape between states.</p>
+<div class="states" id="C"></div>
+</main>
+
+<script>
+const W = {n:"Weekly", p:34, c:"var(--i-weekly)"}, F = {n:"Fable", p:14, c:"var(--i-fable)"}, S = {n:"5-hour", p:61, c:"var(--i-session)"};
+const rowsFor = {
+  same:  [[W,{rel:"in 3h 9m", clock:"Resets 10:00 AM"}],[F,{rel:"in 3h 9m", clock:"Resets 10:00 AM"}]],
+  mixed: [[S,{rel:"in 42m", clock:"Resets in 42m"}],[W,{rel:"in 3d 3h", clock:"Resets Mon 10 AM"}],[F,{rel:"in 3h 9m", clock:"Resets 10:00 AM"}]],
+  done:  [[W,{rel:"Reset · refreshing", clock:"Reset · refreshing", pct:"–"}],[F,{rel:"Reset · refreshing", clock:"Reset · refreshing", pct:"–"}]],
+};
+const labels = {same:"Weekly and Fable reset together (your screenshot)", mixed:"Different resets, session close to its reset", done:"Just reset, waiting for the next update"};
+function row(w, text, cls=""){return `<div class="r"><span class="n">${w.n}</span><span class="bar"><i style="width:${w.p}%;background:${w.c}"></i></span><span class="p">${text.pct||w.p+"%"}</span><span class="t ${cls}">${text.t}</span></div>`}
+function island(body){return `<div class="scroll"><div class="isl"><div class="top"><span><span class="ring"></span>Wk</span><b>34%</b></div>${body}<div class="foot"><span>Updated 23 min ago</span><a>Open details</a></div></div></div>`}
+function render(id, fn){document.getElementById(id).innerHTML = Object.keys(rowsFor).map(k=>`<div class="state"><div class="lbl">${labels[k]}</div>${island(fn(k))}</div>`).join("")}
+render("A", k => rowsFor[k].map(([w,t]) => row(w,{t: t.rel.startsWith("in ") ? "Resets "+t.rel : t.rel, pct:t.pct})).join(""));
+render("B", k => rowsFor[k].map(([w,t]) => row(w,{t:t.clock, pct:t.pct})).join(""));
+render("C", k => {
+  if (k==="same") return row(W,{t:""}) + row(F,{t:""}) + `<div class="shared"><b>Weekly and Fable</b> reset to 0% at 10:00 AM · in 3h 9m</div>`;
+  if (k==="done") return row(W,{t:"",pct:"–"}) + row(F,{t:"",pct:"–"}) + `<div class="shared"><b>Weekly and Fable</b> reset · refreshing</div>`;
+  return rowsFor.mixed.map(([w,t]) => row(w,{t: "Resets "+t.rel})).join("");
+});
+</script>
+</body>
+</html>

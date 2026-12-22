@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Update checking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675;
+  --surface:#f8f9fb; --surface-2:#eef1f5; --surface-3:#e3e7ee; --line:#dde2ea; --line-strong:#c4cbd6;
+  --ink:#0f141c; --ink-2:#3f4856; --ink-3:#5F6878; --ink-4:#97a0ae;
+  --signal:#2b59ff; --signal-wash:rgba(43,89,255,.10); --ok:#2c8a4b; --warn:#9E5E00; --warn-wash:rgba(199,119,0,.12); --crit:#d7263d;
+  --shadow:0 18px 50px rgba(20,30,50,.18), 0 0 0 .5px rgba(20,30,50,.18);
+  --mb-bg:#dfe3ea; --mb-ink:#1b1f26; --mb-muted:#5b6370;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--surface:#151a22;--surface-2:#1b212b;--surface-3:#242b37;--line:#262e3a;--line-strong:#38414f;
+  --ink:#eef1f6;--ink-2:#c3cad5;--ink-3:#8f99a8;--ink-4:#646e7e;--signal:#6a86ff;--signal-wash:rgba(106,134,255,.12);--ok:#4cc27a;--warn:#f0a830;--warn-wash:rgba(240,168,48,.13);--crit:#ff5a67;
+  --shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 .5px rgba(255,255,255,.12);--mb-bg:#2a2e36;--mb-ink:#f1f3f6;--mb-muted:#a6aebb;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--surface:#151a22;--surface-2:#1b212b;--surface-3:#242b37;--line:#262e3a;--line-strong:#38414f;
+  --ink:#eef1f6;--ink-2:#c3cad5;--ink-3:#8f99a8;--ink-4:#646e7e;--signal:#6a86ff;--signal-wash:rgba(106,134,255,.12);--ok:#4cc27a;--warn:#f0a830;--warn-wash:rgba(240,168,48,.13);--crit:#ff5a67;
+  --shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 .5px rgba(255,255,255,.12);--mb-bg:#2a2e36;--mb-ink:#f1f3f6;--mb-muted:#a6aebb;color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0}
+header p,.why{color:var(--page-muted);font-size:13.5px;line-height:1.55;max-width:800px}
+header p{margin:6px 0 0}
+.why{margin:0 0 14px;font-size:13px}
+h2{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--page-muted);margin:40px 0 4px;font-weight:600}
+h3{font-size:14px;margin:0 0 4px}
+.rec{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:22px}
+.lbl{font-size:11.5px;font-weight:600;color:var(--page-muted);margin:0 0 6px}
+.mock{background:var(--surface);color:var(--ink);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.btn{border:0;border-radius:7px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.btn.signal{background:var(--signal);color:#fff;box-shadow:none}
+.btn.link{background:none;box-shadow:none;color:var(--signal);padding:5px 4px}
+.cap{font-size:11.5px;color:var(--ink-3);line-height:1.45}
+.cap.warn{color:var(--warn)}
+.num{font-family:var(--mono);font-size:11px}
+/* settings group */
+.group-title{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:14px 16px 6px}
+.row{display:flex;align-items:center;gap:14px;padding:11px 16px;border-top:1px solid var(--line)}
+.row .rt{flex:1;min-width:0}
+.row .rt b{font-weight:500;font-size:13px;display:block}
+.toggle{width:34px;height:20px;border-radius:10px;background:var(--signal);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:2px;left:16px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.toggle.off{background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--line-strong)}.toggle.off::after{left:2px}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--signal);display:inline-block;vertical-align:-2px;margin-right:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--signal);display:inline-block}
+/* popover footer */
+.pop{width:390px;max-width:100%}
+.pop .cards{padding:14px;color:var(--ink-4);font-size:12px;text-align:center;border-bottom:1px solid var(--line);background:repeating-linear-gradient(0deg,var(--surface) 0 26px,var(--surface-2) 26px 27px);height:70px}
+.upd{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:9px 11px;border-radius:10px;background:var(--signal-wash)}
+.upd .t{flex:1;font-size:12.5px;line-height:1.35}
+.upd .t b{font-weight:600}
+.pfoot{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 12px;font-size:12px;color:var(--ink-3)}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px;gap:1px;font-size:11.5px}
+.seg span{padding:2px 7px;border-radius:5px}.seg span:first-child{background:var(--surface);color:var(--ink)}
+.gear{position:relative;display:inline-block}
+.gear .dot{position:absolute;top:-2px;right:-3px;width:6px;height:6px}
+/* update window */
+.win{max-width:520px}
+.titlebar{height:28px;background:var(--surface-2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 10px}
+.titlebar i{width:11px;height:11px;border-radius:50%;background:var(--line-strong);display:inline-block}
+.wbody{display:flex;gap:16px;padding:18px 20px 16px}
+.appicon{width:56px;height:56px;border-radius:13px;background:linear-gradient(160deg,#1e2430,#000);flex:none;display:grid;place-items:center}
+.appicon span{width:28px;height:28px;border-radius:50%;border:3.5px solid #262e3a;border-top-color:#6a86ff;border-right-color:#6a86ff;box-sizing:border-box}
+.wbody h4{margin:0;font-size:14px}
+.notes{margin:10px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:10px 12px;font-size:12.5px;line-height:1.55;color:var(--ink-2);max-height:150px;overflow:auto}
+.notes b{color:var(--ink)}
+.notes ul{margin:4px 0 0;padding-left:18px}
+.wactions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:62%;background:var(--signal);border-radius:3px}
+/* notification */
+.notif{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:var(--shadow);max-width:360px;font-size:12.5px;line-height:1.4}
+.notif .appicon{width:34px;height:34px;border-radius:8px}.notif .appicon span{width:17px;height:17px;border-width:2.5px}
+.notif b{display:block;font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12.5px;color:var(--page-muted);margin:6px 0 0}
+.flow span{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--page-ink)}
+.card{background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--page-ink)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Claude Island · update checking</h1>
+  <p>Claude Island checks once a day for a newer release. When one is out, a quiet row appears in the popover, a dot appears on its gear button, and macOS shows one notification for that version.
+  The release you publish (DMG + notes on GitHub Releases) is what the app sees. Below: the two ways an update can install, then every surface and state.</p>
+</header>
+
+<h2>How an update installs</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>A · Installs itself (Sparkle) <span class="rec">recommended</span></h3>
+    <p class="why" style="margin:4px 0 6px">The standard updater for Mac apps sold outside the App Store. The app downloads the new version, verifies its signature, replaces itself and relaunches. One click.</p>
+    <div class="flow"><span>Update</span>→<span>Downloading…</span>→<span>Install and Relaunch</span></div>
+    <ul>
+      <li>Release script also publishes a signed <span class="num">appcast.xml</span> (feed of versions) next to the DMG.</li>
+      <li>One-time: an update-signing key is created and kept in your Keychain.</li>
+      <li>Adds the Sparkle framework (open source, used by most direct-download Mac apps).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>B · Tells you, you install</h3>
+    <p class="why" style="margin:4px 0 6px">The app asks GitHub for the latest release and shows the same notice, but “Download” opens the DMG in your browser; you drag the new app to Applications yourself.</p>
+    <div class="flow"><span>Download</span>→<span>browser downloads DMG</span>→<span>drag to Applications</span>→<span>reopen</span></div>
+    <ul>
+      <li>No new framework, no signing key; the release script just uploads the DMG.</li>
+      <li>Four manual steps per update, and the app has to be quit by hand.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Where you see it</h2>
+<div class="grid">
+  <div>
+    <div class="lbl">Popover · update available (row above the footer, gear gets a dot)</div>
+    <div class="mock pop">
+      <div class="cards">usage cards, unchanged</div>
+      <div class="upd"><span class="dot"></span><span class="t"><b>Claude Island 0.2.0 is available</b><br><span class="cap">You have 0.1.0 · <a style="color:var(--signal)">What's new</a></span></span><button class="btn signal">Update</button></div>
+      <div class="pfoot"><span class="seg"><span>Pace</span><span>Bars</span><span>Rings</span></span><span style="display:flex;gap:14px;align-items:center"><span class="gear">⚙︎<span class="dot"></span></span><span style="color:var(--ink)">Quit</span></span></div>
+    </div>
+    <p class="cap" style="margin-top:8px">The row has no close button: “Later” lives in the update window. It never covers usage cards and never tints the menu bar.</p>
+  </div>
+  <div>
+    <div class="lbl">macOS notification · once per version</div>
+    <div class="notif"><span class="appicon"><span></span></span><span><b>Claude Island 0.2.0 is available</b>Click to see what's new and update.</span></div>
+    <p class="cap" style="margin-top:10px;max-width:360px">Only if notifications are allowed for Claude Island. A skipped version never notifies again.</p>
+    <div class="lbl" style="margin-top:22px">Menu bar · unchanged</div>
+    <div style="display:flex;justify-content:flex-end;gap:14px;align-items:center;height:26px;padding:0 12px;background:var(--mb-bg);color:var(--mb-ink);border-radius:8px;font-size:12px;max-width:360px">
+      <span style="color:var(--mb-muted)">Wi-Fi</span><span style="font-weight:600">Claude Island ↗ 52%</span><span style="color:var(--mb-muted)">Thu 7:12 AM</span>
+    </div>
+    <p class="cap" style="margin-top:8px;max-width:360px">No badge: menu bar badges stay reserved for usage warnings.</p>
+  </div>
+</div>
+
+<h2>Settings · General · Updates</h2>
+<div class="grid">
+  <div><div class="lbl">Up to date</div><div class="mock">
+    <div class="group-title">Updates</div>
+    <div class="row"><div class="rt"><b>Check for updates automatically</b><span class="cap">Once a day. Nothing about you or your usage is sent.</span></div><span class="toggle"></span></div>
+    <div class="row"><div class="rt"><b>Claude Island 0.1.0</b><span class="cap">Up to date · checked 12 min ago</span></div><button class="btn">Check Now</button></div>
+  </div></div>
+  <div><div class="lbl">Checking</div><div class="mock">
+    <div class="group-title">Updates</div>
+    <div class="row"><div class="rt"><b>Check for updates automatically</b><span class="cap">Once a day. Nothing about you or your usage is sent.</span></div><span class="toggle"></span></div>
+    <div class="row"><div class="rt"><b>Claude Island 0.1.0</b><span class="cap"><span class="spin"></span>Checking…</span></div><button class="btn" disabled style="opacity:.5">Check Now</button></div>
+  </div></div>
+  <div><div class="lbl">Update available</div><div class="mock">
+    <div class="group-title">Updates</div>
+    <div class="row"><div class="rt"><b>Check for updates automatically</b><span class="cap">Once a day. Nothing about you or your usage is sent.</span></div><span class="toggle"></span></div>
+    <div class="row"><div class="rt"><b>Claude Island 0.1.0</b><span class="cap" style="color:var(--signal)">0.2.0 is available</span></div><button class="btn signal">Update…</button></div>
+  </div></div>
+  <div><div class="lbl">Couldn't check</div><div class="mock">
+    <div class="group-title">Updates</div>
+    <div class="row"><div class="rt"><b>Check for updates automatically</b><span class="cap">Once a day. Nothing about you or your usage is sent.</span></div><span class="toggle"></span></div>
+    <div class="row"><div class="rt"><b>Claude Island 0.1.0</b><span class="cap warn">Couldn't reach the update server · will try again tomorrow</span></div><button class="btn">Try Again</button></div>
+  </div></div>
+  <div><div class="lbl">Automatic checks off</div><div class="mock">
+    <div class="group-title">Updates</div>
+    <div class="row"><div class="rt"><b>Check for updates automatically</b><span class="cap">Off. Use Check Now to look for a new version.</span></div><span class="toggle off"></span></div>
+    <div class="row"><div class="rt"><b>Claude Island 0.1.0</b><span class="cap">Last checked Nov 12</span></div><button class="btn">Check Now</button></div>
+  </div></div>
+</div>
+
+<h2>Update window (variant A)</h2>
+<div class="grid2">
+  <div><div class="lbl">Available</div><div class="mock win">
+    <div class="titlebar"><i></i><i></i><i></i></div>
+    <div class="wbody"><span class="appicon"><span></span></span><div style="flex:1;min-width:0">
+      <h4>A new version of Claude Island is available</h4>
+      <div class="cap">Claude Island 0.2.0 is out. You have 0.1.0.</div>
+      <div class="notes"><b>What's new in 0.2.0</b><ul><li>Reset times say when: “Resets 10 am”.</li><li>The app name in the menu bar and island.</li><li>Update checking.</li></ul></div>
+      <div class="wactions"><button class="btn link">Skip This Version</button><span style="display:flex;gap:8px"><button class="btn">Remind Me Tomorrow</button><button class="btn signal">Install Update</button></span></div>
+    </div></div>
+  </div></div>
+  <div><div class="lbl">Downloading, then ready</div><div class="mock win">
+    <div class="titlebar"><i></i><i></i><i></i></div>
+    <div class="wbody"><span class="appicon"><span></span></span><div style="flex:1;min-width:0">
+      <h4>Downloading Claude Island 0.2.0…</h4>
+      <div class="bar"><i></i></div>
+      <div class="cap num">1.4 MB of 2.3 MB</div>
+      <div class="wactions" style="margin-top:12px;justify-content:flex-end"><button class="btn">Cancel</button></div>
+    </div></div>
+    <div class="wbody" style="border-top:1px solid var(--line)"><span class="appicon"><span></span></span><div style="flex:1;min-width:0">
+      <h4>Ready to install</h4>
+      <div class="cap">Claude Island will quit and reopen. Your settings and history are kept.</div>
+      <div class="wactions" style="margin-top:12px;justify-content:flex-end"><button class="btn">Install on Quit</button><button class="btn signal">Install and Relaunch</button></div>
+    </div></div>
+  </div></div>
+</div>
+<p class="cap" style="margin-top:12px;max-width:800px">With variant B there is no window: “Update” in the popover and Settings becomes “Download”, which opens the release's DMG in your browser, and “What's new” opens the GitHub release page.</p>
+</main>
+</body>
+</html>

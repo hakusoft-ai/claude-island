@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Token Monitor · Forecast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens: light ---------- */
+:root{
+  --font: "Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675;
+  --surface:#f8f9fb; --surface-2:#eef1f5; --surface-3:#e3e7ee; --line:#dde2ea; --line-strong:#c4cbd6;
+  --ink:#0f141c; --ink-2:#3f4856; --ink-3:#6b7585; --ink-4:#97a0ae;
+  --signal:#2b59ff; --signal-wash:rgba(43,89,255,.10); --signal-soft:rgba(43,89,255,.14);
+  --fable:#0b9a88; --fable-wash:rgba(11,154,136,.10);
+  --warn:#c77700; --warn-wash:rgba(199,119,0,.12);
+  --crit:#d7263d; --crit-wash:rgba(215,38,61,.11);
+  --ok:#2c8a4b;
+  --pace:#8d97a7; --forecast-zone:rgba(120,135,160,.07);
+  --menubar:rgba(246,247,250,.72); --menubar-ink:#11161e;
+  --win-shadow:0 30px 80px rgba(20,30,50,.28), 0 0 0 .5px rgba(20,30,50,.22);
+  --wall-a:#cfd8e4; --wall-b:#eef1f6; --wall-line:rgba(70,90,125,.16);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#0b0e13; --page-ink:#e7ebf1; --page-muted:#8a94a4;
+    --surface:#151a22; --surface-2:#1b212b; --surface-3:#242b37; --line:#262e3a; --line-strong:#38414f;
+    --ink:#eef1f6; --ink-2:#c3cad5; --ink-3:#8f99a8; --ink-4:#646e7e;
+    --signal:#6a86ff; --signal-wash:rgba(106,134,255,.12); --signal-soft:rgba(106,134,255,.18);
+    --fable:#14a894; --fable-wash:rgba(20,168,148,.12);
+    --warn:#f0a830; --warn-wash:rgba(240,168,48,.13);
+    --crit:#ff5a67; --crit-wash:rgba(255,90,103,.13);
+    --ok:#4cc27a; --pace:#5d6878; --forecast-zone:rgba(140,155,180,.05);
+    --menubar:rgba(22,26,34,.62); --menubar-ink:#eef1f6;
+    --win-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.12);
+    --wall-a:#0c1520; --wall-b:#1a2433; --wall-line:rgba(130,160,210,.12);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"], .force-dark{
+  --page:#0b0e13; --page-ink:#e7ebf1; --page-muted:#8a94a4;
+  --surface:#151a22; --surface-2:#1b212b; --surface-3:#242b37; --line:#262e3a; --line-strong:#38414f;
+  --ink:#eef1f6; --ink-2:#c3cad5; --ink-3:#8f99a8; --ink-4:#646e7e;
+  --signal:#6a86ff; --signal-wash:rgba(106,134,255,.12); --signal-soft:rgba(106,134,255,.18);
+  --fable:#14a894; --fable-wash:rgba(20,168,148,.12);
+  --warn:#f0a830; --warn-wash:rgba(240,168,48,.13);
+  --crit:#ff5a67; --crit-wash:rgba(255,90,103,.13);
+  --ok:#4cc27a; --pace:#5d6878; --forecast-zone:rgba(140,155,180,.05);
+  --menubar:rgba(22,26,34,.62); --menubar-ink:#eef1f6;
+  --win-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.12);
+  --wall-a:#0c1520; --wall-b:#1a2433; --wall-line:rgba(130,160,210,.12);
+  color-scheme: dark;
+}
+:root[data-accent="iris"]{ --signal:#7a4dff; --signal-wash:rgba(122,77,255,.10); --signal-soft:rgba(122,77,255,.15) }
+:root[data-accent="ink"]{ --signal:#2f3a4c; --signal-wash:rgba(47,58,76,.10); --signal-soft:rgba(47,58,76,.14) }
+:root[data-theme="dark"][data-accent="iris"]{ --signal:#a184ff }
+:root[data-theme="dark"][data-accent="ink"]{ --signal:#c9d1de; --signal-wash:rgba(201,209,222,.10) }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ---------- control strip ---------- */
+.strip{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
+  padding:12px max(16px,2vw);background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.strip h1{font-size:13px;font-weight:600;margin:0 8px 0 0;letter-spacing:-.01em;display:flex;gap:8px;align-items:center}
+.strip h1 small{font-family:var(--mono);font-weight:400;font-size:10px;color:var(--page-muted);text-transform:uppercase;letter-spacing:.08em}
+.grp{display:flex;align-items:center;gap:8px}
+.grp > .gl{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--page-muted)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:2px;gap:1px}
+.seg button{border:0;background:transparent;padding:4px 9px;border-radius:6px;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--line-strong)}
+
+/* ---------- stage ---------- */
+.stage-wrap{padding:22px max(16px,2vw) 10px;display:flex;justify-content:center}
+.stage-outer{width:100%;max-width:1280px;position:relative;display:flex;justify-content:center}
+.stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(10,20,40,.25),0 0 0 1px var(--line-strong);background:var(--wall-b)}
+.wall{position:absolute;inset:0;background:radial-gradient(120% 90% at 18% 20%,var(--wall-b),var(--wall-a) 70%)}
+.wall svg{position:absolute;inset:0;width:100%;height:100%}
+.caption{max-width:1280px;margin:8px auto 40px;padding:0 max(16px,2vw);display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--page-muted);font-size:12.5px;line-height:1.5}
+.caption b{color:var(--page-ink);font-weight:600}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:14px;white-space:nowrap}
+
+/* ---------- menu bar ---------- */
+.menubar{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px 0 16px;background:var(--menubar);backdrop-filter:blur(30px) saturate(1.6);color:var(--menubar-ink);font-size:13px;z-index:5}
+.menubar .l, .menubar .r{display:flex;align-items:center;gap:18px}
+.menubar .l b{font-weight:700}
+.menubar .r{gap:14px}
+.mb-ic{width:16px;height:16px;opacity:.85}
+.status-item{display:flex;align-items:center;gap:5px;padding:2px 7px;border-radius:5px;border:0;background:transparent;height:22px}
+.status-item.open{background:rgba(127,127,140,.28)}
+.status-item svg{display:block}
+.status-item .num{font-size:11px;font-weight:500;letter-spacing:-.03em}
+.notch{position:absolute;top:0;left:50%;width:200px;height:32px;margin-left:-100px;background:#000;border-radius:0 0 13px 13px;z-index:20}
+
+/* ---------- generic window ---------- */
+.panel{position:absolute;background:var(--surface);color:var(--ink);border-radius:14px;box-shadow:var(--win-shadow);overflow:hidden}
+.titlebar{height:40px;display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid var(--line);background:var(--surface-2);font-size:13px;font-weight:600;position:relative}
+.lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.titlebar .t{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+
+/* ---------- popover ---------- */
+.popover{top:36px;right:120px;width:392px;border-radius:16px;animation:drop .22s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes drop{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+.pop-head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#3f4c63,#1d2533)}
+.who{flex:1;min-width:0;line-height:1.25}
+.who b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{font-size:11.5px;color:var(--ink-3)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;
+  padding:3px 7px;border-radius:5px;border:1px solid var(--line-strong);color:var(--ink-2);white-space:nowrap}
+.iconbtn{width:28px;height:28px;border-radius:7px;border:0;background:transparent;display:grid;place-items:center;color:var(--ink-3)}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+.spin svg{animation:spin .8s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.headline{margin:2px 12px 10px;padding:12px 14px;border-radius:11px;background:var(--surface-2);display:flex;gap:12px;align-items:flex-start}
+.headline .glyph{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.headline h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.headline p{margin:3px 0 0;font-size:12px;color:var(--ink-3);line-height:1.4}
+
+.cards{padding:0 12px;display:flex;flex-direction:column;gap:8px}
+.card{border:1px solid var(--line);border-radius:11px;padding:11px 12px 8px;background:var(--surface)}
+.card-top{display:flex;align-items:baseline;gap:8px}
+.card-top .lbl{font-size:12.5px;font-weight:600}
+.card-top .sub{font-size:11px;color:var(--ink-3)}
+.card-top .reset{margin-left:auto;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.figrow{display:flex;align-items:flex-end;gap:10px;margin:4px 0 2px}
+.big{font-family:var(--mono);font-size:24px;font-weight:400;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:12px;letter-spacing:-.02em;color:var(--ink-3);margin-left:2px}
+.verdict{font-size:11.5px;line-height:1.35;color:var(--ink-2);padding-bottom:2px}
+.verdict b{font-weight:600;color:var(--ink)}
+.stat{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.stat svg{flex:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair .big{font-size:20px}
+.chartbox{position:relative;margin-top:4px}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;top:0;pointer-events:none;transform:translate(-50%,-105%);background:var(--ink);color:var(--surface);font-size:10.5px;
+  padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:5;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.tip .num{font-size:10px}
+.tip i{display:inline-block;width:8px;height:2px;border-radius:1px;vertical-align:middle;margin-right:5px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--ink-2);margin:2px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:2px;border-radius:1px;display:inline-block}
+
+.pop-foot{display:flex;align-items:center;gap:6px;padding:10px 12px 12px;margin-top:10px;border-top:1px solid var(--line);font-size:12px}
+.pop-foot .ts{color:var(--ink-3);font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.textbtn{border:0;background:transparent;padding:5px 8px;border-radius:6px;color:var(--ink-2);font-size:12px}
+.textbtn:hover{background:var(--surface-2);color:var(--ink)}
+.mini-seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.mini-seg button{border:0;background:transparent;font-size:10.5px;padding:3px 7px;color:var(--ink-3)}
+.mini-seg button[aria-pressed="true"]{background:var(--surface-3);color:var(--ink)}
+
+/* bars + rings */
+.barrow{padding:9px 2px 10px;border-bottom:1px solid var(--line)}
+.barrow:last-child{border-bottom:0}
+.track{position:relative;height:8px;border-radius:4px;background:var(--surface-3);margin-top:7px}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.track .ghost{position:absolute;top:0;bottom:0;border-radius:0 4px 4px 0;opacity:.55;
+  background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px)}
+.track .tick{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px;box-shadow:0 0 0 2px var(--surface)}
+.rings{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ringcard{border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.ringcard .verdict{font-size:11px}
+
+.skel{background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2));background-size:200% 100%;animation:sh 1.3s linear infinite;border-radius:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.banner{margin:0 12px 10px;padding:10px 12px;border-radius:10px;background:var(--warn-wash);display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.4}
+.banner b{display:block;font-size:12.5px}
+.btn{border:0;border-radius:8px;padding:7px 13px;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--surface)}
+.btn.signal{background:var(--signal);color:#fff}
+.btn.ghost{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.stale{opacity:.5;filter:saturate(.3)}
+
+/* ---------- dynamic island ---------- */
+.island{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:30;background:#000;color:#eef1f6;
+  border-radius:0 0 18px 18px;overflow:hidden;transition:width .38s cubic-bezier(.3,1.25,.4,1),height .38s cubic-bezier(.3,1.25,.4,1),border-radius .3s;
+  width:340px;height:32px;cursor:pointer}
+.island.open{width:560px;border-radius:0 0 30px 30px;cursor:default}
+.island .compact{position:absolute;inset:0 0 auto 0;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 12px;transition:opacity .2s}
+.island.open .compact{opacity:0;pointer-events:none}
+.island .compact .l, .island .compact .r{display:flex;align-items:center;gap:6px;min-width:62px;white-space:nowrap}
+.island .compact .r{justify-content:flex-end;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.island .exp{position:absolute;left:0;right:0;top:32px;padding:6px 22px 18px;opacity:0;transition:opacity .25s .08s}
+.island.open .exp{opacity:1}
+.island.pulse-near{animation:glowN 2.4s ease-in-out infinite}
+.island.pulse-limit{animation:glowL 1.8s ease-in-out infinite}
+@keyframes glowN{50%{box-shadow:0 0 0 1.5px rgba(240,168,48,.55),0 6px 26px rgba(240,168,48,.28)}}
+@keyframes glowL{50%{box-shadow:0 0 0 1.5px rgba(255,90,103,.6),0 6px 28px rgba(255,90,103,.32)}}
+.island-hint{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:11.5px;color:var(--ink-2);background:var(--surface);
+  padding:5px 10px;border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;z-index:10}
+.irow{display:grid;grid-template-columns:96px 1fr 52px 112px;align-items:center;gap:12px;font-size:12px;padding:5px 0}
+.irow .t{color:#c3cad5}
+.irow .p{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.irow .rs{color:#8f99a8;font-size:11px;text-align:right}
+.irow .track{margin:0;height:6px;background:#242b37}
+.irow .track .tick{box-shadow:0 0 0 2px #000;background:#eef1f6}
+
+/* ---------- settings ---------- */
+.settings{left:50%;top:76px;width:820px;height:600px;margin-left:-410px;display:flex;flex-direction:column}
+.set-body{flex:1;display:flex;min-height:0}
+.sidebar{width:216px;flex:none;border-right:1px solid var(--line);background:var(--surface-2);padding:12px 10px;overflow:auto}
+.search{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px;margin-bottom:12px}
+.search input{border:0;background:transparent;outline:0;font:inherit;font-size:12.5px;color:var(--ink);width:100%}
+.side-h{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-4);margin:12px 8px 4px}
+.side-i{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;padding:6px 8px;border-radius:7px;font-size:13px;color:var(--ink-2);text-align:left}
+.side-i:hover{background:var(--surface-3)}
+.side-i[aria-current="true"]{background:var(--signal);color:#fff}
+.side-i[aria-current="true"] svg{color:#fff}
+.side-i svg{color:var(--ink-3);flex:none}
+.content{flex:1;overflow:auto;padding:22px 28px 28px}
+.content h2{font-size:20px;letter-spacing:-.02em;margin:0 0 4px;font-weight:600}
+.content .lede{color:var(--ink-3);font-size:12.5px;margin:0 0 16px;line-height:1.45}
+.group{border:1px solid var(--line);border-radius:11px;margin-bottom:14px;background:var(--surface)}
+.group-h{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);margin:16px 2px 6px}
+.row{display:flex;align-items:center;gap:16px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .rt{flex:1;min-width:0}
+.row .rt b{display:block;font-weight:500;font-size:13px}
+.row .rt small{display:block;color:var(--ink-3);font-size:11.5px;line-height:1.4;margin-top:2px}
+.toggle{width:34px;height:20px;border-radius:10px;border:0;background:var(--surface-3);position:relative;flex:none;transition:background .15s;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.toggle[aria-checked="true"]{background:var(--signal);box-shadow:none}
+.toggle[aria-checked="true"]::after{left:16px}
+.sr-hit mark{background:var(--signal-soft);color:inherit;border-radius:2px}
+.empty{color:var(--ink-3);font-size:13px;padding:30px 0}
+.chk{width:16px;height:16px;border-radius:4px;border:1px solid var(--line-strong);background:var(--surface);display:grid;place-items:center;padding:0}
+.chk[aria-checked="true"]{background:var(--signal);border-color:var(--signal);color:#fff}
+table.alerts{width:100%;border-collapse:collapse;font-size:12.5px}
+table.alerts th{font-family:var(--mono);font-weight:400;font-size:10px;color:var(--ink-3);text-align:center;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.alerts th:first-child, table.alerts td:first-child{text-align:left;padding-left:14px}
+table.alerts td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+table.alerts tr:last-child td{border-bottom:0}
+table.alerts td .chk{margin:auto}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.mbpreview{display:flex;gap:8px;flex-wrap:wrap}
+.mbpreview button{border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:8px 10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:92px}
+.mbpreview button[aria-pressed="true"]{border-color:var(--signal);box-shadow:0 0 0 2px var(--signal-soft)}
+.mbpreview .fake{height:22px;padding:0 8px;border-radius:5px;background:var(--surface);display:flex;align-items:center;gap:5px;box-shadow:0 0 0 1px var(--line)}
+.mbpreview small{font-size:11px;color:var(--ink-3)}
+.swatch{width:22px;height:22px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink-3)}
+
+/* ---------- sign-in ---------- */
+.signin{left:50%;top:110px;width:460px;margin-left:-230px}
+.si-body{padding:30px 34px 26px;text-align:center}
+.si-mark{width:56px;height:56px;border-radius:15px;margin:0 auto 16px;display:grid;place-items:center;background:var(--ink);color:var(--surface)}
+.si-body h2{margin:0 0 6px;font-size:21px;letter-spacing:-.02em;font-weight:600}
+.si-body p{margin:0 auto 18px;color:var(--ink-3);font-size:13px;line-height:1.5;max-width:340px}
+.si-steps{display:flex;justify-content:center;gap:6px;margin-bottom:22px}
+.si-steps button{border:0;background:var(--surface-3);height:4px;width:34px;border-radius:2px;padding:0}
+.si-steps button[aria-current="true"]{background:var(--signal)}
+.fine{font-size:11.5px;color:var(--ink-3);line-height:1.5;margin-top:18px;text-align:left;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:7px}
+.fine div{display:flex;gap:8px}
+.code{font-family:var(--mono);font-size:22px;letter-spacing:.12em;padding:12px 16px;border-radius:10px;background:var(--surface-2);display:inline-block;margin:4px 0 14px}
+.wait-line{width:220px;margin:4px auto 10px}
+.wait-line path{stroke-dasharray:4 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+
+.iconbtn:disabled{opacity:.35;cursor:not-allowed}.iconbtn:disabled:hover{background:transparent;color:var(--ink-3)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}.btn:disabled{opacity:.4;cursor:not-allowed}
+.banner.info{background:var(--surface-2)}.banner.crit{background:var(--crit-wash)}
+.content .banner{margin:10px 12px}
+.chip-reset{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--signal-wash);color:var(--signal)}
+.chip-reset svg{animation:spin 1.4s linear infinite}
+.chip-reset.dark{background:rgba(106,134,255,.18);color:#a9b8ff}
+.msg{padding:26px 26px 12px;text-align:center}
+.msg-ic{width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;margin:0 auto 12px;color:var(--ink-3);box-shadow:0 0 0 1px var(--line)}
+.msg h3{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.msg p{margin:0 auto 16px;font-size:12.5px;color:var(--ink-3);line-height:1.5;max-width:300px}
+.msg .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.si-body p.cap{font-size:11.5px;color:var(--ink-3);margin:14px auto 0;max-width:330px;line-height:1.45}
+select.stsel{font:inherit;font-size:12px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);max-width:100%}
+@media (max-width:760px){ .strip{gap:8px 12px} .strip h1{width:100%} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+
+<div class="strip" id="strip"></div>
+<div class="stage-wrap"><div class="stage-outer" id="outer"><div class="stage" id="stage"></div></div></div>
+<div class="caption" id="caption"></div>
+
+<script>
+/* ======================= model ======================= */
+const NOW = new Date(2026,10,19,13,46);
+const H = 3600e3;
+const WIN = {
+  session:{label:'Session', sub:'5-hour window', start:new Date(2026,10,19,11,0), span:5*H, kind:'5h', series:'signal'},
+  weekly:{label:'Weekly', sub:'All models', start:new Date(2026,10,16,9,0), span:168*H, kind:'7d', series:'signal'},
+  fable:{label:'Fable 5.2', sub:'Weekly', start:new Date(2026,10,16,9,0), span:168*H, kind:'7d', series:'fable'},
+  opus:{label:'Opus', sub:'Weekly', start:new Date(2026,10,16,9,0), span:168*H, kind:'7d', series:'signal'},
+  credits:{label:'Extra usage', sub:'Team credits', start:new Date(2026,10,1,0,0), span:new Date(2026,11,1)-new Date(2026,10,1), kind:'mo', series:'signal', cap:50},
+};
+const PLANS = {
+  pro:{name:'Pro', windows:['session','weekly'], email:'maya@northwind.studio', init:'MO'},
+  max:{name:'Max 20x', windows:['session','weekly','fable','opus'], email:'maya@northwind.studio', init:'MO'},
+  ultra:{name:'Ultra', windows:['weekly','fable'], email:'maya@northwind.studio', init:'MO'},
+  team:{name:'Team', windows:['session','weekly','credits'], email:'maya@northwind.studio', init:'MO', org:'Northwind Studio'},
+};
+const VAL = {
+  normal:{session:.38, weekly:.41, fable:.52, opus:.22, credits:.37},
+  near:{session:.88, weekly:.86, fable:.91, opus:.47, credits:.87},
+  limit:{session:[1,.46], weekly:.93, fable:[1,.42], opus:.58, credits:[1,.55]},
+};
+const OVR = { pro:{normal:{weekly:.63}}, ultra:{normal:{weekly:.44}, limit:{weekly:[1,.44], fable:[1,.39]}} };
+
+function seeded(s){ return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646 } }
+function hash(str){ let h=7; for(const c of str) h=(h*31+c.charCodeAt(0))%2147483647; return h||1 }
+
+function buildWindow(id, plan, state){
+  const w = WIN[id];
+  const vs = ['near','limit'].includes(state) ? state : 'normal';
+  const raw = OVR[plan]?.[vs]?.[id] ?? VAL[vs][id];
+  const [used, hitAt] = Array.isArray(raw) ? raw : [raw, null];
+  const elapsed = (NOW - w.start) / w.span;
+  const rate = used / elapsed;
+  const proj = hitAt ? 1 : used + rate * (1 - elapsed);
+  const runout = (!hitAt && proj > 1) ? elapsed + (1 - used) / rate : null;
+  const status = hitAt ? 'limit' : used >= .85 ? 'near' : runout ? 'pace' : 'ok';
+  const m = {id, ...w, used, hitAt, elapsed, rate, proj, runout, status};
+  m.history = history(m, plan + state);
+  return m;
+}
+function history(m, seed){
+  const rng = seeded(hash(m.id + seed));
+  const end = m.hitAt ?? m.elapsed, n = m.kind === '5h' ? 46 : 90;
+  const inc = [];
+  for (let i = 0; i < n; i++){
+    const d = new Date(+m.start + (end * (i + .5) / n) * m.span), hr = d.getHours();
+    const night = m.kind !== '5h' && (hr < 8 || hr >= 23);
+    const r = rng();
+    inc.push(r < .22 ? 0 : Math.pow(r, 2.2) * (night ? .04 : 1));
+  }
+  const total = inc.reduce((a, b) => a + b, 0), target = m.hitAt ? 1 : m.used;
+  let acc = 0; const pts = [[0, 0]];
+  inc.forEach((v, i) => { acc += v / total * target; pts.push([end * (i + 1) / n, acc]) });
+  if (m.hitAt) pts.push([m.elapsed, 1]);
+  return pts;
+}
+function model(){
+  if (S.state === 'nolimits') return [];
+  const ms = PLANS[S.plan].windows.map(id => buildWindow(id, S.plan, S.state));
+  if (S.state === 'resetting'){ const t = ms.filter(m => m.kind === '5h'); (t.length ? t : ms).forEach(m => m.resetting = true) }
+  /* pace hint: one meter only, never early in a window */
+  const cand = ms.filter(m => !m.hitAt && !m.resetting && m.elapsed >= .15);
+  if (cand.length) mostUrgent(cand).hint = true;
+  return ms;
+}
+function urgency(m){ return m.hitAt ? 10 - m.hitAt : m.runout ? 2 + (1 - m.runout) : m.proj }
+function mostUrgent(ms){ return [...ms].sort((a, b) => urgency(b) - urgency(a))[0] }
+
+/* ======================= formatting ======================= */
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pct = v => Math.round(v * 100) + '%';
+const at = (m, f) => new Date(+m.start + f * m.span);
+function clock(d, round){
+  const r = new Date(Math.round(d / round) * round);
+  let h = r.getHours(), mi = r.getMinutes(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
+  return mi ? `${h}:${String(mi).padStart(2,'0')} ${ap}` : `${h} ${ap}`;
+}
+function when(m, d){
+  if (m.kind === 'mo') return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+  const round = m.kind === '5h' ? 5 * 60e3 : H;
+  const r = new Date(Math.round(d / round) * round);
+  const sameDay = r.toDateString() === NOW.toDateString();
+  return sameDay ? (m.kind === '7d' ? 'today ' : '') + clock(r, round) : `${DAYS[r.getDay()]} ${clock(r, round)}`;
+}
+function dur(ms){
+  const mins = Math.round(ms / 60e3);
+  if (mins >= 36 * 60) return `${Math.round(mins / 1440)} days`;
+  if (mins >= 60) { const h = Math.floor(mins / 60), mm = mins % 60; return mm && h < 10 ? `${h}h ${mm}m` : `${Math.round(mins/60)}h` }
+  return `${mins} min`;
+}
+function resetText(m){
+  const end = at(m, 1);
+  if (m.kind === '5h') return `resets in ${dur(end - NOW)}`;
+  if (m.kind === 'mo') return `resets ${MONTHS[end.getMonth()]} ${end.getDate()}`;
+  return `resets ${DAYS[end.getDay()]} ${clock(end, H)}`;
+}
+function valueText(m){
+  return m.kind === 'mo' ? `$${(m.used * m.cap).toFixed(2)}<small>of $${m.cap}</small>` : `${Math.round(m.used*100)}<small>%</small>`;
+}
+function verdict(m){
+  const end = at(m, 1);
+  if (m.resetting) return '';
+  if (m.hitAt) return `<b>Limit reached ${when(m, at(m, m.hitAt))}</b> · back ${when(m, end)}${m.kind==='5h' ? ` (in ${dur(end - NOW)})` : ''}`;
+  if (!m.hint) return '';
+  if (m.runout) { const r = at(m, m.runout); return `<b>At this pace, runs out ${when(m, r)}</b> — ${dur(end - r)} before reset`; }
+  if (m.proj >= .9) return `<b>At this pace, lands near ${pct(m.proj)}</b> at reset`;
+  return `<b>At this pace, ${pct(1 - m.proj)} headroom</b> at reset`;
+}
+const STATUS = {
+  ok:{label:'On pace', color:'var(--ok)', icon:'<path d="M2.5 6.2 5 8.6 9.5 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'},
+  pace:{label:'Over pace', color:'var(--warn)', icon:'<path d="M3 9 9 3M4.5 3H9v4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'},
+  near:{label:'Near limit', color:'var(--warn)', icon:'<path d="M6 1.8 10.6 10H1.4z" fill="currentColor"/><path d="M6 5v2.3" stroke="var(--surface)" stroke-width="1.3" stroke-linecap="round"/>'},
+  limit:{label:'Limit hit', color:'var(--crit)', icon:'<circle cx="6" cy="6" r="4.8" fill="currentColor"/><path d="M3.8 6h4.4" stroke="var(--surface)" stroke-width="1.5" stroke-linecap="round"/>'},
+};
+const stat = s => `<span class="stat"><svg width="12" height="12" viewBox="0 0 12 12" style="color:${STATUS[s].color}">${STATUS[s].icon}</svg>${STATUS[s].label}</span>`;
+const statM = m => ((m.status === 'ok' || m.status === 'pace') && !m.hint) ? '' : stat(m.status);
+const seriesColor = m => m.series === 'fable' ? 'var(--fable)' : 'var(--signal)';
+const statusColor = m => m.status === 'limit' ? 'var(--crit)' : m.status === 'ok' ? seriesColor(m) : 'var(--warn)';
+
+/* ======================= icons ======================= */
+const MARK = (s=16, c='currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.62 13.18A6.2 6.2 0 1 1 12.38 13.18" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1.8" stroke-linecap="round"/><path d="M3.62 13.18A6.2 6.2 0 0 1 11.56 3.72" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><line x1="8" y1="8.8" x2="9.14" y2="4.55" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8.8" r="1.5" fill="${c}"/></svg>`; // Dual Dial template glyph (approved icon)
+const I = {
+  refresh:'<svg width="15" height="15" viewBox="0 0 16 16"><path d="M13.2 8A5.2 5.2 0 1 1 11.6 4.3M13.2 2.6v3.2H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  gear:'<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  search:'<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  wifi:'<svg class="mb-ic" viewBox="0 0 16 16"><path d="M1.5 6a9.5 9.5 0 0 1 13 0M3.8 8.4a6.2 6.2 0 0 1 8.4 0M6 10.8a3 3 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="13" r="1.1" fill="currentColor"/></svg>',
+  batt:'<svg width="25" height="13" viewBox="0 0 25 13" style="opacity:.85"><rect x=".75" y=".75" width="21" height="11.5" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="2.5" width="13.5" height="8" rx="1.8" fill="currentColor"/><path d="M23.3 4.6v3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  ctl:'<svg class="mb-ic" viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="4" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12.5" cy="5" r="1.3" fill="currentColor"/><rect x="1.5" y="9" width="13" height="4" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3.5" cy="11" r="1.3" fill="currentColor"/></svg>',
+};
+const SIDE_IC = {
+  general:'<path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  account:'<circle cx="8" cy="5.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14a5.2 5.2 0 0 1 10.4 0" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+  refresh:'<path d="M13.2 8A5.2 5.2 0 1 1 11.6 4.3M13.2 2.6v3.2H10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  display:'<rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 5.5h13" stroke="currentColor" stroke-width="1.4"/>',
+  island:'<rect x="3" y="2" width="10" height="4.5" rx="2.25" fill="currentColor"/><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+  alerts:'<path d="M8 2a4 4 0 0 1 4 4v3l1.3 2.2H2.7L4 9V6a4 4 0 0 1 4-4zM6.5 13.5a1.6 1.6 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  appearance:'<circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="currentColor"/>',
+  history:'<path d="M2 13.5h12M4 11V8M7 11V4.5M10 11V6.5M13 11V3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  about:'<circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+};
+
+/* ======================= charts ======================= */
+const CHARTS = {}; let chartSeq = 0;
+function ticks(m){
+  if (m.kind === '5h') return [0,1,2,3,4,5].map(i => [i/5, i === 5 ? '4 pm' : String((11 + i - 1) % 12 + 1)]);
+  if (m.kind === 'mo') return [0,7,14,21].map(d => [d/30, `Nov ${d+1}`]).concat([[1,'Dec 1']]);
+  return [0,1,2,3,4,5,6].map(i => [i/7, DAYS[(1 + i) % 7]]).concat([[1, 'Mon']]);
+}
+/* ms: 1 or 2 window models sharing the same time axis */
+function chart(ms, {w = 340, h = 76, compact = false, dark = false, labels = false} = {}){
+  const id = 'c' + (++chartSeq);
+  const pl = compact ? 2 : 26, pr = labels ? 74 : (compact ? 4 : 8), pt = compact ? 6 : 12, pb = compact ? 4 : 16;
+  const pw = w - pl - pr, ph = h - pt - pb;
+  const X = f => pl + f * pw, Y = v => pt + (1 - Math.min(v, 1.0)) * ph;
+  const m0 = ms[0], grid = dark ? '#2a313d' : 'var(--line)', muted = dark ? '#8f99a8' : 'var(--ink-3)', pace = dark ? '#5d6878' : 'var(--pace)';
+  const surf = dark ? '#000' : 'var(--surface)';
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" data-chart="${id}" role="img" aria-label="${ms.map(m => `${m.label} ${pct(m.used)}, ${verdict(m).replace(/<[^>]+>/g,'')}`).join('; ')}">`;
+  // forecast zone
+  s += `<rect x="${X(m0.elapsed)}" y="${pt}" width="${X(1) - X(m0.elapsed)}" height="${ph}" fill="${dark ? 'rgba(140,155,180,.06)' : 'var(--forecast-zone)'}"/>`;
+  // grid
+  [0, .5].forEach(v => s += `<line x1="${pl}" x2="${X(1)}" y1="${Y(v)}" y2="${Y(v)}" stroke="${grid}" stroke-width="1"/>`);
+  const lim = ms.some(m => m.status === 'limit') ? (dark ? '#ff5a67' : 'var(--crit)') : (dark ? '#3a4352' : 'var(--line-strong)');
+  s += `<line x1="${pl}" x2="${X(1)}" y1="${Y(1)}" y2="${Y(1)}" stroke="${lim}" stroke-width="1"/>`;
+  if (!compact){
+    s += `<text x="${pl - 6}" y="${Y(1) + 3}" text-anchor="end" font-size="8.5" fill="${muted}" font-family="Martian Mono, monospace">100</text>`;
+    s += `<text x="${pl - 6}" y="${Y(.5) + 3}" text-anchor="end" font-size="8.5" fill="${muted}" font-family="Martian Mono, monospace">50</text>`;
+    ticks(m0).forEach(([f, t], i, arr) => {
+      const anchor = i === 0 ? 'start' : i === arr.length - 1 ? 'end' : 'middle';
+      s += `<text x="${X(f)}" y="${h - 3}" text-anchor="${anchor}" font-size="8.5" fill="${muted}" font-family="Schibsted Grotesk, sans-serif">${t}</text>`;
+    });
+  }
+  // even pace
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="${pace}" stroke-width="1.4" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>`;
+  if (!compact && !labels) s += `<text x="${X(.985)}" y="${Y(.985) + 12}" text-anchor="end" font-size="8.5" fill="${muted}" font-family="Schibsted Grotesk, sans-serif">even pace</text>`;
+  // now
+  s += `<line x1="${X(m0.elapsed)}" x2="${X(m0.elapsed)}" y1="${pt - (compact ? 2 : 6)}" y2="${Y(0)}" stroke="${dark ? '#c3cad5' : 'var(--ink-3)'}" stroke-width="1" opacity=".55"/>`;
+  if (!compact) s += `<text x="${X(m0.elapsed)}" y="${pt - 8 < 6 ? 6 : pt - 8}" text-anchor="middle" font-size="8" fill="${muted}" font-family="Martian Mono, monospace" letter-spacing=".05em">NOW</text>`;
+  const ends = [];
+  ms.forEach((m, si) => {
+    const col = seriesColor(m), pc = statusColor(m);
+    const d = m.history.map(([f, v], i) => `${i ? 'L' : 'M'}${X(f).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+    if (si === 0) s += `<path d="${d}L${X(m.elapsed)},${Y(0)}L${X(0)},${Y(0)}Z" fill="${m.series === 'fable' ? 'var(--fable-wash)' : 'var(--signal-wash)'}"/>`;
+    // projection
+    if (!m.hitAt && m.hint){
+      const ef = m.runout ?? 1, ev = m.runout ? 1 : m.proj;
+      s += `<line x1="${X(m.elapsed)}" y1="${Y(m.used)}" x2="${X(Math.min(ef,1))}" y2="${Y(ev)}" stroke="${pc}" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+      if (m.runout){
+        s += `<circle cx="${X(m.runout)}" cy="${Y(1)}" r="4.5" fill="${pc}" stroke="${surf}" stroke-width="2"/>`;
+        if (!compact && !labels){
+          const right = m.runout < .78, lx = right ? X(m.runout) + 8 : X(m.runout) - 8;
+          s += `<text x="${lx}" y="${Y(1) + 12}" text-anchor="${right ? 'start' : 'end'}" font-size="9" font-weight="600" fill="${dark ? '#eef1f6' : 'var(--ink)'}" font-family="Schibsted Grotesk, sans-serif">out ${when(m, at(m, m.runout))}</text>`;
+        }
+      }
+    }
+    s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (m.hitAt) s += `<circle cx="${X(m.hitAt)}" cy="${Y(1)}" r="4.5" fill="${dark ? '#ff5a67' : 'var(--crit)'}" stroke="${surf}" stroke-width="2"/>`;
+    s += `<circle cx="${X(m.elapsed)}" cy="${Y(m.used)}" r="4" fill="${col}" stroke="${surf}" stroke-width="2"/>`;
+    ends.push({m, y: m.hint ? Y(m.runout ? 1 : m.proj) : Y(m.used), ex: X(m.hint ? Math.min(m.runout ?? 1, 1) : m.elapsed)});
+  });
+  if (labels){
+    ends.sort((a, b) => a.y - b.y);
+    if (ends.length > 1 && ends[1].y - ends[0].y < 26){ const mid = Math.max(ends[0].y, 24); ends[0].ly = mid - 13; ends[1].ly = mid + 13 }
+    ends.forEach(e => {
+      const ly = e.ly ?? e.y, ex = e.ex;
+      s += `<line x1="${ex + 6}" y1="${e.y}" x2="${X(1) + 8}" y2="${ly}" stroke="${muted}" stroke-width="1" opacity=".5"/>`;
+      s += `<text x="${X(1) + 12}" y="${ly - 1}" font-size="10" font-weight="600" fill="var(--ink)" font-family="Schibsted Grotesk, sans-serif">${e.m.label}</text>`;
+      s += `<text x="${X(1) + 12}" y="${ly + 10}" font-size="9" fill="${muted}" font-family="Schibsted Grotesk, sans-serif">${e.m.hitAt ? 'limit hit' : !e.m.hint ? pct(e.m.used) + ' used' : e.m.runout ? 'out ' + when(e.m, at(e.m, e.m.runout)) : pct(e.m.proj) + ' at reset'}</text>`;
+    });
+  }
+  s += `<line class="xh" x1="0" x2="0" y1="${pt}" y2="${Y(0)}" stroke="${dark ? '#eef1f6' : 'var(--ink)'}" stroke-width="1" opacity="0"/>`;
+  s += `<rect x="${pl}" y="0" width="${pw}" height="${h}" fill="transparent" class="hit"/>`;
+  s += `</svg>`;
+  CHARTS[id] = {ms, pl, pw, w};
+  return `<div class="chartbox">${s}<div class="tip" hidden></div></div>`;
+}
+function valueAt(m, f){
+  if (f > m.elapsed) return {v: Math.min(1, m.hitAt ? 1 : m.used + m.rate * (f - m.elapsed)), proj: !m.hitAt};
+  const h = m.history; let i = 1; while (i < h.length && h[i][0] < f) i++;
+  const [f0, v0] = h[i-1], [f1, v1] = h[Math.min(i, h.length-1)];
+  return {v: f1 === f0 ? v1 : v0 + (v1 - v0) * (f - f0) / (f1 - f0), proj: false};
+}
+function onChartMove(e){
+  const svg = e.target.closest('svg[data-chart]'); if (!svg) return;
+  const c = CHARTS[svg.dataset.chart]; if (!c) return;
+  const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * (c.w / r.width);
+  const f = Math.max(0, Math.min(1, (x - c.pl) / c.pw));
+  const tip = svg.nextElementSibling, m0 = c.ms[0], fx = c.pl + f * c.pw;
+  const xh = svg.querySelector('.xh'); xh.setAttribute('x1', fx); xh.setAttribute('x2', fx); xh.setAttribute('opacity', .35);
+  const rows = c.ms.map(m => { const {v, proj} = valueAt(m, f); return `<div><i style="background:${seriesColor(m)}"></i>${m.label} <span class="num">${m.kind === 'mo' ? '$' + (v * m.cap).toFixed(2) : pct(v)}</span>${proj ? ' <span style="opacity:.6">projected</span>' : ''}</div>` }).join('');
+  const d = at(m0, f);
+  tip.innerHTML = `<div style="opacity:.7">${m0.kind === 'mo' ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : (m0.kind === '7d' ? DAYS[d.getDay()] + ' ' : '') + clock(d, m0.kind === '5h' ? 5*60e3 : H)} · even pace ${pct(f)}</div>${rows}`;
+  tip.style.left = (fx / c.w * 100) + '%'; tip.hidden = false;
+}
+function onChartLeave(e){
+  const svg = e.target.closest?.('svg[data-chart]'); if (!svg) return;
+  svg.nextElementSibling.hidden = true; svg.querySelector('.xh').setAttribute('opacity', 0);
+}
+
+function bar(m, dark){
+  const pc = statusColor(m);
+  const ghostW = (m.hitAt || !m.hint) ? 0 : Math.max(0, Math.min(1, m.proj) - m.used);
+  return `<div class="track"${dark ? ' style="background:#242b37"' : ''}>
+    <div class="fill" style="width:${Math.min(1, m.used) * 100}%;background:${m.status === 'limit' ? pc : seriesColor(m)}"></div>
+    ${ghostW > .005 ? `<div class="ghost" style="left:${m.used*100}%;width:${ghostW*100}%;color:${pc}"></div>` : ''}
+    <div class="tick" style="left:${m.elapsed*100}%" title="Even pace: ${pct(m.elapsed)}"></div></div>`;
+}
+function ring(m, size = 74, stroke = 7, dark = false){
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, f = Math.min(1, m.used);
+  const ang = m.elapsed * 2 * Math.PI - Math.PI / 2, cx = size / 2;
+  const tx = cx + Math.cos(ang) * r, ty = cx + Math.sin(ang) * r;
+  const tick = size > 30 ? `<line x1="${cx + Math.cos(ang) * (r - stroke * .7)}" y1="${cx + Math.sin(ang) * (r - stroke * .7)}" x2="${cx + Math.cos(ang) * (r + stroke)}" y2="${cx + Math.sin(ang) * (r + stroke)}" stroke="${dark ? '#eef1f6' : 'var(--ink)'}" stroke-width="2" stroke-linecap="round"/>` : '';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${dark ? '#2a313d' : 'var(--surface-3)'}" stroke-width="${stroke}"/>
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${m.status === 'limit' || m.status === 'near' ? statusColor(m) : seriesColor(m)}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 ${cx} ${cx})"/>${tick}</svg>`;
+}
+
+/* ======================= state ======================= */
+const S = {plan:'max', state:'normal', surface:'popover', theme:'auto', style:'pace', mbStyle:'pace',
+  islandOpen:false, islandPinned:false, islandMode:'notable', islandMeter:'urgent', pane:'general', query:'', signStep:0, accent:'ultramarine',
+  refreshing:false, sessInt:'15m', weekInt:'60m', nearInt:'15m', liveInt:'30s', nearThr:'80', copied:false, terminal:false, usedMode:'used',
+  tog:{island:true, login:true, adaptive:true, battery:true, wake:true, net:true, popopen:true, hover:true, pulse:true, reset:true, signinalert:true, pausedalert:true, livefeed:false, sound:false, ondemand:true, history:true, pill:false, hidefs:true, debuglog:false},
+  alerts:{}};
+
+/* ======================= menu bar ======================= */
+function statusItem(ms){
+  const st = S.state;
+  if (st === 'signedout') return `${MARK(15)}<span style="font-size:11.5px;opacity:.7">Sign in</span>`;
+  if (st === 'notinstalled') return `${MARK(15)}<span style="font-size:11.5px;opacity:.7">Set up</span>`;
+  if (st === 'disconnected') return `<span style="opacity:.45;display:inline-flex">${MARK(15)}</span><span style="font-size:11.5px;opacity:.55">Off</span>`;
+  if (st === 'loading') return `${MARK(15)}<span class="num" style="opacity:.5">··</span>`;
+  if (st === 'nolimits') return `${MARK(15)}<span class="num" style="opacity:.6">–</span>`;
+  if (st === 'error' || st === 'rejected') return `${MARK(15)}<svg width="10" height="10" viewBox="0 0 12 12" style="color:var(--warn)">${STATUS.near.icon.replace('var(--surface)', '#000')}</svg>`;
+  const act = ms.filter(m => !m.resetting), u = mostUrgent(act.length ? act : ms), col = u.status === 'limit' ? 'var(--crit)' : (u.status === 'near' ? 'var(--warn)' : 'currentColor');
+  const ratio = u.used / u.elapsed, deg = u.hitAt ? -90 : Math.max(-70, Math.min(20, -(ratio - 1) * 70 - 0));
+  const arrow = `<svg width="11" height="11" viewBox="0 0 12 12" style="transform:rotate(${deg}deg);color:${col}"><path d="M1.5 6h8.5M6.8 2.6 10.2 6 6.8 9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const showArrow = u.hitAt || u.elapsed >= .15;
+  const val = u.hitAt ? (u.kind === '5h' ? dur(at(u, 1) - NOW) : 'Mon') : u.kind === 'mo' ? '$' + Math.round(u.used * u.cap) : pct(u.used);
+  let out;
+  switch (S.mbStyle){
+    case 'icon': out = ring({...u, elapsed:0}, 16, 2.6).replace('<svg', `<svg style="color:${col}"`); break;
+    case 'percent': out = `${MARK(14)}<span class="num" style="color:${col}">${val}</span>`; break;
+    case 'bars': out = `${MARK(14)}<svg width="${ms.length * 5}" height="14" viewBox="0 0 ${ms.length*5} 14">${ms.map((m, i) => `<rect x="${i*5}" y="0" width="3" height="14" rx="1" fill="currentColor" opacity=".25"/><rect x="${i*5}" y="${14 - 14 * Math.min(1, m.used)}" width="3" height="${14 * Math.min(1, m.used)}" rx="1" fill="${m.status === 'limit' ? 'var(--crit)' : m.status === 'near' ? 'var(--warn)' : 'currentColor'}"/>`).join('')}</svg>`; break;
+    case 'countdown': { const s = ms.find(m => m.kind === '5h') || ms[0]; out = `${MARK(14)}<span class="num">${s.kind === '5h' ? dur(at(s,1) - NOW) : 'Mon 9a'}</span>`; break; }
+    default: out = `${MARK(14)}${showArrow ? arrow : ''}<span class="num" style="color:${col}">${val}</span>`;
+  }
+  if (st === 'paused' || st === 'stale') return `<span style="display:inline-flex;align-items:center;gap:5px;opacity:.5">${out}</span>${st === 'paused' ? `<svg width="9" height="10" viewBox="0 0 9 10" style="color:var(--warn)"><path d="M2 1v8M7 1v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>` : ''}`;
+  return out;
+}
+function menubar(ms){
+  return `<div class="menubar"><div class="l"><svg width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/></svg><b>Xcode</b><span>File</span><span>Edit</span><span>View</span><span>Navigate</span><span>Product</span><span>Window</span><span>Help</span></div>
+  <div class="r"><button class="status-item ${S.surface === 'popover' ? 'open' : ''}" data-act="toggle-pop" title="Claude Token Monitor">${statusItem(ms)}</button>${I.batt}${I.wifi}${I.search.replace('13','15').replace('13','15')}${I.ctl}<span>Thu 19 Nov&nbsp; 1:46 PM</span></div></div>`;
+}
+
+/* ======================= popover ======================= */
+const NOREF = ['error','stale','rejected','throttled'];
+const who = () => S.state === 'changed' ? {email:'j.rivera@northwind.studio', init:'JR'} : {email:PLANS[S.plan].email, init:PLANS[S.plan].init};
+function popHeader(){
+  const p = PLANS[S.plan], w = who(), off = NOREF.includes(S.state);
+  const ttl = S.state === 'throttled' ? 'Manual refresh is off until 3:41 pm' : off ? 'Refresh is unavailable right now' : 'Refresh now';
+  return `<div class="pop-head"><div class="avatar">${w.init}</div><div class="who"><b>${w.email}</b><small>${p.org ? p.org + ' · ' : ''}Claude account</small></div>
+    <span class="badge">${p.name}</span><button class="iconbtn ${S.refreshing ? 'spin' : ''}" data-act="refresh" ${off ? 'disabled' : ''} title="${ttl}" aria-label="${ttl}">${I.refresh}</button></div>`;
+}
+const INFO = '<circle cx="6" cy="6" r="4.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 5.4v2.8M6 3.6v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+const headBox = (icon, color, h, p) => `<div class="headline"><div class="glyph"><svg width="14" height="14" viewBox="0 0 12 12" style="color:${color}">${icon}</svg></div><div><h3>${h}</h3><p>${p}</p></div></div>`;
+function headline(ms){
+  const act = ms.filter(m => !m.resetting);
+  if (!act.length) return headBox(INFO, 'var(--ink-3)', 'Window reset', 'Waiting for the new figures. This takes a moment.');
+  const u = mostUrgent(act), others = act.filter(m => m !== u), hm = act.find(m => m.hint);
+  let glyph, h, p;
+  if (u.hitAt){ glyph = 'limit'; h = `${u.label} limit reached. Back ${when(u, at(u, 1))}.`;
+    const alt = others.find(o => !o.hitAt); p = alt ? `${alt.label} still has ${pct(1 - alt.used)} left${alt.kind === '7d' ? ' this week' : ''}.` : `Every window on this plan is used up until the reset.`; }
+  else if (u.runout && u.hint){ glyph = u.status === 'near' ? 'near' : 'pace'; const r = at(u, u.runout);
+    h = `At this pace, ${u.label} runs out ${when(u, r)}`; p = `That is ${dur(at(u,1) - r)} before it resets${u.series === 'fable' ? ' — consider another model for routine work' : ''}.`; }
+  else { const top = [...act].sort((a, b) => b.used - a.used)[0]; glyph = u.status === 'near' ? 'near' : 'ok';
+    h = u.status === 'near' ? `${u.label} is near its limit` : act.length === 1 ? 'On a comfortable pace' : 'Comfortable across every window';
+    p = `Busiest is ${top.label} at ${pct(top.used)}.` + (hm && !hm.runout ? ` At this pace, ${hm.label} lands near ${pct(hm.proj)} at reset.` : ''); }
+  return headBox(STATUS[glyph].icon, STATUS[glyph].color, h, p);
+}
+const resetBody = m => `<div class="card-top"><span class="lbl">${m.label}</span><span class="sub">${m.sub}</span></div><div class="figrow" style="margin:9px 0 5px"><span class="chip-reset">${I.refresh.replace('width="15" height="15"','width="12" height="12"')} Reset · refreshing</span></div><div class="verdict" style="color:var(--ink-3)">New figures arrive in a moment.</div>`;
+const resetCard = m => `<div class="card">${resetBody(m)}</div>`;
+function cardFull(m, h = 74){
+  if (m.resetting) return resetCard(m);
+  return `<div class="card"><div class="card-top"><span class="lbl">${m.label}</span><span class="sub">${m.sub}</span><span class="reset">${resetText(m)}</span></div>
+    <div class="figrow"><span class="big">${valueText(m)}</span><span style="flex:1"></span>${statM(m)}</div>
+    ${verdict(m) ? `<div class="verdict">${verdict(m)}</div>` : ''}${chart([m], {w:342, h})}</div>`;
+}
+function cardMini(m){
+  if (m.resetting) return resetCard(m);
+  return `<div class="card"><div class="card-top"><span class="lbl">${m.label}</span><span class="sub">${m.sub}</span></div>
+    <div class="figrow"><span class="big">${valueText(m)}</span><span style="flex:1"></span>${statM(m)}</div>
+    ${chart([m], {w:158, h:42, compact:true})}${verdict(m) ? `<div class="verdict" style="margin-top:5px;font-size:11px">${verdict(m)}</div>` : ''}</div>`;
+}
+function paceView(ms){
+  if (S.plan === 'ultra'){
+    const [wk, fb] = ms;
+    if (wk.resetting) return ms.map(resetCard).join('');
+    return `<div class="card"><div class="card-top"><span class="lbl">This week</span><span class="sub">One 7-day window</span><span class="reset">${resetText(wk)}</span></div>
+      <div class="legend" style="margin:8px 0 2px"><span><i style="background:var(--signal)"></i>All models</span><span><i style="background:var(--fable)"></i>Fable 5.2</span><span><i style="background:var(--pace);height:0;border-top:2px dotted var(--pace)"></i>Even pace</span></div>
+      ${chart([wk, fb], {w:342, h:150, labels:true})}</div>
+      <div class="pair">${[wk, fb].map(m => `<div class="card"><div class="card-top"><span class="dot" style="background:${seriesColor(m)}"></span><span class="lbl">${m.label}</span></div>
+        <div class="figrow"><span class="big">${valueText(m)}</span><span style="flex:1"></span>${statM(m)}</div>${verdict(m) ? `<div class="verdict" style="font-size:11px">${verdict(m)}</div>` : ''}</div>`).join('')}</div>`;
+  }
+  const full = ms.filter(m => m.kind !== '7d' || m.id === 'weekly'), minis = ms.filter(m => !full.includes(m));
+  const h = ms.length > 3 ? 66 : 80;
+  return full.map(m => cardFull(m, h)).join('') + (minis.length ? `<div class="pair">${minis.map(cardMini).join('')}</div>` : '');
+}
+function barsView(ms){
+  return `<div class="card">${ms.map(m => m.resetting ? `<div class="barrow">${resetBody(m)}</div>` : `<div class="barrow"><div class="card-top"><span class="lbl">${m.label}</span><span class="sub">${m.sub}</span><span class="reset">${resetText(m)}</span></div>
+    <div class="figrow"><span class="big" style="font-size:19px">${valueText(m)}</span><span style="flex:1"></span>${statM(m)}</div>${bar(m)}
+    ${verdict(m) ? `<div class="verdict" style="margin-top:7px">${verdict(m)}</div>` : ''}</div>`).join('')}
+    <div class="legend" style="padding:6px 2px 4px;color:var(--ink-3)"><span><i style="width:2px;height:10px;background:var(--ink)"></i>even pace now</span><span><i style="width:14px;height:8px;background:repeating-linear-gradient(135deg,var(--ink-3) 0 2px,transparent 2px 5px)"></i>projected by reset</span></div></div>`;
+}
+function ringsView(ms){
+  return `<div class="rings">${ms.map(m => m.resetting ? `<div class="ringcard"><div class="lbl" style="font-weight:600;font-size:12.5px">${m.label}</div><span class="chip-reset">${I.refresh.replace('width="15" height="15"','width="12" height="12"')} Reset · refreshing</span></div>` : `<div class="ringcard"><div style="position:relative">${ring(m)}<div style="position:absolute;inset:0;display:grid;place-items:center"><span class="big" style="font-size:17px">${m.kind === 'mo' ? '$' + Math.round(m.used*m.cap) : Math.round(m.used*100) + '<small>%</small>'}</span></div></div>
+    <div><div class="lbl" style="font-weight:600;font-size:12.5px">${m.label}</div><div class="sub" style="font-size:11px;color:var(--ink-3)">${resetText(m)}</div></div>${statM(m)}${verdict(m) ? `<div class="verdict">${verdict(m)}</div>` : ''}</div>`).join('')}</div>`;
+}
+const DATA = new Set(['normal','near','limit','resetting','stale','throttled','paused','rejected','unrecognized','changed']);
+const DIM = ['error','paused','stale','rejected'];
+const FOOT = {error:'Last update 1:00 pm', stale:'Updated 47 min ago · Offline', paused:'Last good data 1:00 pm', rejected:'Last good data 1:00 pm', throttled:'Next update 3:41 pm', unrecognized:'Showing last data from 1:31 pm'};
+const bn = (tone, title, text, btns = '') => {
+  const col = tone === 'crit' ? 'var(--crit)' : tone === 'info' ? 'var(--ink-3)' : 'var(--warn)';
+  return `<div class="banner ${tone}" role="status"><svg width="16" height="16" viewBox="0 0 12 12" style="color:${col};flex:none;margin-top:1px">${tone === 'info' ? INFO : STATUS.near.icon}</svg><div style="flex:1"><b>${title}</b>${text}${btns ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${btns}</div>` : ''}</div></div>`;
+};
+const msg = (ic, title, text, acts = '') => `<div class="msg"><div class="msg-ic"><svg width="20" height="20" viewBox="0 0 12 12">${ic}</svg></div><h3>${title}</h3><p>${text}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+const diagBtn = () => `<button class="btn ghost" data-act="copy-diag">${S.copied ? 'Copied' : 'Copy diagnostics'}</button>`;
+const IC_INSTALL = '<path d="M6 1.8v5.6M3.6 5.2 6 7.6l2.4-2.4M2 10h8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>';
+const IC_UNLINK = '<circle cx="2.6" cy="6" r="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9.4" cy="6" r="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.6 6h.7M6.7 6h.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>';
+function stateBanner(){
+  switch (S.state){
+    case 'error': return bn('', 'Sign-in needed', 'Claude Code is no longer signed in on this Mac. Showing figures from 47 min ago.', `<button class="btn" data-act="goto-signin">Re-authenticate</button>`);
+    case 'paused': return bn('', 'Data paused — open Claude Code or sign in again', 'Showing the last good figures from 1:00 pm, dimmed.', `<button class="btn" data-act="goto-signin">Sign in again</button>`);
+    case 'rejected': return bn('crit', 'Anthropic refused this request', 'Usage can’t be read from this source right now. Signing in again won’t change that, so there is no re-auth prompt. Showing the last good figures.', diagBtn());
+    case 'unrecognized': return bn('', 'Unrecognized response · showing last data', 'Anthropic returned something this version doesn’t understand. The last good figures are kept.', diagBtn());
+    case 'throttled': return bn('info', 'Claude is limiting how often usage can be checked', 'Next update 3:41 pm. Manual refresh is off until then.');
+    case 'stale': return bn('info', 'You’re offline', 'Showing figures from 47 min ago. Updates resume when the connection returns.');
+    case 'changed': return bn('info', 'Now signed in as j.rivera@northwind.studio', 'Claude Code switched accounts. These figures belong to the new account; alerts and history for maya@northwind.studio are kept separately.', `<button class="btn" data-act="ack">Got it</button><button class="btn ghost" data-act="disconnect">Disconnect</button>`);
+  }
+  return '';
+}
+function popover(ms){
+  const st = S.state; let body;
+  const sign = ['signedout','notinstalled','disconnected'].includes(st);
+  if (st === 'signedout'){
+    body = `<div style="padding:26px 26px 10px;text-align:center">
+      <svg width="220" height="90" viewBox="0 0 220 90" style="margin:0 auto 12px;display:block"><line x1="10" y1="80" x2="210" y2="80" stroke="var(--line)" /><line x1="10" y1="10" x2="210" y2="10" stroke="var(--line-strong)"/><line x1="10" y1="80" x2="210" y2="10" stroke="var(--pace)" stroke-width="1.4" stroke-dasharray="1.5 3.5" stroke-linecap="round"/><circle cx="10" cy="80" r="4" fill="var(--signal)" stroke="var(--surface)" stroke-width="2"/></svg>
+      <h3 style="margin:0 0 6px;font-size:16px;letter-spacing:-.01em">Your forecast starts here</h3>
+      <p style="margin:0 auto 16px;font-size:12.5px;color:var(--ink-3);line-height:1.5;max-width:290px">Sign in with Claude Code to see each usage window, how fast you're using it, and when it would run out.</p>
+      <button class="btn signal" data-act="goto-signin">Sign in with Claude Code</button>
+      <p style="font-size:11px;color:var(--ink-4);margin:12px auto 0;max-width:290px;line-height:1.45">Opens Anthropic's sign-in in your browser. Claude Token Monitor never sees your password.</p></div>`;
+  } else if (st === 'notinstalled'){
+    body = msg(IC_INSTALL, 'Claude Code isn’t installed', 'Claude Token Monitor reads your usage through Claude Code, and couldn’t find it on this Mac.', `<button class="btn signal">Install Claude Code</button><button class="btn ghost">Locate…</button>`);
+  } else if (st === 'disconnected'){
+    body = msg(IC_UNLINK, 'Disconnected', 'Claude Token Monitor has stopped reading your usage. Claude Code is still signed in on this Mac.', `<button class="btn signal" data-act="goto-signin">Reconnect</button>`);
+  } else if (st === 'nolimits'){
+    body = msg(INFO, 'No usage limits reported', 'Your account didn’t report any usage windows, so there is nothing to track right now. This is not 0%. We’ll keep checking.');
+  } else if (st === 'loading'){
+    body = headlineSkel() + `<div class="cards">${ms.map(() => `<div class="card"><div class="skel" style="width:40%;height:12px"></div><div class="skel" style="width:28%;height:22px;margin:10px 0 8px"></div><div class="skel" style="height:56px"></div></div>`).join('')}</div>`;
+  } else {
+    const view = S.style === 'bars' ? barsView(ms) : S.style === 'rings' ? ringsView(ms) : paceView(ms);
+    const dim = DIM.includes(st);
+    body = stateBanner() + `<div class="${dim ? 'stale' : ''}">${dim ? '' : headline(ms)}<div class="cards">${view}</div></div>`;
+  }
+  let foot;
+  if (st === 'loading') foot = `<span class="ts">Fetching usage…</span>`;
+  else if (sign) foot = `<span class="ts">${{signedout:'Not signed in', notinstalled:'Claude Code not found', disconnected:'Disconnected'}[st]}</span>`;
+  else foot = `<span class="ts num">${FOOT[st] ?? (S.refreshing ? 'Refreshing…' : 'Updated 12s ago')}</span>` + (DATA.has(st) ? `<span class="mini-seg">${['pace','bars','rings'].map(v => `<button data-set="style" data-val="${v}" aria-pressed="${S.style === v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</span>` : '');
+  return `<div class="panel popover">${sign ? `<div class="pop-head">${MARK(18)}<b style="font-size:13px">Claude Token Monitor</b></div>` : popHeader()}${body}
+    <div class="pop-foot">${foot}<button class="iconbtn" data-act="goto-settings" title="Settings">${I.gear}</button><button class="textbtn">Quit</button></div></div>`;
+}
+const headlineSkel = () => `<div class="headline"><div class="skel" style="width:26px;height:26px"></div><div style="flex:1"><div class="skel" style="width:70%;height:14px"></div><div class="skel" style="width:90%;height:10px;margin-top:8px"></div></div></div>`;
+
+/* ======================= dynamic island ======================= */
+function island(ms){
+  const st = S.state;
+  if (S.islandMode === 'off') return `<div class="island-hint">Dynamic Island is off · change it in Settings › Display</div>`;
+  const data = DATA.has(st), dim = st === 'paused' || st === 'stale';
+  const act = ms.filter(m => !m.resetting), pool = act.length ? act : ms;
+  const u = data ? (S.islandMeter === 'urgent' ? mostUrgent(pool) : (ms.find(m => m.id === S.islandMeter) || mostUrgent(pool))) : null;
+  let left = MARK(15, '#eef1f6'), right = '', pulse = '';
+  const small = (t, c = '#8f99a8') => `<span style="font-family:var(--font);font-size:11.5px;color:${c}">${t}</span>`;
+  if (st === 'signedout') right = small('Sign in');
+  else if (st === 'notinstalled') right = small('Set up');
+  else if (st === 'disconnected') right = small('Off');
+  else if (st === 'nolimits') right = `<span style="color:#8f99a8">–</span>`;
+  else if (st === 'loading') right = `<span style="color:#8f99a8">···</span>`;
+  else if (st === 'error' || st === 'rejected'){ left = `<svg width="15" height="15" viewBox="0 0 12 12" style="color:#f0a830">${STATUS.near.icon.replace('var(--surface)','#000')}</svg>`; right = small(st === 'error' ? 'Re-auth' : 'Refused', '#f0a830') }
+  else if (u.resetting){ left = `<span style="color:#a9b8ff;display:inline-flex">${I.refresh.replace('width="15" height="15"','width="15" height="15"')}</span><span style="font-size:10.5px;color:#8f99a8">${u.kind === '5h' ? '5h' : 'Wk'}</span>`; right = small('Reset…', '#a9b8ff') }
+  else {
+    const col = u.status === 'limit' ? '#ff5a67' : u.status === 'near' ? '#f0a830' : '#eef1f6';
+    left = ring(u, 18, 2.8, true) + `<span style="font-size:10.5px;color:#8f99a8">${u.kind === '5h' ? '5h' : u.series === 'fable' ? 'Fable' : 'Wk'}</span>`;
+    right = u.hitAt ? `<span style="font-family:var(--font);font-size:10.5px;color:#8f99a8">back</span><span style="color:${col}">${u.kind === '5h' ? 'in ' + dur(at(u,1) - NOW) : 'Mon'}</span>` : `<span style="color:${col}">${u.kind === 'mo' ? '$' + Math.round(u.used * u.cap) : pct(u.used)}</span>`;
+    if (S.tog.pulse) pulse = u.status === 'limit' ? 'pulse-limit' : u.status === 'near' ? 'pulse-near' : '';
+  }
+  const open = S.islandOpen || S.islandPinned;
+  const im = (t, d, btn = '') => `<div style="display:flex;align-items:center;gap:14px;padding:10px 0 4px"><div style="flex:1"><b style="font-size:14px">${t}</b><div style="font-size:12px;color:#8f99a8">${d}</div></div>${btn}</div>`;
+  const note = {paused:['#f0a830','Data paused — open Claude Code or sign in again'], stale:['#8f99a8','Updated 47 min ago · Offline'], throttled:['#8f99a8','Next update 3:41 pm'], unrecognized:['#f0a830','Unrecognized response · showing last data'], changed:['#8f99a8','Now signed in as j.rivera@northwind.studio']}[st];
+  const ult = S.plan === 'ultra', noChart = data && u.resetting;
+  let exp = '';
+  if (open){
+    if (st === 'signedout') exp = `<div style="display:flex;align-items:center;gap:14px;padding:10px 0 4px">${MARK(26,'#eef1f6')}<div style="flex:1"><b style="font-size:14px">Not signed in</b><div style="font-size:12px;color:#8f99a8">Connect your Claude account to see usage here.</div></div><button class="btn signal" data-act="goto-signin">Sign in</button></div>`;
+    else if (st === 'notinstalled') exp = im('Claude Code isn’t installed', 'Usage is read through Claude Code.', `<button class="btn signal">Install</button>`);
+    else if (st === 'disconnected') exp = im('Disconnected', 'Claude Code is still signed in on this Mac.', `<button class="btn signal" data-act="goto-signin">Reconnect</button>`);
+    else if (st === 'nolimits') exp = im('No usage limits reported', 'Your account reports no limits. This is not 0%.');
+    else if (st === 'loading') exp = `<div style="padding:14px 0 4px;color:#8f99a8;font-size:12.5px">Fetching usage from Anthropic…</div>`;
+    else if (st === 'error') exp = im('Sign-in needed', 'Last figures are 47 min old. Sign in again to resume.', `<button class="btn signal" data-act="goto-signin">Re-authenticate</button>`);
+    else if (st === 'rejected') exp = im('Anthropic refused this request', 'Showing the last good figures. Signing in again won’t help.');
+    else {
+      const stat = u.kind === 'mo' ? '$' + (u.used * u.cap).toFixed(0) : pct(u.used);
+      const v = u.resetting ? `${u.label} reset · refreshing` : (ult ? u.label + ' — ' : '') + (verdict(u).replace(/<\/?b>/g, '') || `${stat} used · ${resetText(u)}`);
+      exp = (note ? `<div style="font-size:11.5px;color:${note[0]};margin-bottom:6px">${note[1]}</div>` : '') + `<div style="${dim ? 'opacity:.55' : ''}"><div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px"><span style="font-size:11px;color:#8f99a8;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase">${ult ? 'This week' : u.label + ' · ' + u.sub}</span><span style="flex:1"></span><span class="badge" style="color:#c3cad5;border-color:#38414f">${PLANS[S.plan].name}</span></div>
+        <div style="font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:2px">${v}</div>
+        ${noChart ? '' : chart(ult ? ms : [u], {w:516, h:ult ? 104 : 84, dark:true, labels:ult})}
+        <div style="margin-top:8px;border-top:1px solid #1f2630;padding-top:6px">${ms.map(m => m.resetting ? `<div class="irow"><span class="t">${m.label}</span><span style="grid-column:2/4"><span class="chip-reset dark">${I.refresh.replace('width="15" height="15"','width="11" height="11"')} Reset · refreshing</span></span><span class="rs">${resetText(m)}</span></div>` : `<div class="irow"><span class="t">${m.label}</span>${bar(m, true)}<span class="p" style="color:${m.status === 'limit' ? '#ff5a67' : m.status === 'near' ? '#f0a830' : '#eef1f6'}">${m.kind === 'mo' ? '$' + (m.used*m.cap).toFixed(0) : pct(m.used)}</span><span class="rs">${resetText(m)}</span></div>`).join('')}</div></div>`;
+    }
+  }
+  const h = !open ? 32 : !data ? 100 : (ult ? 228 : 210) + ms.length * 27 - (noChart ? (ult ? 104 : 84) : 0) + (note ? 24 : 0);
+  const hintTxt = S.islandMode === 'notable' ? ' · Show: When notable' : '';
+  return `<div class="island force-dark ${open ? 'open' : ''} ${pulse}" style="height:${h}px" data-act="island" role="button" aria-expanded="${open}">
+    <div class="compact"><div class="l">${left}</div><div class="r" style="${dim ? 'opacity:.55' : ''}">${right}</div></div><div class="exp">${exp}</div></div>
+    ${!open ? `<div class="island-hint">Hover or click the island to expand${hintTxt}</div>` : ''}`;
+}
+
+/* ======================= settings ======================= */
+const ivs = {
+  sess:[['15m','15 min'],['30m','30 min'],['60m','60 min'],['manual','Manual']],
+  week:[['15m','15 min'],['30m','30 min'],['60m','60 min'],['3h','3 h'],['6h','6 h'],['24h','24 h'],['manual','Manual']],
+  near:[['15m','15 min']],
+};
+const mins = v => v === 'manual' ? 0 : v.endsWith('h') ? parseInt(v) * 60 : parseInt(v);
+const ivName = v => v === 'manual' ? 'Manual' : v.endsWith('h') ? parseInt(v) + ' h' : parseInt(v) + ' min';
+const segc = (key, opts, cur, dis) => `<span class="seg">${opts.map(o => `<button data-set="${key}" data-val="${o[0]}" aria-pressed="${cur === o[0]}"${dis ? ' disabled' : ''}>${o[1]}</button>`).join('')}</span>`;
+const tog = k => `<button class="toggle" role="switch" data-tog="${k}" aria-checked="${!!S.tog[k]}"></button>`;
+function live(){
+  const st = S.state, hasSess = PLANS[S.plan].windows.includes('session');
+  const last = clock(new Date(+NOW - 12e3), 60e3);
+  if (st === 'throttled') return [last, '3:41 pm', 'Claude asked us to wait'];
+  const paused = {signedout:'Signed out', notinstalled:'Claude Code not installed', disconnected:'Disconnected', error:'Needs sign-in', rejected:'Source rejected'};
+  if (paused[st]) return [st === 'error' || st === 'rejected' ? '1:00 pm' : '—', 'Paused', paused[st]];
+  if (st === 'stale') return ['1:00 pm', 'When back online', 'Offline'];
+  const cads = [];
+  if (hasSess && S.sessInt !== 'manual') cads.push([mins(S.sessInt), 'session cadence, every ' + ivName(S.sessInt)]);
+  if (S.weekInt !== 'manual') cads.push([mins(S.weekInt), 'weekly cadence, every ' + ivName(S.weekInt)]);
+  let iv = cads.length ? Math.min(...cads.map(c => c[0])) : 0, why = cads.length ? cads.find(c => c[0] === iv)[1] : 'Manual refresh only';
+  if ((st === 'near' || st === 'limit') && S.tog.adaptive && (!iv || mins(S.nearInt) < iv)){ iv = mins(S.nearInt); why = 'near a limit, every ' + ivName(S.nearInt) }
+  if (!iv) return [last, 'Manual only', why];
+  const d = new Date(+NOW + iv * 60e3); let s = clock(d, 60e3);
+  if (d.toDateString() !== NOW.toDateString()) s = DAYS[d.getDay()] + ' ' + s;
+  return [last, s, why];
+}
+function panes(ms){
+  const p = PLANS[S.plan], st = S.state, w = who();
+  const signed = !['signedout','notinstalled','disconnected'].includes(st);
+  const hasSess = p.windows.includes('session');
+  const winChips = ms.length ? ms.map(m => `<span class="chip">${m.label}${m.kind === '5h' ? ' · 5h' : m.kind === 'mo' ? ' · monthly' : ' · 7d'}</span>`).join('') : '<span class="chip">None reported</span>';
+  const [lastU, nextU, why] = live();
+  const cm = [hasSess && S.sessInt !== 'manual' ? mins(S.sessInt) : 0, S.weekInt !== 'manual' ? mins(S.weekInt) : 0].filter(Boolean);
+  const est = cm.length ? Math.min(Math.round(1440 / Math.min(...cm)), 96) : 0;
+  const sessWarn = false; // 15-minute floor: no option is faster than the minimum
+  const noRef = NOREF.includes(st) || ['signedout','notinstalled','disconnected'].includes(st);
+  const acctRows = signed
+    ? [{l:w.email, d:`Signed in via Claude Code · ${st === 'error' ? '<span style="color:var(--crit)">session expired — sign in again</span>' : 'Your session is kept alive by Claude Code'}`, c:`<span class="badge">${p.name}</span>`, ico:`<div class="avatar">${w.init}</div>`},
+       {l:'Plan detected', d:`Windows reported by your account:<div class="chips">${winChips}</div>`, c:''},
+       {l:'Session', d:'Claude Code keeps your session alive. Sign in again if it ever expires.', c:'<button class="btn ghost" data-act="goto-signin">Re-authenticate</button>'}]
+    : [{l:st === 'notinstalled' ? 'Claude Code not installed' : st === 'disconnected' ? 'Disconnected' : 'Not signed in', d:st === 'disconnected' ? 'Claude Code is still signed in on this Mac.' : 'Sign in with Claude Code to start tracking.', c:st === 'disconnected' ? '<button class="btn signal" data-act="goto-signin">Reconnect</button>' : '<button class="btn signal" data-act="goto-signin">Sign in with Claude Code</button>'}];
+  const connRows = signed
+    ? [{l:'Disconnect', d:'Stops Claude Token Monitor from reading your usage. Claude Code stays signed in.', c:'<button class="btn ghost" data-act="disconnect">Disconnect</button>'},
+       {l:'Sign out of Claude Code too', d:'Disconnects and also signs Claude Code out on this Mac, so anything else using it will ask you to sign in again.', c:'<button class="btn ghost" style="color:var(--crit)" data-act="signout-cc">Sign out of Claude Code</button>'}]
+    : [{l:'Nothing to disconnect', d:'Claude Token Monitor isn’t connected right now.', c:''}];
+  return {
+    general:{title:'General', lede:'How Claude Token Monitor starts, opens and looks.', groups:[[
+      {l:'Launch at login', d:'Start quietly in the menu bar when you log in.', c:tog('login')},
+      {l:'Popover style', d:'Pace charts show the forecast, Bars line every window up, Rings answer which runs out first.', c:segc('style', [['pace','Pace charts'],['bars','Bars'],['rings','Rings']], S.style)},
+      {l:'Show', d:'Whether meters count what you have used or what is left.', c:segc('usedMode', [['used','Used'],['left','Remaining']], S.usedMode)},
+      {l:'Windows to show', d:`Windows your plan reports:<div class="chips">${winChips}</div>`, c:''},
+    ],[
+      {l:'Theme', d:'Follows macOS by default.', c:segc('theme', [['auto','System'],['light','Light'],['dark','Dark']], S.theme)},
+      {l:'Accent', d:'The colour of your usage line.', c:`<span style="display:flex;gap:10px">${[['ultramarine','#2b59ff'],['iris','#7a4dff'],['ink','#2f3a4c']].map(([k, c]) => `<button class="swatch" style="background:${c}" data-set="accent" data-val="${k}" aria-pressed="${S.accent === k}" aria-label="${k}"></button>`).join('')}</span>`},
+    ]], groupNames:['Startup and popover','Appearance']},
+    account:{title:'Account', lede:'Claude Token Monitor reads your usage through Claude Code, with the same account you use there.', groups:[acctRows, connRows], groupNames:['Claude account','Connection']},
+    refresh:{title:'Refresh', lede:'One request updates every window. Claude limits how often usage can be checked, so the fastest setting is every 15 minutes.', groups:[[
+      {l:`Last update ${lastU} · Next update ${nextU} · ${why}`, d:st === 'throttled' ? 'Manual refresh is disabled until the next update.' : 'Manual refresh (⌘R) waits at least 60 seconds between presses.', c:`<button class="btn ghost" data-act="refresh" ${noRef ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>Refresh now</button>`},
+    ],[
+      {l:'Session window', d:hasSess ? 'How often to check while the 5-hour window is active.' : 'Your plan reports weekly windows only, so there is no session cadence.', c:hasSess ? segc('sessInt', ivs.sess, S.sessInt) : '<span class="badge">Not applicable</span>'},
+      {l:'Weekly windows', d:'All models, Fable and other models.', c:segc('weekInt', ivs.week, S.weekInt)},
+      {l:'Estimated requests', d:'One request updates every window, so the shortest applicable cadence sets the rate.', c:`<span class="num" style="font-size:12px">${est ? 'Up to ' + est + ' / day' : 'Manual only'}</span>`},
+      ...(sessWarn ? [{wide:bn('', 'Faster than every 15 minutes', 'Claude may limit how often usage can be checked. If updates start pausing, choose a slower setting.')}] : []),
+    ],[
+      {l:'Faster near a limit', d:`Once any window passes ${S.nearThr}%, check every window at the 15-minute minimum.`, c:tog('adaptive')},
+      {l:'Near-limit threshold', d:'Anywhere from 50% to 95%.', c:segc('nearThr', [['70','70%'],['80','80%'],['90','90%']], S.nearThr)},
+      {l:'Follow activity', d:'After 2 hours idle, use the weekly cadence.', c:tog('ondemand')},
+      {l:'Stretch on battery or Low Power Mode', d:'Doubles every cadence while unplugged or in Low Power Mode.', c:tog('battery')},
+    ],[
+      {l:'Refresh on wake', d:'Check once the Mac wakes.', c:tog('wake')},
+      {l:'Refresh when the network returns', d:'Check once after reconnecting.', c:tog('net')},
+      {l:'Refresh when the popover opens', d:'Only if the last update is more than half a cadence old.', c:tog('popopen')},
+    ],[
+      {l:'Live numbers from Claude Code', d:'Reads the 5-hour and weekly percentages Claude Code reports while it runs, at no cost to your update budget. Chains your existing status line and can be removed in one click. Fable still updates on the schedule above.', c:tog('livefeed')},
+      {l:'Live update speed', d:S.tog.livefeed ? 'How often the menu bar, popover and island refresh from Claude Code\u2019s live feed and the local countdowns. Free: no requests to Anthropic.' : 'Turn on live numbers to use this. Countdowns still tick every 30 seconds.', c:S.tog.livefeed ? segc('liveInt', [['10s','10 s'],['30s','30 s'],['1m','1 min'],['5m','5 min'],['10m','10 min']], S.liveInt) : '<span class="badge">Live numbers off</span>'},
+      {l:'Request log', d:'Every check this app made: time, reason, result and any wait Anthropic asked for.', c:'<button class="btn ghost">View log</button>'},
+    ]], groupNames:['Last and next update','Cadence','Smart refresh','Also refresh','Live feed and log']},
+    display:{title:'Display', lede:'The menu bar item, and the Dynamic Island that hugs the notch.', groups:[[
+      {l:'Menu bar style', d:'', c:'', wide:`<div class="mbpreview">${[['pace','Pace + %'],['percent','Percent'],['bars','Mini bars'],['countdown','Countdown'],['icon','Icon only']].map(([k, t]) => { const o = S.mbStyle; S.mbStyle = k; const html = `<button data-set="mbStyle" data-val="${k}" aria-pressed="${o === k}"><span class="fake">${statusItem(ms)}</span><small>${t}</small></button>`; S.mbStyle = o; return html }).join('')}</div>`},
+      {l:'Which window', d:'Pick one, or follow whichever is closest to running out.', c:segc('islandMeter', [['urgent','Most urgent'], ...ms.slice(0,3).map(m => [m.id, m.label])], S.islandMeter)},
+    ],[
+      {l:'Show Dynamic Island', d:'Sits around the notch. Hover to see the details; move away and it rolls back up. On a display without a notch it floats as a small pill at the top.', c:tog('island')},
+      {l:'Hide over fullscreen apps', d:'Keeps the island out of the way of video and presentations.', c:tog('hidefs')},
+      {l:'Meter', d:'Which window the compact pill tracks.', c:segc('islandMeter', [['urgent','Most urgent'], ...ms.slice(0,3).map(m => [m.id, m.label])], S.islandMeter)},
+      {l:'Expand on hover', d:'Otherwise click to expand.', c:tog('hover')},
+      {l:'Pulse near limits', d:'A soft amber glow near a limit, red when one is hit. Off automatically under Reduce Motion.', c:tog('pulse')},
+    ]], groupNames:['Menu bar','Dynamic Island']},
+    alerts:{title:'Alerts', lede:'Notifications per usage window. Thresholds are percentages of each window.', groups:[[
+      {wide:`<table class="alerts"><tr><th>Window</th><th>50%</th><th>75%</th><th>90%</th><th>100%</th></tr>${ms.map(m => `<tr><td>${m.label} <span style="color:var(--ink-3);font-size:11.5px">${m.sub}</span></td>${[50,75,90,100].map(t => { const k = m.id + t, on = S.alerts[k] ?? (t >= 75); return `<td><button class="chk" data-chk="${k}" aria-checked="${on}" aria-label="${m.label} ${t}%">${on ? '<svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.5 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</button></td>` }).join('')}</tr>`).join('')}</table>`},
+    ],[
+      {l:'Reset notifications', d:'Tell me when a window I had used up becomes available again.', c:tog('reset')},
+      {l:'Sign-in needed', d:'Tell me when Claude Code needs you to sign in again.', c:tog('signinalert')},
+      {l:'Data paused', d:'Tell me once when updates pause. Sent once per pause, not repeated.', c:tog('pausedalert')},
+      {l:'Play sound', d:'', c:tog('sound')},
+    ]], groupNames:['Thresholds','Also notify']},
+    history:{title:'History', lede:'Where each week landed at reset. Bars past the line ran out early.', groups:[[ {wide:historyChart()} ],[
+      {l:'Keep history', d:'Store usage samples on this Mac so the chart and forecasts improve over time.', c:tog('history')},
+      {l:'Export CSV', d:'One row per sample, per window.', c:'<button class="btn ghost">Export…</button>'},
+      {l:'Clear history', d:'Removes stored samples for this account.', c:'<button class="btn ghost" style="color:var(--crit)">Clear…</button>'},
+    ]], groupNames:['Weekly landings','Storage']},
+    about:{title:'Advanced & About', lede:'', groups:[[
+      {l:'Claude Code path', d:'<span class="num" style="font-size:11px">/opt/homebrew/bin/claude</span>', c:'<button class="btn ghost">Locate…</button>'},
+      {l:'Config folder', d:'<span class="num" style="font-size:11px">~/Library/Application Support/ClaudeTokenMonitor</span>', c:'<button class="btn ghost">Reveal</button>'},
+      {l:'Debug log', d:'Records requests and states with emails and tokens redacted.', c:tog('debuglog')},
+      {l:'Copy diagnostics', d:'Copies a redacted report you can paste into a bug report.', c:`<button class="btn ghost" data-act="copy-diag">${S.copied ? 'Copied' : 'Copy diagnostics'}</button>`},
+    ],[
+      {l:'Claude Token Monitor', d:'Version 0.1.0 (14) · macOS 14 or later', c:'<button class="btn ghost">Licences</button>', ico:`<div class="si-mark" style="width:36px;height:36px;border-radius:10px;margin:0">${MARK(20)}</div>`},
+      {l:'Reset app data', d:'Removes history, alerts and settings from this Mac. Does not sign out of Claude Code.', c:'<button class="btn ghost" style="color:var(--crit)">Reset…</button>'},
+    ]], groupNames:['Advanced','About']},
+  };
+}
+function historyChart(){
+  const wk = [.58,.74,1,.66,.81,1,.71,.44], fb = [.40,.62,.88,.55,.97,1,.60,.52];
+  const W = 520, Hh = 170, pl = 30, pb = 22, pt = 10, bw = 14, step = (W - pl - 10) / 8;
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="display:block;overflow:visible">`;
+  [0,.5,1].forEach(v => { const y = pt + (1 - v) * (Hh - pt - pb); s += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="${v === 1 ? 'var(--line-strong)' : 'var(--line)'}"/><text x="${pl-6}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--ink-3)" font-family="Martian Mono,monospace">${v*100}</text>` });
+  wk.forEach((v, i) => {
+    const x = pl + step * i + step/2 - bw - 1, y = pt + (1 - v) * (Hh - pt - pb), base = Hh - pb;
+    const y2 = pt + (1 - fb[i]) * (Hh - pt - pb);
+    const rr = (x, y, c) => `<path d="M${x},${base}V${y+4}a4 4 0 0 1 4-4h${bw-8}a4 4 0 0 1 4 4V${base}Z" fill="${c}"><title>Week of ${['Sep 28','Oct 5','Oct 12','Oct 19','Oct 26','Nov 2','Nov 9','Nov 16 (so far)'][i]}: all models ${pct(v)}, Fable ${pct(fb[i])}</title></path>`;
+    s += rr(x, y, 'var(--signal)') + rr(x + bw + 2, y2, 'var(--fable)');
+    s += `<text x="${pl + step*i + step/2}" y="${Hh - 6}" text-anchor="middle" font-size="9.5" fill="var(--ink-3)" font-family="Schibsted Grotesk,sans-serif">${['Sep 28','Oct 5','Oct 12','Oct 19','Oct 26','Nov 2','Nov 9','Now'][i]}</text>`;
+  });
+  return `<div style="padding:14px 14px 10px"><div class="legend" style="margin-bottom:8px"><span><i style="background:var(--signal);height:8px;width:8px;border-radius:2px"></i>Weekly, all models</span><span><i style="background:var(--fable);height:8px;width:8px;border-radius:2px"></i>Fable 5.2</span></div>${s}</svg>
+    <p style="font-size:11.5px;color:var(--ink-3);margin:8px 0 0">Ran out early twice in 8 weeks (Oct 12, Nov 2). Average landing: <span class="num">74%</span> all models, <span class="num">69%</span> Fable.</p></div>`;
+}
+const SIDE = ['general','account','refresh','display','alerts','history','about'];
+function settings(ms){
+  const P = panes(ms), q = S.query.trim().toLowerCase();
+  const rowHTML = (r, hl) => r.wide ? `<div>${r.wide}</div>` : `<div class="row">${r.ico || ''}<div class="rt"><b>${hl(r.l)}</b>${r.d ? `<small>${r.d}</small>` : ''}</div>${r.c}</div>`;
+  let content;
+  if (q){
+    const hl = t => t.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>');
+    const hits = Object.entries(P).map(([k, p]) => [k, p, p.groups.flat().filter(r => !r.wide && (r.l + ' ' + (r.d || '') + ' ' + p.title).toLowerCase().includes(q))]).filter(x => x[2].length);
+    content = `<h2>Results for “${S.query}”</h2><p class="lede">${hits.reduce((a, x) => a + x[2].length, 0)} settings found</p>` +
+      (hits.length ? hits.map(([k, p, rs]) => `<div class="group-h">${p.title}</div><div class="group sr-hit">${rs.map(r => rowHTML(r, hl)).join('')}</div>`).join('') : `<div class="empty">Nothing matches. Try “refresh”, “Fable” or “notch”.</div>`);
+  } else {
+    const p = P[S.pane];
+    content = `<h2>${p.title}</h2>${p.lede ? `<p class="lede">${p.lede}</p>` : ''}` + p.groups.map((g, i) => `${p.groupNames ? `<div class="group-h">${p.groupNames[i]}</div>` : ''}<div class="group">${g.map(r => rowHTML(r, t => t)).join('')}</div>`).join('');
+  }
+  return `<div class="panel settings"><div class="titlebar"><div class="lights" data-act="close"><i></i><i></i><i></i></div><span class="t">${q ? 'Search' : P[S.pane].title}</span></div>
+    <div class="set-body"><nav class="sidebar"><label class="search">${I.search}<input id="q" placeholder="Search settings" value="${S.query.replace(/"/g,'&quot;')}" autocomplete="off"></label>
+    ${SIDE.map(k => `<button class="side-i" data-pane="${k}" aria-current="${!q && S.pane === k}"><svg width="16" height="16" viewBox="0 0 16 16">${SIDE_IC[k]}</svg>${P[k].title}</button>`).join('')}
+    </nav><div class="content">${content}</div></div></div>`;
+}
+
+/* ======================= sign-in ======================= */
+function signin(ms){
+  const p = PLANS[S.plan], w = who(); let b;
+  if (S.state === 'notinstalled') b = `<div class="si-mark">${MARK(30)}</div><h2>Claude Code isn’t installed</h2><p>Claude Token Monitor reads your usage through Claude Code, and couldn’t find it on this Mac.</p>
+    <div style="display:flex;gap:8px;justify-content:center"><button class="btn signal" style="padding:10px 20px;font-size:13.5px">Install Claude Code</button><button class="btn ghost" style="padding:10px 16px;font-size:13.5px">Locate…</button></div>`;
+  else if (S.signStep === 0) b = `<div class="si-mark">${MARK(30)}</div><h2>Connect your Claude account</h2><p>Claude Token Monitor reads your plan's usage windows so it can show your pace and warn you before you run out.</p>
+    <button class="btn signal" style="padding:10px 20px;font-size:13.5px" data-act="si-next">Sign in with Claude Code</button>
+    <p class="cap">Opens Anthropic's sign-in in your browser. Claude Token Monitor never sees your password.</p>`;
+  else if (S.signStep === 1) b = `<svg class="wait-line" viewBox="0 0 220 40"><path d="M6 34 L214 6" stroke="var(--signal)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="6" cy="34" r="4" fill="var(--signal)"/><circle cx="214" cy="6" r="4" fill="none" stroke="var(--signal)" stroke-width="2"/></svg>
+    <h2>Finish signing in in your browser</h2><p>Approve access in the page Claude Code opened. This window updates on its own once you’re done.</p>
+    <div style="display:flex;gap:8px;justify-content:center"><button class="btn ghost" data-act="si-cancel">Cancel</button><button class="btn ghost" data-act="terminal">Open Terminal instead</button></div>
+    ${S.terminal ? `<p class="cap" style="color:var(--ink-2)">Terminal is open. Finish signing in there and this window will update on its own.</p>` : ''}`;
+  else b = `<div class="si-mark" style="background:var(--ok);color:#fff"><svg width="28" height="28" viewBox="0 0 12 12">${STATUS.ok.icon}</svg></div><h2>You're signed in</h2><p><b style="color:var(--ink)">${w.email}</b><br><span class="badge" style="margin-top:6px">${p.name}</span></p>
+    <div class="chips" style="justify-content:center;margin:-6px 0 18px">${ms.map(m => `<span class="chip">${m.label}</span>`).join('')}</div>
+    <button class="btn signal" style="padding:10px 20px" data-act="si-done">Open Claude Token Monitor</button>
+    <div class="fine"><div>${lock()}<span>Your session is kept alive by Claude Code</span></div></div>`;
+  return `<div class="panel signin"><div class="titlebar"><div class="lights" data-act="close"><i></i><i></i><i></i></div><span class="t">Claude Token Monitor</span></div><div class="si-body">
+    ${S.state === 'notinstalled' ? '' : `<div class="si-steps">${[0,1,2].map(i => `<button data-step="${i}" aria-current="${S.signStep === i}" aria-label="Step ${i+1}"></button>`).join('')}</div>`}${b}</div></div>`;
+}
+const lock = () => `<svg width="13" height="13" viewBox="0 0 16 16" style="flex:none;margin-top:2px;color:var(--ink-3)"><rect x="3" y="7" width="10" height="7.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+
+/* ======================= wallpaper ======================= */
+function wallpaper(){
+  const rng = seeded(42); let s = '<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice">';
+  const centres = [[380, 470, 26], [1010, 300, 18]];
+  centres.forEach(([cx, cy, n]) => { for (let k = 1; k <= n; k++){
+    const r = k * 34, pts = [];
+    for (let a = 0; a < 64; a++){ const t = a / 64 * Math.PI * 2; const wob = 1 + .08 * Math.sin(t * 3 + k * .4) + .05 * Math.sin(t * 5 - k * .7);
+      pts.push([cx + Math.cos(t) * r * wob * 1.25, cy + Math.sin(t) * r * wob * .82]) }
+    s += `<path d="M${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L')}Z" fill="none" stroke="var(--wall-line)" stroke-width="${k % 5 === 0 ? 1.4 : .8}"/>`;
+  }});
+  return s + '</svg>';
+}
+
+/* ======================= strip + caption ======================= */
+const STATE_GROUPS = [
+  ['Onboarding', [['notinstalled','Claude Code not installed'], ['signedout','Signed out'], ['loading','First load']]],
+  ['Usage', [['normal','Normal'], ['near','Near limit'], ['limit','Limit hit (over 100%)'], ['resetting','Reset · refreshing'], ['nolimits','No limits reported']]],
+  ['Problems', [['stale','Stale / offline'], ['throttled','Throttled'], ['paused','Data paused'], ['error','Needs sign-in'], ['rejected','Source rejected'], ['unrecognized','Unrecognized response'], ['changed','Account changed'], ['disconnected','Disconnected']]],
+];
+function strip(){
+  const g = (label, key, opts) => `<div class="grp"><span class="gl">${label}</span><span class="seg">${opts.map(([v, t]) => `<button data-set="${key}" data-val="${v}" aria-pressed="${S[key] === v}">${t}</button>`).join('')}</span></div>`;
+  const sel = `<div class="grp"><span class="gl">State</span><select class="stsel" data-sel="state" aria-label="State">${STATE_GROUPS.map(([n, os]) => `<optgroup label="${n}">${os.map(([v, t]) => `<option value="${v}"${S.state === v ? ' selected' : ''}>${t}</option>`).join('')}</optgroup>`).join('')}</select></div>`;
+  return `<h1>${MARK(16)} Claude Token Monitor <small>Mockup 4 · Forecast</small></h1>` +
+    g('Plan', 'plan', [['pro','Pro'],['max','Max 20x'],['ultra','Ultimate (Ultra)'],['team','Team']]) + sel +
+    g('Surface', 'surface', [['popover','Popover'],['island','Dynamic Island'],['settings','Settings'],['signin','Sign-in']]) +
+    g('Style', 'style', [['pace','Pace'],['bars','Bars'],['rings','Rings']]) +
+    g('Theme', 'theme', [['auto','Auto'],['light','Light'],['dark','Dark']]);
+}
+function caption(){
+  const k = (sw, t) => `<span class="key">${sw}${t}</span>`;
+  const line = (st, c) => `<svg width="22" height="6"><line x1="1" y1="3" x2="21" y2="3" stroke="${c}" stroke-width="2" ${st} stroke-linecap="round"/></svg>`;
+  return `<div><b>The idea:</b> a percentage tells you where you are; a pace line tells you where you're heading. Every window is drawn against its own clock, so “62%” on Thursday reads as fine and on Monday as trouble.</div>
+    <div>${k(line('', 'var(--signal)'), 'actual usage')}${k(line('stroke-dasharray="4 3"', 'var(--warn)'), 'projection')}${k(line('stroke-dasharray="1.5 3.5"', 'var(--pace)'), 'even pace')}${k('<svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/></svg>', 'run-out point')}${k('<svg width="14" height="12"><rect x="1" y="1" width="12" height="10" fill="var(--forecast-zone)" stroke="var(--line)"/></svg>', 'still to come')}</div>
+    <div>Click the menu bar item to open the popover · hover any chart for exact values · the status item's arrow tilts up as you burn faster than even pace.</div>`;
+}
+
+/* ======================= render ======================= */
+function render(){
+  const root = document.documentElement;
+  S.theme === 'auto' ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', S.theme);
+  S.accent === 'ultramarine' ? root.removeAttribute('data-accent') : root.setAttribute('data-accent', S.accent);
+  for (const k in CHARTS) delete CHARTS[k];
+  const ms = model(), stage = document.getElementById('stage');
+  const focus = document.activeElement?.id === 'q';
+  let html = `<div class="wall">${wallpaper()}</div>${menubar(ms)}`;
+  if (S.surface === 'island' && S.islandMode !== 'off') html += island(ms); else html += `<div class="notch"></div>` + (S.surface === 'island' ? island(ms) : '');
+  if (S.surface === 'popover') html += popover(ms);
+  if (S.surface === 'settings') html += settings(ms);
+  if (S.surface === 'signin') html += signin(ms);
+  stage.innerHTML = html;
+  document.getElementById('strip').innerHTML = strip();
+  document.getElementById('caption').innerHTML = caption();
+  const qEl = document.getElementById('q'); if (focus && qEl){ const q = qEl; q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
+  fit();
+}
+function fit(){
+  const outer = document.getElementById('outer'), stage = document.getElementById('stage');
+  const avail = window.innerHeight - document.getElementById('strip').offsetHeight - 40;
+  const sc = Math.min(1, outer.clientWidth / 1280, Math.max(.3, avail / 800));
+  stage.style.transform = `scale(${sc})`; stage.style.left = Math.max(0, (outer.clientWidth - 1280 * sc) / 2) + 'px'; outer.style.height = (800 * sc) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* ======================= events ======================= */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-set],[data-act],[data-tog],[data-chk],[data-pane],[data-step]'); if (!t || t.disabled) return;
+  if (t.dataset.set){ S[t.dataset.set] = t.dataset.val; render(); return }
+  if (t.dataset.tog){ S.tog[t.dataset.tog] = !S.tog[t.dataset.tog]; render(); return }
+  if (t.dataset.chk){ const k = t.dataset.chk; S.alerts[k] = !(t.getAttribute('aria-checked') === 'true'); render(); return }
+  if (t.dataset.pane){ S.pane = t.dataset.pane; S.query = ''; render(); return }
+  if (t.dataset.step){ S.signStep = +t.dataset.step; render(); return }
+  const a = t.dataset.act;
+  if (a === 'toggle-pop'){ S.surface = S.surface === 'popover' ? 'island' : 'popover'; S.islandOpen = false }
+  else if (a === 'refresh'){ S.refreshing = true; render(); setTimeout(() => { S.refreshing = false; if (S.state === 'loading') S.state = 'normal'; render() }, 900); return }
+  else if (a === 'goto-settings'){ S.surface = 'settings' }
+  else if (a === 'goto-signin'){ S.surface = 'signin'; S.signStep = 0; S.terminal = false }
+  else if (a === 'disconnect'){ S.state = 'disconnected'; S.pane = 'account' }
+  else if (a === 'signout-cc'){ S.state = 'signedout'; S.pane = 'account' }
+  else if (a === 'ack'){ S.state = 'normal' }
+  else if (a === 'terminal'){ S.terminal = true }
+  else if (a === 'copy-diag'){ S.copied = true; render(); clearTimeout(window._cp); window._cp = setTimeout(() => { S.copied = false; render() }, 1600); return }
+  else if (a === 'close'){ S.surface = 'popover' }
+  else if (a === 'si-next'){ S.signStep = 1; render(); clearTimeout(window._si); window._si = setTimeout(() => { if (S.surface === 'signin' && S.signStep === 1 && !S.terminal){ S.signStep = 2; render() } }, 3200); return }
+  else if (a === 'si-cancel'){ S.signStep = 0; S.terminal = false }
+  else if (a === 'si-done'){ S.state = 'normal'; S.surface = 'popover'; S.signStep = 0 }
+  else if (a === 'island'){ if (e.target.closest('.btn')) return; S.islandPinned = !S.islandPinned; S.islandOpen = S.islandPinned }
+  render();
+});
+document.addEventListener('change', e => {
+  const t = e.target.closest?.('[data-sel]'); if (!t) return;
+  S[t.dataset.sel] = t.value;
+  if (t.dataset.sel === 'state' && t.value === 'signedout' && S.surface === 'signin') S.signStep = 0;
+  render();
+});
+document.addEventListener('mouseover', e => {
+  if (S.surface !== 'island' || !S.tog.hover || S.islandOpen) return;
+  if (e.target.closest('.island')){ S.islandOpen = true; render() }
+});
+document.addEventListener('mouseout', e => {
+  if (S.surface !== 'island' || S.islandPinned || !S.islandOpen) return;
+  const isl = e.target.closest('.island'); if (isl && !isl.contains(e.relatedTarget)){ S.islandOpen = false; render() }
+});
+document.addEventListener('mousemove', e => { if (e.target.closest?.('svg[data-chart]')) onChartMove(e) });
+document.addEventListener('mouseout', e => { if (e.target.closest?.('svg[data-chart]') && !e.relatedTarget?.closest?.('svg[data-chart]')) onChartLeave(e) });
+document.addEventListener('input', e => { if (e.target.id === 'q'){ S.query = e.target.value; render() } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.surface !== 'popover'){ S.surface = 'popover'; render() } });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<title>API Key Spend</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column. Facts, then the popover choice (A/B rows), then the settings pane, then the states. */
+:root{
+  --bg:#F8F9FB; --line:#E3E7EE; --ink:#0F141C; --ink2:#5F6878; --teal:#0B9A88;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1218; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1218; --line:#2A3240; --ink:#EEF1F6; --ink2:#8F99A8; --teal:#2CC4AF; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0 .75rem;text-wrap:balance}
+h2{font:600 1.25rem/1.25 var(--ui);margin:2.75rem 0 .35rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:68ch}
+.lede{color:var(--ink2);font-size:1.05rem}
+.sub{color:var(--ink2);font-size:.92rem;margin-bottom:1rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:1.5rem 0 0}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;color:var(--ink2)}
+.facts b{display:block;color:var(--ink);font-size:.95rem;margin-bottom:2px}
+.v{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.5rem;border-top:1px solid var(--line);align-items:start}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--ink2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);min-width:1.9rem;text-align:center;padding:.45rem .4rem;border-radius:5px;background:var(--ink);color:var(--bg)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.cap{font:400 10.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:0 0 5px}
+.scroll{overflow-x:auto;max-width:100%}
+.pair{display:flex;gap:18px;flex-wrap:wrap;min-width:0;align-items:flex-start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,392px),1fr));gap:18px}
+
+/* ---- app surfaces: Theme.swift tokens, fixed per surface ---- */
+.dark{--p-surface:#151A22;--p-surface2:#1B212B;--p-surface3:#242B37;--p-line:#262E3A;--p-lineStrong:#38414F;--p-ink:#EEF1F6;--p-ink2:#C3CAD5;--p-ink3:#8F99A8;--p-ink4:#646E7E;--p-warn:#F0A830;--p-crit:#FF5A67;--p-ok:#4CC27A;--p-signal:#6A86FF;--p-credit:#B48CFF}
+.light{--p-surface:#F8F9FB;--p-surface2:#EEF1F5;--p-surface3:#E3E7EE;--p-line:#DDE2EA;--p-lineStrong:#C4CBD6;--p-ink:#0F141C;--p-ink2:#3F4856;--p-ink3:#5F6878;--p-ink4:#97A0AE;--p-warn:#C77700;--p-crit:#D7263D;--p-ok:#2C8A4B;--p-signal:#2B59FF;--p-credit:#7A4FD6}
+.pop{width:392px;border-radius:16px;font:13px/1.35 var(--ui);box-sizing:border-box;overflow:hidden;padding-bottom:12px;
+  background:var(--p-surface);color:var(--p-ink);border:1px solid var(--p-line);font-variant-numeric:tabular-nums}
+.hdr{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px}
+.hdr .who{display:grid;gap:1px}
+.hdr .who b{font-weight:600}
+.hdr .who span{font-size:11.5px;color:var(--p-ink3)}
+.hdr .plan{margin-left:auto;font:600 9.5px/1 var(--mono);letter-spacing:.08em;border:1px solid var(--p-lineStrong);border-radius:5px;padding:4px 6px;color:var(--p-ink2)}
+.ring{--lw:3.4px;width:22px;height:22px;border-radius:50%;flex:none;display:inline-block;
+  background:conic-gradient(var(--p-ink) 72%,var(--p-surface3) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--lw) - .5px),#000 calc(100% - var(--lw)))}
+.seg{display:flex;margin:0 12px 10px;border:1px solid var(--p-line);border-radius:8px;padding:2px;font-size:12px;color:var(--p-ink3)}
+.seg span{flex:1;text-align:center;padding:4px 0;border-radius:6px}
+.seg .on{background:var(--p-surface3);color:var(--p-ink);font-weight:600}
+.ghost{margin:0 12px 8px;border:1px dashed var(--p-line);border-radius:11px;padding:10px;text-align:center;font-size:11px;color:var(--p-ink3)}
+.card{margin:0 12px 8px;border:1px solid var(--p-line);border-radius:11px;padding:11px 12px 9px;background:var(--p-surface)}
+.ct{display:flex;align-items:baseline;gap:8px}
+.ct b{font-weight:600;font-size:12.5px}
+.ct span{font-size:11px;color:var(--p-ink3)}
+.ct .rt{margin-left:auto}
+.tot{display:flex;align-items:baseline;gap:6px;margin:5px 0 8px}
+.tot b{font:400 22px/1.1 var(--mono);letter-spacing:-1px}
+.tot span{font-size:11.5px;color:var(--p-ink3)}
+.key{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--p-line)}
+.key .nm{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key .nm small{font:400 10px/1 var(--mono);color:var(--p-ink4);margin-left:6px}
+.key .amt{font:400 12px/1.4 var(--mono);text-align:right;white-space:nowrap}
+.key .bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--p-surface3);overflow:hidden;margin:3px 0 1px}
+.key .bar i{display:block;height:100%;border-radius:3px;background:var(--p-signal)}
+.key .meta{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:var(--p-ink3)}
+.key.off .nm,.key.off .amt{color:var(--p-ink3)}
+.note{font-size:11px;color:var(--p-ink3);padding-top:6px;border-top:1px solid var(--p-line)}
+.more{font-size:11.5px;color:var(--p-signal);padding-top:6px;border-top:1px solid var(--p-line)}
+.foot{display:flex;justify-content:space-between;padding:8px 16px 0;border-top:1px solid var(--p-line);margin-top:4px;font-size:11.5px;color:var(--p-ink3)}
+
+/* settings pane */
+.pane{width:560px;border-radius:12px;border:1px solid var(--p-line);background:var(--p-surface);color:var(--p-ink);font:13px/1.35 var(--ui);overflow:hidden}
+.pane .side{display:flex}
+.pane nav{width:150px;flex:none;background:var(--p-surface2);padding:12px 8px;display:grid;gap:2px;align-content:start;font-size:12.5px;color:var(--p-ink2)}
+.pane nav span{padding:5px 8px;border-radius:6px}
+.pane nav .on{background:var(--p-surface3);color:var(--p-ink);font-weight:600}
+.pane main{flex:1;padding:16px 18px;display:grid;gap:12px;min-width:0}
+.pane h4{margin:0;font-size:15px}
+.grp{border:1px solid var(--p-line);border-radius:9px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--p-line)}
+.row:first-child{border-top:0}
+.row .l{flex:1;min-width:0}
+.row .l b{display:block;font-weight:500}
+.row .l span{font-size:11px;color:var(--p-ink3)}
+.sw{width:30px;height:18px;border-radius:9px;background:var(--p-ok);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.offsw{background:var(--p-surface3)}
+.sw.offsw::after{right:auto;left:2px}
+.field{font:400 11.5px/1 var(--mono);border:1px solid var(--p-lineStrong);border-radius:6px;padding:6px 8px;color:var(--p-ink2);background:var(--p-surface2);white-space:nowrap}
+.btn{font-size:12px;border:1px solid var(--p-lineStrong);border-radius:6px;padding:4px 10px;color:var(--p-ink)}
+.pop-sel{font-size:12px;border:1px solid var(--p-lineStrong);border-radius:6px;padding:4px 8px}
+.ok{color:var(--p-ok)}
+.small{font-size:11px;color:var(--p-ink3);padding:0 2px}
+@media (max-width:820px){.v{grid-template-columns:1fr}h1{font-size:1.6rem}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · API keys</div>
+  <h1>API key spend in the popover</h1>
+  <p class="lede">Yes, this can be done, with two limits. The sign-in the app uses today can't see API keys, so it needs an Admin API key from the Claude Console. And Anthropic doesn't put a budget on a single key, so each key's "fixed amount" is one you type in Settings. The key names and amounts below are examples.</p>
+  <div class="facts">
+    <div><b>Key list</b>Name, last characters, workspace and status of every key, from the Admin API.</div>
+    <div><b>Spend per key</b>Cost by API key from Anthropic's cost report. It runs about 4 hours behind and can take up to a day.</div>
+    <div><b>Fixed amount</b>A monthly budget per key that you set in Settings. The app shows spent, remaining and how much of it is used.</div>
+    <div><b>Off by default</b>A switch in Settings turns it on. The Admin key is stored in your Keychain, never in a file.</div>
+  </div>
+
+  <h2>1 · Where the list goes in the popover</h2>
+  <p class="sub">This is the open choice. Both versions show the same card; they differ in when you see it.</p>
+  <div id="variants"></div>
+
+  <h2>2 · The switch and the budgets in Settings</h2>
+  <p class="sub">A new "API keys" page. Turned off, nothing is fetched and the card is gone. Turned on, it asks for the Admin key and lists your keys so you can give each one a budget.</p>
+  <div class="pair" id="settings"></div>
+
+  <h2>3 · States of the card</h2>
+  <p class="sub">Shown here in dark; light follows the same tokens.</p>
+  <div class="grid" id="states"></div>
+</div>
+
+<script>
+const keys = [
+  { name:"Production backend", hint:"…k2Qa", spent:184.20, budget:300, ws:"Default" },
+  { name:"Batch jobs", hint:"…7fTn", spent:96.75, budget:100, ws:"Data" },
+  { name:"Staging", hint:"…Rr0c", spent:22.10, budget:50, ws:"Default" },
+  { name:"Claude Code (laptop)", hint:"…bE4x", spent:61.40, budget:null, ws:"Claude Code" },
+  { name:"Old prototype", hint:"…9vLm", spent:0, budget:null, ws:"Default", off:true },
+];
+const usd = n => "$" + n.toFixed(2);
+const keyRow = k => {
+  const used = k.budget ? k.spent / k.budget : null;
+  const colour = used == null ? "var(--p-signal)" : used >= 0.9 ? "var(--p-warn)" : "var(--p-signal)";
+  const right = k.off ? "inactive" : k.budget ? `${usd(Math.max(k.budget - k.spent, 0))} left` : usd(k.spent);
+  const meta = k.off ? `<span>No spend this month</span><span>${k.ws}</span>`
+    : k.budget ? `<span>${usd(k.spent)} of ${usd(k.budget)} · ${Math.round(used * 100)}%</span><span>${k.ws}</span>`
+               : `<span>spent this month · no budget set</span><span>${k.ws}</span>`;
+  return `<div class="key ${k.off ? "off" : ""}"><span class="nm">${k.name}<small>${k.hint}</small></span><span class="amt" ${used >= 0.9 ? `style="color:var(--p-warn)"` : ""}>${right}</span>
+    ${k.off ? "" : `<span class="bar"><i style="width:${Math.min((used ?? 0.35) * 100, 100)}%;background:${colour}${used == null ? ";opacity:.45" : ""}"></i></span>`}
+    <span class="meta">${meta}</span></div>`;
+};
+const card = (o = {}) => `<div class="card">
+  <div class="ct"><b>API keys</b><span>${o.sub ?? "4 active · December"}</span><span class="rt">${o.right ?? "as of 9:12 am"}</span></div>
+  ${o.body ?? `<div class="tot"><b>$364.45</b><span>spent this month by all keys</span></div>${keys.map(keyRow).join("")}
+  <div class="note">Costs from Anthropic run about 4 hours behind.</div>`}
+</div>`;
+const header = `<div class="hdr"><span class="ring"></span><div class="who"><b>Claude Island</b><span>maya@northwind.studio</span></div><span class="plan">ULTRA</span></div>`;
+const foot = `<div class="foot"><span>Pace · Bars · Rings</span><span>⚙ Quit</span></div>`;
+const usage = `<div class="ghost">Headline, Weekly, Fable and Credits cards (unchanged)</div>`;
+const popA = t => `<div class="scroll"><div class="pop ${t}">${header}${usage}${card()}${foot}</div></div>`;
+const popB = t => `<div class="scroll"><div class="pop ${t}">${header}<div class="seg"><span>Plan usage</span><span class="on">API keys</span></div>${card({ sub:"December" })}${foot}</div></div>`;
+const variants = [
+  { tag:"A", rec:true, title:"A card under your usage",
+    why:"The API keys card sits under the Weekly, Fable and Credits cards. One glance shows both your plan and your API spend. With many keys, the five busiest show and the rest fold under “Show all”.",
+    body: popA("dark") + popA("light") },
+  { tag:"B", title:"A second tab",
+    why:"A switch at the top of the popover flips between plan usage and API keys. The popover stays as short as it is today, but the API spend is one click away and easy to forget.",
+    body: popB("dark") + popB("light") },
+];
+document.getElementById("variants").innerHTML = variants.map(v => `<section class="v">
+  <div class="vm"><div class="head"><span class="tag">${v.tag}</span><h3>${v.title}</h3>${v.rec ? `<span class="rec">recommended</span>` : ""}</div><p>${v.why}</p></div>
+  <div class="pair">${v.body}</div></section>`).join("");
+
+const nav = `<nav><span>General</span><span>Display</span><span>Island</span><span>Alerts</span><span class="on">API keys</span><span>Updates</span><span>Advanced</span></nav>`;
+const budgetRow = k => `<div class="row"><div class="l"><b>${k.name}</b><span>${k.hint} · ${k.ws}${k.off ? " · inactive" : ""}</span></div>
+  <span class="field">${k.budget ? usd(k.budget) : "No budget"}</span></div>`;
+const paneOn = t => `<div class="scroll"><div class="pane ${t}"><div class="side">${nav}<main>
+  <h4>API keys</h4>
+  <div class="grp">
+    <div class="row"><div class="l"><b>Show API key spend</b><span>Adds an API keys card to the popover.</span></div><span class="sw"></span></div>
+    <div class="row"><div class="l"><b>Admin API key</b><span class="ok">Connected · Northwind Studio</span></div><span class="field">sk-ant-admin01-…Xw2</span><span class="btn">Remove</span></div>
+    <div class="row"><div class="l"><b>Period</b><span>Budgets reset at the start of each period.</span></div><span class="pop-sel">Calendar month ▾</span></div>
+    <div class="row"><div class="l"><b>Show inactive keys</b><span>Archived, expired and turned-off keys.</span></div><span class="sw offsw"></span></div>
+  </div>
+  <div class="small">Monthly budget per key. Leave a key without one to show what it has spent.</div>
+  <div class="grp">${keys.map(budgetRow).join("")}</div>
+  <div class="small">Create an Admin API key in the Claude Console under Settings › Admin keys. Only organization admins can. It is stored in your Keychain.</div>
+</main></div></div></div>`;
+const paneOff = t => `<div class="scroll"><div class="pane ${t}"><div class="side">${nav}<main>
+  <h4>API keys</h4>
+  <div class="grp">
+    <div class="row"><div class="l"><b>Show API key spend</b><span>Adds an API keys card to the popover.</span></div><span class="sw offsw"></span></div>
+  </div>
+  <div class="small">Off: the app makes no Admin API calls and stores no Admin key.</div>
+</main></div></div></div>`;
+document.getElementById("settings").innerHTML = `<div><div class="cap">switch on</div>${paneOn("dark")}</div><div><div class="cap">switch off (default)</div>${paneOff("light")}</div>`;
+
+const msg = (text, button) => `<div style="padding:8px 0 4px;font-size:12px;color:var(--p-ink2)">${text}</div>${button ? `<div style="padding:4px 0"><span class="btn">${button}</span></div>` : ""}`;
+const states = [
+  ["Switched on, no Admin key yet", card({ sub:"", right:"", body: msg("Add an Admin API key in Settings to see what each key spends.", "Open Settings") })],
+  ["Loading", card({ sub:"", right:"", body: msg("Fetching keys and costs from Anthropic…") })],
+  ["Key rejected (revoked, or not an admin key)", card({ sub:"", right:"", body: msg(`<span style="color:var(--p-warn)">Anthropic refused the Admin key.</span> It may have been revoked, or it isn't an organization admin key.`, "Open Settings") })],
+  ["A key over its budget, with “Show all”", card({ sub:"9 active · December", body: `<div class="tot"><b>$612.90</b><span>spent this month by all keys</span></div>` +
+      keyRow({ name:"Batch jobs", hint:"…7fTn", spent:131.60, budget:100, ws:"Data" }).replace('>$0.00 left<', ' style="color:var(--p-crit)">$31.60 over<') +
+      keyRow(keys[0]) + keyRow(keys[2]) + `<div class="more">Show all 9 keys</div>` })],
+];
+document.getElementById("states").innerHTML = states.map(([c, h]) => `<div><div class="cap">${c}</div><div class="pop dark" style="padding:12px 0 4px">${h}</div></div>`).join("");
+</script>

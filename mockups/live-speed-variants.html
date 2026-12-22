@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Update Speed — Variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --page:#e9ecf1; --page-muted:#5c6675;
+  --surface:#f8f9fb; --surface-2:#eef1f5; --surface-3:#e3e7ee; --line:#dde2ea; --line-strong:#c4cbd6;
+  --ink:#0f141c; --ink-2:#3f4856; --ink-3:#6b7585; --ink-4:#97a0ae;
+  --signal:#2b59ff; --signal-wash:rgba(43,89,255,.10);
+  --fable:#0b9a88; --fable-wash:rgba(11,154,136,.10);
+  --live:#1f9d55; --live-wash:rgba(31,157,85,.12);
+  --warn:#c77700; --warn-wash:rgba(199,119,0,.12);
+  --island:#000; --island-ink:#f2f4f7; --island-muted:#8b93a1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --page:#0d1117; --page-muted:#8b95a5;
+  --surface:#161b23; --surface-2:#1d232d; --surface-3:#262d39; --line:#2a313d; --line-strong:#3a4250;
+  --ink:#eef1f6; --ink-2:#c3cad5; --ink-3:#8f99a9; --ink-4:#667081;
+  --signal:#6a86ff; --signal-wash:rgba(106,134,255,.14);
+  --fable:#2cc4b2; --fable-wash:rgba(44,196,178,.14);
+  --live:#3fcf7e; --live-wash:rgba(63,207,126,.14);
+  --warn:#f0a43a; --warn-wash:rgba(240,164,58,.14);
+  color-scheme: dark; } }
+:root[data-theme="dark"]{
+  --page:#0d1117; --page-muted:#8b95a5;
+  --surface:#161b23; --surface-2:#1d232d; --surface-3:#262d39; --line:#2a313d; --line-strong:#3a4250;
+  --ink:#eef1f6; --ink-2:#c3cad5; --ink-3:#8f99a9; --ink-4:#667081;
+  --signal:#6a86ff; --signal-wash:rgba(106,134,255,.14);
+  --fable:#2cc4b2; --fable-wash:rgba(44,196,178,.14);
+  --live:#3fcf7e; --live-wash:rgba(63,207,126,.14);
+  --warn:#f0a43a; --warn-wash:rgba(240,164,58,.14);
+  color-scheme: dark; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 var(--font)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 64px}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--page-muted)}
+h1{font-size:28px;letter-spacing:-.02em;margin:4px 0 6px}
+.lede{color:var(--page-muted);max-width:70ch;margin:0}
+.strip{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:20px 0 26px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.strip .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:2px;gap:1px}
+.seg button{font:inherit;border:0;background:transparent;padding:4px 10px;border-radius:6px;font-size:12px;color:var(--ink-3);white-space:nowrap;cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--line-strong)}
+.variant > *{min-width:0}
+.variant{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-bottom:22px;padding:18px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.vhead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.vhead h2{margin:0;font-size:19px}
+.vhead p{margin:0;color:var(--ink-3);font-size:13px}
+.vtag{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);border:1px solid var(--signal-wash);background:var(--signal-wash);padding:2px 7px;border-radius:99px}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ghead{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+.card{border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.row{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:11px 12px}
+.row + .row{border-top:1px solid var(--line)}
+.row .t{font-weight:500;font-size:13px}
+.row .d{color:var(--ink-3);font-size:11.5px;max-width:46ch}
+.switch{width:34px;height:20px;border-radius:99px;background:var(--surface-3);position:relative;flex:none;cursor:pointer;border:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s}
+.switch[aria-checked="true"]{background:var(--signal)}
+.switch[aria-checked="true"]::after{transform:translateX(14px)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink-3);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink-4);flex:none}
+.live .dot{background:var(--live);box-shadow:0 0 0 0 var(--live);animation:pulse 2s infinite}
+.live{color:var(--live);border-color:var(--live-wash);background:var(--live-wash)}
+.wait{color:var(--warn);border-color:var(--warn-wash);background:var(--warn-wash)} .wait .dot{background:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 60%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){.live .dot{animation:none}}
+/* source map */
+.src{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:12px}
+.src .sw{width:10px;height:10px;border-radius:3px}
+.src .meta{color:var(--ink-3);font-family:var(--mono);font-size:10.5px;text-align:right;min-width:0;overflow-wrap:anywhere}
+/* slider */
+.slider{position:relative;padding:18px 6px 4px}
+.slider input{width:100%;accent-color:var(--signal)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-3);padding:0 2px}
+.ticks span{cursor:pointer} .ticks span.on{color:var(--ink);font-weight:500}
+.timeline{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2)}
+.timeline svg{display:block;width:100%;height:58px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--ink-3);margin-top:6px}
+.tl-legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* presets */
+.presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px}
+.preset{font:inherit;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 10px 9px;cursor:pointer;color:var(--ink)}
+.preset .n{font-family:var(--mono);font-size:15px;font-weight:500}
+.preset .w{font-size:12px;font-weight:600;margin-top:2px}
+.preset .x{font-size:10.5px;color:var(--ink-3);margin-top:3px;line-height:1.35}
+.preset[aria-pressed="true"]{border-color:var(--signal);box-shadow:0 0 0 3px var(--signal-wash)}
+.preset .bars{display:flex;gap:2px;margin-top:8px;height:10px;align-items:end}
+.preset .bars b{flex:1;background:var(--signal);opacity:.85;border-radius:1px}
+/* previews */
+.previews{display:flex;flex-direction:column;gap:12px}
+.pv-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.pop{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 12px 30px rgba(15,20,30,.12)}
+.pop-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.avatar{width:30px;height:30px;border-radius:50%;background:#1d2533;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600}
+.plan{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.08em;border:1px solid var(--line-strong);border-radius:5px;padding:2px 6px;color:var(--ink-2)}
+.meter{padding:10px 14px}
+.meter + .meter{border-top:1px solid var(--line)}
+.mt{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
+.mt b{font-family:var(--mono);font-size:16px;color:var(--ink);font-weight:500}
+.track{height:5px;border-radius:3px;background:var(--surface-3);margin-top:6px;overflow:hidden}
+.track span{display:block;height:100%;border-radius:3px;transition:width .5s}
+.msub{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);margin-top:5px}
+.pop-foot{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.island{margin:0 auto;width:min(320px,100%);height:32px;border-radius:0 0 16px 16px;background:var(--island);color:var(--island-ink);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:11px}
+.island .r{margin-left:auto;font-family:var(--mono);font-size:11.5px}
+.island .dot{width:6px;height:6px}
+.desk{background:linear-gradient(180deg,#c9d3e1,#e7ebf2);border-radius:12px;padding:0 0 14px;overflow:hidden}
+.mbar{height:24px;background:rgba(246,247,250,.75);display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 10px;font-size:11px;color:#11161e}
+.mbar .si{display:flex;align-items:center;gap:4px;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.08);font-family:var(--mono);font-size:10.5px}
+.notes{margin-top:8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:12px;color:var(--page-muted);font-size:12.5px}
+.notes b{color:var(--ink)}
+@media (max-width:980px){.variant{grid-template-columns:1fr}.presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.src{grid-template-columns:auto 1fr}.src .meta{grid-column:1/-1;text-align:left}.row{flex-wrap:wrap}.pop-foot{flex-wrap:wrap}.mbar{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Claude Token Monitor · Settings → Refresh · Live update speed</div>
+  <h1>Live updates: three directions</h1>
+  <p class="lede">Every variant does the same job. The speed controls how often the app redraws from Claude Code's free live feed and its own countdowns. Checks with Anthropic stay at 15 minutes or slower, and Fable's number only comes from those. The variants differ in how clearly they explain that split.</p>
+
+  <div class="strip" role="group" aria-label="Preview controls">
+    <span class="lbl">State</span>
+    <span class="seg" id="stateSeg"></span>
+    <span class="lbl">Theme</span>
+    <span class="seg" id="themeSeg"></span>
+  </div>
+
+  <div id="variants"></div>
+
+  <div class="notes"><b>Shared by every variant:</b> a green <b>Live</b> pill in the popover footer, and a small dot in the island, show when the menu-bar numbers come from the live feed. <b>Waiting</b> (amber) means the feed is on but Claude Code hasn't reported recently, so the numbers come from the last Anthropic check. <b>Off</b> hides the pill. The 10 s setting reads one small local file and makes no network request.</div>
+</div>
+
+<script>
+const SPEEDS = [
+  { id:'10s', n:'10 s',  s:10,  name:'Real-time', x:'Closest to live. Reads one local file every 10 s.' },
+  { id:'30s', n:'30 s',  s:30,  name:'Balanced',  x:'Default. Feels live without constant redraws.' },
+  { id:'1m',  n:'1 min', s:60,  name:'Relaxed',   x:'Good on battery.' },
+  { id:'5m',  n:'5 min', s:300, name:'Calm',      x:'Glance-level freshness.' },
+  { id:'10m', n:'10 min',s:600, name:'Minimal',   x:'Least activity. Countdowns still tick.' },
+];
+const STATES = [['live','Live · Claude Code running'],['wait','Feed on · Claude Code idle'],['off','Live numbers off']];
+const S = { state:'live', speed:'30s', theme:'auto', feed:true, age:4 };
+
+const sp = () => SPEEDS.find(x => x.id === S.speed);
+const seg = (opts, cur, key) => opts.map(([v,l]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
+
+function liveBadge(){
+  if (S.state === 'off') return '';
+  if (S.state === 'wait') return `<span class="badge wait"><span class="dot"></span>Waiting for Claude Code</span>`;
+  return `<span class="badge live"><span class="dot"></span>Live · ${S.age} s ago</span>`;
+}
+function feedSwitch(){
+  return `<button class="switch" role="switch" aria-checked="${S.state!=='off'}" data-k="toggle" aria-label="Live numbers from Claude Code"></button>`;
+}
+function feedRow(){
+  return `<div class="row"><div><div class="t">Live numbers from Claude Code</div>
+    <div class="d">Free. Claude Code hands over your 5-hour and weekly percentages as you work. Your existing status line keeps working.</div></div>${feedSwitch()}</div>`;
+}
+const fableNext = '2:01 pm';
+function sourceMap(){
+  const live = S.state === 'live', on = S.state !== 'off';
+  return `
+  <div class="src"><span class="sw" style="background:var(--signal)"></span><span>5-hour &amp; weekly</span>
+    <span class="meta">${on ? (live ? `live feed · every ${sp().n} · ${S.age} s ago` : 'live feed · waiting') : 'Anthropic · every 60 min'}</span></div>
+  <div class="src"><span class="sw" style="background:var(--fable)"></span><span>Fable</span>
+    <span class="meta">Anthropic · every 15 min · next ${fableNext}</span></div>`;
+}
+
+/* ---- Variant A: segmented + source map ---- */
+function variantA(){
+  const on = S.state !== 'off';
+  return `<div class="pane"><div class="ghead">Live feed</div><div class="card">
+    ${feedRow()}
+    <div class="row"><div><div class="t">Live update speed</div>
+      <div class="d">${on ? 'How often the menu bar, popover and island redraw. No requests to Anthropic.' : 'Turn on live numbers to choose a speed.'}</div></div>
+      <span class="seg">${SPEEDS.map(x => `<button data-k="speed" data-v="${x.id}" aria-pressed="${S.speed===x.id}" ${on?'':'disabled style="opacity:.4"'}>${x.n}</button>`).join('')}</span></div>
+    <div style="padding:2px 0 4px"><div class="ghead" style="padding:8px 12px 0">Where each number comes from</div>${sourceMap()}</div>
+  </div></div>`;
+}
+
+/* ---- Variant B: stepped slider + one-hour timeline ---- */
+function timelineSVG(){
+  const W = 600, H = 58, on = S.state !== 'off';
+  const per = on ? Math.min(3600 / sp().s, 360) : 0;
+  let ticks = '';
+  const step = W / Math.max(per, 1);
+  if (on) for (let i = 0; i < per; i++) ticks += `<line x1="${(i*step).toFixed(1)}" x2="${(i*step).toFixed(1)}" y1="${per>120?30:24}" y2="40" stroke="var(--signal)" stroke-opacity="${per>120?.35:.7}" stroke-width="${per>120?1:1.5}"/>`;
+  let checks = '';
+  for (let m = 0; m < 4; m++) { const x = 6 + m * (W - 12) / 3.9; checks += `<circle cx="${x}" cy="14" r="5" fill="var(--fable)"/><line x1="${x}" x2="${x}" y1="19" y2="44" stroke="var(--fable)" stroke-dasharray="2 2"/>`; }
+  const labels = ['now','+15','+30','+45','+60 min'].map((l,i) => `<text x="${i===4?W-2:(i*W/4)+(i?0:2)}" y="56" font-size="9" fill="var(--ink-3)" font-family="Martian Mono" text-anchor="${i===4?'end':i?'middle':'start'}">${l}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="One hour of updates"><line x1="0" x2="${W}" y1="40" y2="40" stroke="var(--line-strong)"/>${ticks}${checks}${labels}</svg>`;
+}
+function variantB(){
+  const on = S.state !== 'off', idx = SPEEDS.findIndex(x => x.id === S.speed);
+  const per = on ? Math.round(3600 / sp().s) : 0;
+  return `<div class="pane"><div class="ghead">Live feed</div><div class="card">
+    ${feedRow()}
+    <div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div class="t">Live update speed</div><span class="mono" style="font-size:12px;color:var(--ink-2)">${on ? 'every ' + sp().n : 'off'}</span></div>
+      <div class="slider"><input type="range" min="0" max="4" step="1" value="${idx}" data-k="slider" ${on?'':'disabled'} aria-label="Live update speed">
+        <div class="ticks">${SPEEDS.map(x => `<span class="${x.id===S.speed?'on':''}" data-k="speed" data-v="${x.id}">${x.n}</span>`).join('')}</div></div>
+      <div class="timeline">${timelineSVG()}
+        <div class="tl-legend"><span><i style="background:var(--signal)"></i>${on ? per + ' live redraws / hour · free' : 'live feed off'}</span>
+          <span><i style="background:var(--fable)"></i>4 Anthropic checks / hour · updates Fable</span></div></div>
+    </div></div></div>`;
+}
+
+/* ---- Variant C: named presets ---- */
+function variantC(){
+  const on = S.state !== 'off';
+  const bars = s => { const n = { 10:7, 30:5, 60:4, 300:2, 600:1 }[s]; return Array.from({length:7},(_,i)=>`<b style="height:${i<n?100:18}%;opacity:${i<n?.85:.15}"></b>`).join(''); };
+  return `<div class="pane"><div class="ghead">Live feed</div><div class="card">
+    ${feedRow()}
+    <div class="row" style="display:block;padding-bottom:4px"><div class="t">How live should it feel?</div>
+      <div class="d">Redraws only, from the free live feed. Anthropic is still checked every 15 minutes.</div></div>
+    <div class="presets" ${on?'':'style="opacity:.45;pointer-events:none"'}>${SPEEDS.map(x => `<button class="preset" data-k="speed" data-v="${x.id}" aria-pressed="${S.speed===x.id}">
+      <div class="n">${x.n}</div><div class="w">${x.name}</div><div class="x">${x.x}</div><div class="bars">${bars(x.s)}</div></button>`).join('')}</div>
+  </div></div>`;
+}
+
+/* ---- shared previews ---- */
+function previews(){
+  const live = S.state === 'live';
+  const wk = live ? 17 : 16, fb = 4;
+  return `<div class="previews">
+    <div><div class="pv-label">Popover</div><div class="pop">
+      <div class="pop-head"><div class="avatar">MA</div><div><div style="font-size:12.5px;font-weight:600">maya@northwind.studio</div><div style="font-size:10.5px;color:var(--ink-3)">Claude account</div></div><span class="plan">ULTRA</span></div>
+      <div class="meter"><div class="mt"><span>Weekly · all models ${live?'<span class="badge live" style="padding:1px 6px;margin-left:4px"><span class="dot"></span>live</span>':''}</span><b>${wk}%</b></div>
+        <div class="track"><span style="width:${wk}%;background:var(--signal)"></span></div><div class="msub"><span>resets Fri 10 am</span><span>${live?'from Claude Code':'from Anthropic'}</span></div></div>
+      <div class="meter"><div class="mt"><span>Fable</span><b>${fb}%</b></div>
+        <div class="track"><span style="width:${fb}%;background:var(--fable)"></span></div><div class="msub"><span>resets Fri 10 am</span><span>from Anthropic · next ${fableNext}</span></div></div>
+      <div class="pop-foot">${liveBadge()}<span style="margin-left:auto">Anthropic checked 12 min ago</span></div>
+    </div></div>
+    <div><div class="pv-label">Menu bar &amp; Dynamic Island</div><div class="desk">
+      <div class="mbar"><span class="si">◔ ${wk}%</span><span>Wi-Fi</span><span>Thu 1:49 PM</span></div>
+      <div class="island">${S.state==='live'?'<span class="badge live" style="border:0;background:none;padding:0"><span class="dot"></span></span>':S.state==='wait'?'<span class="dot" style="background:var(--warn)"></span>':''}<span style="color:var(--island-muted)">Wk</span><span class="r">${wk}%</span></div>
+    </div></div>
+  </div>`;
+}
+
+function render(){
+  document.documentElement.toggleAttribute('data-theme', S.theme !== 'auto');
+  if (S.theme !== 'auto') document.documentElement.setAttribute('data-theme', S.theme);
+  document.getElementById('stateSeg').innerHTML = seg(STATES, S.state, 'state');
+  document.getElementById('themeSeg').innerHTML = seg([['auto','Auto'],['light','Light'],['dark','Dark']], S.theme, 'theme');
+  const v = [
+    ['A','Segmented + source map','Closest to the approved page. Adds a two-line map of where each number comes from.', variantA],
+    ['B','Stepped slider + one-hour timeline','Shows the cost of the choice: dense free redraws above, four Anthropic checks an hour below.', variantB],
+    ['C','Named presets','Five tiles with plain-language names. Fastest to understand, but takes more room.', variantC],
+  ];
+  document.getElementById('variants').innerHTML = v.map(([k,t,d,fn]) => `<section class="variant">
+    <div class="vhead"><span class="vtag">Variant ${k}</span><h2>${t}</h2><p>${d}</p></div>${fn()}${previews()}</section>`).join('');
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b || b.disabled) return;
+  const k = b.dataset.k;
+  if (k === 'toggle') { S.state = S.state === 'off' ? 'live' : 'off'; }
+  else if (k === 'slider') return;
+  else S[k] = b.dataset.v;
+  render();
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.k === 'slider') { S.speed = SPEEDS[+e.target.value].id; render(); }
+});
+// the "x s ago" ticks so the Live pill feels live
+setInterval(() => { if (S.state !== 'live') return; S.age = S.age >= sp().s ? 1 : S.age + 1; document.querySelectorAll('.pop-foot .badge.live').forEach(el => el.lastChild.textContent = `Live · ${S.age} s ago`); }, 1000);
+render();
+</script>
+</body>
+</html>

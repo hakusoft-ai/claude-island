@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Island header</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --sys:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675; --ok:#2c8a4b; --line:#dde2ea;
+  --i-ink:#eef1f6; --i-ink2:#c3cad5; --i-ink3:#8f99a8; --i-track:#262e3a;
+  --blue:#6a86ff; --fable:#14a894; --warn:#f0a830; --crit:#ff5a67; --live:#3fcf7e; --good:#4cc27a;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--ok:#4cc27a;--line:#262e3a;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--ok:#4cc27a;--line:#262e3a;color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0}
+header p,.why{color:var(--page-muted);font-size:13.5px;line-height:1.55;max-width:860px}
+header p{margin:6px 0 0}
+h2{font-size:15px;margin:36px 0 2px;display:flex;align-items:center;gap:8px}
+.why{margin:0 0 12px;font-size:13px}
+.rec{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1px solid currentColor;border-radius:4px;padding:1px 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,580px),1fr));gap:16px 26px}
+.lbl{font-size:11px;font-weight:600;color:var(--page-muted);margin:0 0 5px;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.scroll{overflow-x:auto}
+.isl{background:#000;color:var(--i-ink);border-radius:0 0 26px 26px;width:560px;font-family:var(--sys);font-size:13px;box-sizing:border-box;position:relative}
+.hdr{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:relative}
+.notch{position:absolute;left:50%;top:0;transform:translateX(-50%);width:185px;height:34px;background:repeating-linear-gradient(45deg,#121212 0 6px,#000 6px 12px);border-radius:0 0 12px 12px;display:grid;place-items:center;font-family:var(--mono);font-size:8.5px;color:#3a3f48;letter-spacing:.06em}
+.wing{display:flex;align-items:center;gap:6px;width:175px;min-width:0;white-space:nowrap;overflow:hidden}
+.wing.rt{justify-content:flex-end}
+.ring{width:16px;height:16px;flex:none}
+.name{font-weight:600;font-size:12.5px}
+.mut{color:var(--i-ink3);font-size:11px}
+.pct{font-family:var(--mono);font-weight:600;font-size:13px}
+.pill{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--live);background:rgba(63,207,126,.14);padding:1px 5px;border-radius:4px}
+.pill::before{content:"● "}
+.plan{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--i-ink2);border:1px solid #38414f;padding:0 4px;border-radius:4px}
+.v{font-size:11.5px;font-weight:600}
+.two{display:flex;flex-direction:column;line-height:1.12;align-items:flex-end}
+.two small{font-size:9.5px;color:var(--i-ink3)}
+.body{padding:2px 22px 14px;opacity:.35}
+.r{display:grid;grid-template-columns:96px 1fr 52px 112px;align-items:center;gap:12px;padding:3px 0;font-size:12px}
+.bar{height:6px;border-radius:3px;background:var(--i-track);position:relative;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.r .p{font-family:var(--mono);text-align:right}.r .t{color:var(--i-ink3);text-align:right;font-size:11px}
+.note{font-size:12px;color:var(--page-muted);margin-top:10px;line-height:1.5;max-width:860px}
+.note b{color:var(--page-ink)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Expanded island · header row</h1>
+  <p>Today the top row reads <b>ring · Claude Island … Wk 35%</b>. On your MacBook the middle 185 pt is behind the camera notch (hatched below), so the header has two wings of about 175 pt each.
+  The right wing repeats the first row underneath it. These versions use both wings for what the rows don't say: are you on pace, is Claude Code running right now, and when the limit you're closest to frees up.
+  The rows are dimmed because they don't change.</p>
+</header>
+
+<h2>1 · Verdict + live <span class="rec">recommended</span></h2>
+<p class="why">Left: the name, plus a LIVE tag while a Claude Code session is streaming. Right: the popover's headline in a few words, coloured by state: “On pace”, “Over pace · out Sun”, “Near limit”, or “Limit · back 4 pm”, followed by the busiest percent.</p>
+<div class="grid" id="v1"></div>
+
+<h2>2 · Plan + reset</h2>
+<p class="why">Left: the name and your plan badge (ULTRA), as in the popover header. Right: the busiest window spelled out with its reset: “Weekly 35% · Fri 10 am”. Plain facts, no judgement.</p>
+<div class="grid" id="v2"></div>
+
+<h2>3 · Two-line stats</h2>
+<p class="why">Each wing gets two small lines. Left: the name, with “updated 3 min ago” under it. Right: the busiest window and its percent, with the forecast under it. It's the most information, but the 9.5 pt second lines are small.</p>
+<div class="grid" id="v3"></div>
+
+<p class="note">The ring at the far left stays as it is today: it fills with the busiest window and turns amber or red near the limit. <b>Busiest</b> means the window closest to its limit, the same one the menu bar shows.</p>
+</main>
+<script>
+const S = [
+ {k:"Comfortable, Claude Code live", live:true, pct:35, win:"Weekly", short:"Wk", reset:"Fri 10 am", v:"On pace", vc:"var(--good)", f:"lasts to reset", c:"var(--blue)", upd:"updated 1 min ago"},
+ {k:"Over pace", pct:52, win:"Fable", short:"Fable", reset:"Mon 9 am", v:"Over pace · out Sun", vc:"var(--warn)", f:"runs out Sun 12:37 pm", c:"var(--warn)", upd:"updated 3 min ago"},
+ {k:"Near limit", pct:91, win:"Session", short:"5h", reset:"in 1h 12m", v:"Near limit", vc:"var(--warn)", f:"runs out 8:21 am", c:"var(--warn)", upd:"updated 2 min ago"},
+ {k:"At the limit", pct:100, win:"Session", short:"5h", reset:"4 pm", v:"Limit · back 4 pm", vc:"var(--crit)", f:"back at 4 pm", c:"var(--crit)", upd:"updated 1 min ago", limit:true},
+];
+function ring(p,c){const r=6.3,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="${r}" fill="none" stroke="#262e3a" stroke-width="2.6"/><circle cx="8" cy="8" r="${r}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${C*Math.min(p,100)/100} ${C}" transform="rotate(-90 8 8)"/></svg>`}
+const body = `<div class="body"><div class="r"><span>Weekly</span><span class="bar"><i style="width:35%;background:var(--blue)"></i></span><span class="p">35%</span><span class="t">Resets Fri 10 am</span></div><div class="r"><span>Fable</span><span class="bar"><i style="width:15%;background:var(--fable)"></i></span><span class="p">15%</span><span class="t">Resets Fri 10 am</span></div></div>`;
+const isl = (l,r) => `<div class="scroll"><div class="isl"><div class="hdr"><div class="wing">${l}</div><div class="notch">CAMERA</div><div class="wing rt">${r}</div></div>${body}</div></div>`;
+const pv = s => s.limit ? "" : `<span class="pct">${s.pct}%</span>`;
+const render=(id,f)=>document.getElementById(id).innerHTML=S.map(s=>`<div><div class="lbl">${s.k}</div>${f(s)}</div>`).join("");
+render("v1", s => isl(`${ring(s.pct,s.c)}<span class="name">Claude Island</span>${s.live?'<span class="pill">LIVE</span>':''}`,
+                      `<span class="v" style="color:${s.vc}">${s.v}</span>${pv(s)}`));
+render("v2", s => isl(`${ring(s.pct,s.c)}<span class="name">Claude Island</span><span class="plan">ULTRA</span>`,
+                      `<span class="mut">${s.win}</span><span class="pct" style="color:${s.limit?'var(--crit)':'inherit'}">${s.limit?'Limit':s.pct+'%'}</span><span class="mut">· ${s.reset}</span>`));
+render("v3", s => isl(`${ring(s.pct,s.c)}<span class="two" style="align-items:flex-start"><span class="name">Claude Island</span><small>${s.live?'<span style="color:var(--live)">● live</span> · ':''}${s.upd}</small></span>`,
+                      `<span class="two"><span><span class="mut">${s.win}</span> <span class="pct" style="color:${s.limit?'var(--crit)':'inherit'}">${s.limit?'Limit':s.pct+'%'}</span></span><small style="color:${s.vc}">${s.f}</small></span>`));
+</script>
+</body>
+</html>

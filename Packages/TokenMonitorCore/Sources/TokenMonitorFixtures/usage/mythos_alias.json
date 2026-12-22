@@ -1,0 +1,25 @@
+{
+ "limits": [
+  {
+   "kind": "weekly_all",
+   "group": "weekly",
+   "percent": 41,
+   "resets_at": "2026-11-23T17:00:00Z"
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": 52,
+   "resets_at": "2026-11-23T17:00:00Z",
+   "scope": {
+    "model": {
+     "display_name": "Mythos"
+    }
+   }
+  }
+ ],
+ "seven_day_omelette": {
+  "utilization": 5,
+  "resets_at": "2026-11-23T17:00:00Z"
+ }
+}

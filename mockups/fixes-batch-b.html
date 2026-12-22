@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix mockups — batch B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@100,400;100,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675;
+  --surface:#f8f9fb; --surface-2:#eef1f5; --surface-3:#e3e7ee; --line:#dde2ea; --line-strong:#c4cbd6;
+  --ink:#0f141c; --ink-2:#3f4856; --ink-3:#6b7585; --ink-4:#97a0ae;
+  --signal:#2b59ff; --signal-wash:rgba(43,89,255,.10);
+  --fable:#0b9a88; --warn:#c77700; --warn-wash:rgba(199,119,0,.12);
+  --crit:#d7263d; --crit-wash:rgba(215,38,61,.11); --ok:#2c8a4b; --live:#1f9d55;
+  --shadow:0 18px 50px rgba(20,30,50,.18), 0 0 0 .5px rgba(20,30,50,.18);
+  --hl:rgba(43,89,255,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#0b0e13; --page-ink:#e7ebf1; --page-muted:#8a94a4;
+    --surface:#151a22; --surface-2:#1b212b; --surface-3:#242b37; --line:#262e3a; --line-strong:#38414f;
+    --ink:#eef1f6; --ink-2:#c3cad5; --ink-3:#8f99a8; --ink-4:#646e7e;
+    --signal:#6a86ff; --signal-wash:rgba(106,134,255,.12);
+    --fable:#14a894; --warn:#f0a830; --warn-wash:rgba(240,168,48,.13);
+    --crit:#ff5a67; --crit-wash:rgba(255,90,103,.13); --ok:#4cc27a; --live:#3fcf7e;
+    --shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 .5px rgba(255,255,255,.12);
+    --hl:rgba(106,134,255,.18);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0b0e13; --page-ink:#e7ebf1; --page-muted:#8a94a4;
+  --surface:#151a22; --surface-2:#1b212b; --surface-3:#242b37; --line:#262e3a; --line-strong:#38414f;
+  --ink:#eef1f6; --ink-2:#c3cad5; --ink-3:#8f99a8; --ink-4:#646e7e;
+  --signal:#6a86ff; --signal-wash:rgba(106,134,255,.12);
+  --fable:#14a894; --warn:#f0a830; --warn-wash:rgba(240,168,48,.13);
+  --crit:#ff5a67; --crit-wash:rgba(255,90,103,.13); --ok:#4cc27a; --live:#3fcf7e;
+  --shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 .5px rgba(255,255,255,.12);
+  --hl:rgba(106,134,255,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:8px}
+header.top h1{font-size:24px;letter-spacing:-.02em;margin:0;flex:1;min-width:260px}
+header.top p{margin:6px 0 0;color:var(--page-muted);font-size:13.5px;line-height:1.5;max-width:720px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:2px;gap:1px}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:6px;font:inherit;font-size:12px;color:var(--ink-3);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--line-strong)}
+h2{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--page-muted);margin:40px 0 14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.card{background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card .id{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--signal);font-weight:600}
+.card h3{margin:2px 0 0;font-size:15px;letter-spacing:-.01em}
+.card .why{font-size:12.5px;color:var(--page-muted);line-height:1.5;margin:0}
+.rec{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.vlabel{font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.mock{background:var(--surface);color:var(--ink);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.rt{flex:1;min-width:0}
+.rt b{display:block;font-weight:500;font-size:13px}
+.rt small{display:block;color:var(--ink-3);font-size:11.5px;line-height:1.45;margin-top:2px}
+.btn{border:0;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.btn.signal{background:var(--signal);color:#fff;box-shadow:none}
+.btn.crit{background:var(--crit);color:#fff;box-shadow:none}
+.btn:disabled{opacity:.4}
+.toggle{width:34px;height:20px;border-radius:10px;background:var(--surface-3);position:relative;flex:none;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.toggle.on{background:var(--signal);box-shadow:none}.toggle.on::after{left:16px}
+.cap{font-size:11.5px;color:var(--ink-3);line-height:1.45}
+.cap.warn{color:var(--warn)} .cap.crit{color:var(--crit)}
+.sect{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:12px 14px 6px}
+.empty{padding:22px 16px;text-align:center;color:var(--ink-3);font-size:12.5px;line-height:1.5}
+.empty b{display:block;color:var(--ink-2);font-weight:600;font-size:13px;margin-bottom:2px}
+.num{font-family:var(--mono);font-size:11px}
+.menubar{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:5px 12px;background:var(--surface-2);font-size:12.5px;font-weight:500}
+.si{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11.5px}
+.island{background:#000;color:#eef1f6;border-radius:0 0 16px 16px;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-family:var(--mono);font-size:12px;width:100%;max-width:340px;margin:0 auto;position:relative}
+.island .notch{position:absolute;left:50%;transform:translateX(-50%);width:180px;height:32px;background:repeating-linear-gradient(45deg,#111 0 6px,#000 6px 12px);border-radius:0 0 10px 10px;opacity:.9}
+.island .side{display:flex;align-items:center;gap:6px;z-index:1}
+.sheet{padding:18px 18px 14px}
+.sheet h4{margin:10px 0 6px;font-size:14px}
+.sheet ul{margin:6px 0 12px;padding-left:18px;color:var(--ink-2);font-size:12.5px;line-height:1.6}
+.sheet .acts{display:flex;justify-content:flex-end;gap:8px}
+.grid4{display:grid;grid-template-columns:1.6fr repeat(4,1fr);font-size:12px;align-items:center}
+.grid4 > div{padding:7px 10px;border-bottom:1px solid var(--line)}
+.grid4 .h{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em}
+.swatch{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.swatch:last-child{border-bottom:0}
+.swatch .chipc{width:16px;height:16px;border-radius:4px;flex:none}
+.swatch .ratio{margin-left:auto;font-family:var(--mono);font-size:11px}
+.pass{color:var(--ok)} .fail{color:var(--crit)}
+.hl{background:var(--hl);box-shadow:inset 3px 0 0 var(--signal)}
+.search{margin:10px 14px;padding:6px 10px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:54px;padding:6px 14px 10px}
+.bars i{flex:1;background:var(--signal);opacity:.75;border-radius:2px 2px 0 0}
+.tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:var(--surface-2);color:var(--ink-3)}
+footer.note{margin-top:44px;font-size:12.5px;color:var(--page-muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div style="flex:1;min-width:260px">
+    <h1>Fix mockups — batch B</h1>
+    <p>Visible changes from the QA bug list that the approved design (<code>monitor-4-forecast.html</code>) doesn't already show. Fixes that only port the approved design — island states, compact words, per-phase notes, the island meter picker, Reconnect, Refreshing/Copied feedback — follow that file and aren't repeated here. Pick a variant where there is one; everything else is a single proposal to approve or change.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-theme-set="system" aria-pressed="true">System</button><button data-theme-set="light" aria-pressed="false">Light</button><button data-theme-set="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<h2>1 · Decisions (pick a variant)</h2>
+<div class="grid">
+
+<section class="card">
+  <div><div class="id">D-21</div><h3>“Tint at thresholds” off still tints the menu bar</h3></div>
+  <p class="why">Today the switch only affects the glyph; the percent and arrow turn amber/red regardless. Session at 85 %, threshold 80 %.</p>
+  <div class="variants">
+    <div><div class="vlabel">A · Switch controls the whole item<span class="rec">Recommended</span></div>
+      <div class="mock"><div class="menubar"><span>Wi-Fi</span><span class="si">◔ ↗ 85%</span><span>Thu 2:41</span></div>
+      <div class="row"><div class="rt"><b>Tint at thresholds</b><small>Colours the menu bar item amber and red near a limit.</small></div><span class="toggle"></span></div></div>
+      <p class="cap" style="margin:8px 2px 0">Off: everything stays neutral. On: glyph, arrow and % all tint.</p></div>
+    <div><div class="vlabel">B · Text always tints; switch is icon-only</div>
+      <div class="mock"><div class="menubar"><span>Wi-Fi</span><span class="si">◔ <span style="color:var(--warn)">↗ 85%</span></span><span>Thu 2:41</span></div>
+      <div class="row"><div class="rt"><b>Tint the icon at thresholds</b><small>The percent always shows amber and red near a limit.</small></div><span class="toggle"></span></div></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <div><div class="id">D-41</div><h3>“Windows to show” only hides popover cards</h3></div>
+  <p class="why">Hiding Weekly Opus removes its card, but the headline, menu bar Auto and island still use it.</p>
+  <div class="variants">
+    <div><div class="vlabel">A · Hidden everywhere; alerts still fire<span class="rec">Recommended</span></div>
+      <div class="mock"><div class="sect">Windows to show</div>
+      <div class="row"><div class="rt"><b>Weekly Opus</b><small>Hidden from the popover, menu bar and island. Alerts for it still fire.</small></div><span class="toggle"></span></div></div></div>
+    <div><div class="vlabel">B · Popover-only, and say so</div>
+      <div class="mock"><div class="sect">Cards in the popover</div>
+      <div class="row"><div class="rt"><b>Weekly Opus</b><small>Hides the card only. The menu bar and island can still show it.</small></div><span class="toggle"></span></div></div></div>
+  </div>
+  <p class="cap">“Show: Remaining” (S-S15) follows the same choice: A applies it to the menu bar %, island and headline too.</p>
+</section>
+
+<section class="card">
+  <div><div class="id">D-52</div><h3>Light-mode contrast below WCAG AA</h3></div>
+  <p class="why">Secondary text and amber text on the light surface. AA needs 4.5 : 1 for small text.</p>
+  <div class="variants">
+    <div><div class="vlabel">A · Darken two light tokens<span class="rec">Recommended</span></div>
+      <div class="mock" style="background:#f8f9fb;color:#0f141c">
+        <div class="swatch"><span class="chipc" style="background:#5F6878"></span><span style="color:#5F6878">resets Fri 10 am</span><span class="ratio pass">5.3 : 1</span></div>
+        <div class="swatch"><span class="chipc" style="background:#9E5E00"></span><span style="color:#9E5E00;font-weight:600">88% · near limit</span><span class="ratio pass">4.9 : 1</span></div></div>
+      <p class="cap" style="margin:8px 2px 0">Fills and glyphs keep the brighter amber; dark mode unchanged.</p></div>
+    <div><div class="vlabel">B · Keep the approved tokens</div>
+      <div class="mock" style="background:#f8f9fb;color:#0f141c">
+        <div class="swatch"><span class="chipc" style="background:#6B7585"></span><span style="color:#6B7585">resets Fri 10 am</span><span class="ratio fail">4.4 : 1</span></div>
+        <div class="swatch"><span class="chipc" style="background:#C77700"></span><span style="color:#C77700;font-weight:600">88% · near limit</span><span class="ratio fail">3.3 : 1</span></div></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <div><div class="id">D-63</div><h3>Times are always 12-hour</h3></div>
+  <p class="why">A Mac set to 24-hour time still sees “3:41 pm”. Words stay English either way.</p>
+  <div class="variants">
+    <div><div class="vlabel">A · Follow the Mac's 12/24-hour setting<span class="rec">Recommended</span></div>
+      <div class="mock"><div class="row"><div class="rt"><b>Weekly</b><small>resets Fri 22:00 · next update 15:41</small></div></div></div></div>
+    <div><div class="vlabel">B · Always 12-hour</div>
+      <div class="mock"><div class="row"><div class="rt"><b>Weekly</b><small>resets Fri 10 pm · next update 3:41 pm</small></div></div></div></div>
+  </div>
+</section>
+</div>
+
+<h2>2 · Settings › Advanced</h2>
+<div class="grid">
+<section class="card">
+  <div><div class="id">D-17 · D-01 · D-18</div><h3>Reset asks first, restores your status line, then relaunches</h3></div>
+  <p class="why">Today one click deletes everything and breaks Claude Code's status line.</p>
+  <div class="mock"><div class="sheet">
+    <svg width="28" height="28" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="var(--crit)"/><rect x="7.3" y="5.5" width="1.4" height="4.6" rx=".7" fill="#fff"/><circle cx="8" cy="11.9" r=".85" fill="#fff"/></svg>
+    <h4>Reset Claude Token Monitor?</h4>
+    <ul><li>Deletes history, alerts and the request log for every account</li><li>Restores your settings to their defaults</li><li>Turns off Live numbers and puts back your own Claude Code status line</li><li>Doesn't sign you out of Claude Code</li></ul>
+    <p class="cap" style="margin:0 0 14px">The app relaunches when it's done.</p>
+    <div class="acts"><button class="btn">Cancel</button><button class="btn crit">Reset and relaunch</button></div>
+  </div></div>
+  <div class="mock"><div class="row"><div class="rt"><b>Reset app data</b><small class="crit" style="color:var(--crit)">Couldn't restore your Claude Code status line, so nothing was deleted. Turn off Live numbers in Refresh, then try again.</small></div><button class="btn" style="color:var(--crit)">Reset…</button></div></div>
+  <p class="cap">Second panel: the error shown if putting the status line back fails.</p>
+</section>
+
+<section class="card">
+  <div><div class="id">D-44 · D-19</div><h3>Claude Code path override and Debug log</h3></div>
+  <div class="mock">
+    <div class="row"><div class="rt"><b>Claude Code path</b><small><span class="num">/opt/homebrew/bin/claude</span><br><span style="color:var(--warn)">Takes effect after relaunch.</span></small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn signal">Relaunch now</button><button class="btn">Use automatic</button></div></div>
+    <div class="row"><div class="rt"><b>Claude Code path</b><small><span class="num">/Users/me/bin/claude</span><br><span style="color:var(--crit)">This file can't be run. Using the automatic path instead.</span></small></div><button class="btn">Locate…</button></div>
+    <div class="row"><div class="rt"><b>Debug log</b><small>Records requests and states with emails and tokens redacted.<br><span class="num">~/Library/Logs/Claude Token Monitor/debug.log</span> · <a href="#" style="color:var(--signal)">Show in Finder</a></small></div><span class="toggle on"></span></div>
+  </div>
+</section>
+</div>
+
+<h2>3 · Alerts, History and the request log</h2>
+<div class="grid">
+<section class="card">
+  <div><div class="id">D-23 · D-22</div><h3>Alerts: empty grid and notifications turned off</h3></div>
+  <div class="mock">
+    <div class="row" style="background:var(--warn-wash)"><div class="rt"><b>Notifications are off for Claude Token Monitor</b><small>Alerts below won't appear until you allow them.</small></div><button class="btn">Open System Settings</button></div>
+    <div class="sect">Thresholds</div>
+    <div class="grid4"><div class="h">WINDOW</div><div class="h">50%</div><div class="h">75%</div><div class="h">90%</div><div class="h">100%</div></div>
+    <div class="empty"><b>No windows yet</b>Thresholds appear for each window your plan reports, after the first update.</div>
+  </div>
+</section>
+
+<section class="card">
+  <div><div class="id">D-23</div><h3>Request log with nothing in it</h3></div>
+  <div class="mock">
+    <div class="row"><div class="rt"><b>Request log</b></div><button class="btn" disabled>Export CSV…</button><button class="btn signal">Done</button></div>
+    <div class="empty" style="padding:40px 16px"><b>No requests yet</b>Each check this app makes to Anthropic is listed here, with the reason and the result.</div>
+  </div>
+</section>
+
+<section class="card">
+  <div><div class="id">D-70 · D-74 · D-46</div><h3>History: switch off, read error, failed export</h3></div>
+  <div class="mock">
+    <div class="row"><div class="rt"><b>Keep history</b><small>Off — new samples aren't saved. The 18 already stored stay until you clear them.</small></div><span class="toggle"></span></div>
+    <div class="bars"><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:55%"></i><i style="height:61%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:66%"></i></div>
+  </div>
+  <div class="mock"><div class="empty"><b>Couldn't read your history</b>The history file is damaged or unreadable. New samples are still saved.<div style="margin-top:10px"><button class="btn">Show file in Finder</button></div></div></div>
+  <div class="mock"><div class="row"><div class="rt"><b>Export CSV</b><small style="color:var(--crit)">Couldn't save “history.csv”: the disk is full.</small></div><button class="btn">Export…</button></div></div>
+</section>
+
+<section class="card">
+  <div><div class="id">D-46</div><h3>Launch at login needs approval</h3></div>
+  <div class="mock"><div class="row"><div class="rt"><b>Launch at login</b><small style="color:var(--warn)">macOS needs you to allow this in Login Items.</small></div><button class="btn">Open Login Items</button><span class="toggle on"></span></div></div>
+</section>
+</div>
+
+<h2>4 · Refresh pane copy</h2>
+<div class="grid">
+<section class="card">
+  <div><div class="id">D-39 · D-43 · D-47</div><h3>Captions that match what the app does</h3></div>
+  <div class="mock">
+    <div class="row"><div class="rt"><b>Live numbers from Claude Code</b><small>Session and weekly update as you work. Anthropic is still checked <b style="display:inline;font-weight:600">every 60 min</b>, on your Refresh schedule.</small></div><span class="toggle on"></span></div>
+    <div class="row"><div class="rt"><b>Near-limit threshold</b><small>Checks every 15 min once a window passes this, and colours it amber. Choose 70, 80 or 90 %.</small></div><div class="seg"><button>70</button><button aria-pressed="true">80</button><button>90</button></div></div>
+    <div class="row"><div class="rt"><b>Estimated requests</b><small>24 / day at this cadence · up to 96 near a limit</small></div></div>
+  </div>
+  <p class="cap">The first caption follows the cadence actually in effect: “every 15 min”, “every 30 min (doubled on battery)”, or “only when you refresh”.</p>
+</section>
+
+<section class="card">
+  <div><div class="id">D-66 · D-30</div><h3>Live-numbers errors in plain words</h3></div>
+  <div class="mock">
+    <div class="row"><div class="rt"><b>Live numbers from Claude Code</b><small style="color:var(--crit)">Claude Code's settings.json isn't valid JSON, so it wasn't changed. Fix the file and try again.</small></div><span class="toggle"></span></div>
+    <div class="row"><div class="rt"><b>Live numbers from Claude Code</b><small style="color:var(--warn)">Your status line isn't a command, so it can't be kept alongside live numbers. Nothing was changed.</small></div><span class="toggle"></span></div>
+    <div class="row"><div class="rt"><b>Live numbers from Claude Code</b><small style="color:var(--warn)">Someone changed your status line since it was set up, so it was left alone.</small></div><span class="toggle on"></span></div>
+  </div>
+</section>
+</div>
+
+<h2>5 · Display, search and onboarding</h2>
+<div class="grid">
+<section class="card">
+  <div><div class="id">D-68 · QA-300</div><h3>Menu bar window picker</h3></div>
+  <div class="mock">
+    <div class="row"><div class="rt"><b>Menu bar window</b><small style="color:var(--warn)">Weekly Opus isn't reported any more, so Auto is used.</small></div><button class="btn">Auto ▾</button></div>
+    <div class="row"><div class="rt"><b>Menu bar window</b><small>Your windows appear here after the first update. Until then, Auto.</small></div><button class="btn">Auto ▾</button></div>
+  </div>
+</section>
+
+<section class="card">
+  <div><div class="id">D-67</div><h3>Search scrolls to and highlights the setting</h3></div>
+  <div class="mock">
+    <div class="search">tint</div>
+    <div class="sect">Display</div>
+    <div class="row"><div class="rt"><b>Popover style</b></div><div class="seg"><button aria-pressed="true">Pace</button><button>Bars</button><button>Rings</button></div></div>
+    <div class="row hl"><div class="rt"><b>Tint at thresholds</b><small>Colours the menu bar item amber and red near a limit.</small></div><span class="toggle"></span></div>
+  </div>
+  <p class="cap">The highlight fades after 1.5 s (no fade with Reduce Motion).</p>
+</section>
+
+<section class="card">
+  <div><div class="id">D-69 · D-60 · D-16</div><h3>Sign-in and sign-out say why</h3></div>
+  <div class="mock"><div class="sheet" style="text-align:center">
+    <h4 style="margin-top:0">Sign in</h4>
+    <button class="btn signal" disabled>Sign in with Claude Code</button>
+    <p class="cap" style="margin:10px 0 0">Claude Code isn't installed, so sign-in can't start. Install it or locate it, then try again.</p>
+    <div style="display:flex;gap:6px;justify-content:center;margin-top:10px"><button class="btn">Install Claude Code</button><button class="btn">Locate…</button></div>
+  </div></div>
+  <div class="mock"><div class="sheet"><h4 style="margin-top:0">Sign-in didn't finish</h4><p class="cap" style="margin:0 0 6px">Claude Code stopped with: <span class="num">error: unknown option '--claudeai'</span></p><div class="acts"><button class="btn">Open Terminal instead</button><button class="btn signal">Try again</button></div></div></div>
+  <div class="mock"><div class="row"><div class="rt"><b>Sign out of Claude Code…</b><small style="color:var(--crit)">Claude Code is still signed in (claude auth logout exited with 1). Nothing changed.</small></div><button class="btn">Sign out…</button></div></div>
+</section>
+
+<section class="card">
+  <div><div class="id">D-53 · D-28</div><h3>Island: shape beside the colour; first fetch held back</h3></div>
+  <p class="why">Near-limit values get the triangle glyph and limit values the filled circle, so colour isn't the only signal.</p>
+  <div class="island"><span class="notch"></span><span class="side">◔ <span style="color:#8f99a8;font-size:10.5px">5h</span></span><span class="side" style="color:#f0a830">▲ 88%</span></div>
+  <div class="mock"><div class="row"><div class="rt"><b>Waiting to check usage</b><small>Anthropic was asked less than 15 minutes ago. Next check 3:41 pm.</small></div><span class="tag">popover</span></div></div>
+  <p class="cap">Second panel: replaces the grey skeleton when the first fetch is held back by the 15-minute floor.</p>
+</section>
+</div>
+
+<footer class="note">
+  Not shown because they change behaviour, not looks, or follow the approved design: Settings opens left of the popover and the popover stays open (D-32, D-33), the gear opens General (D-34), app menu › Settings… opens the real Settings window (D-29), one Sign in window at a time (D-35), the island's hit area shrinks to the notch and the drawn wings (D-26), glow follows Reduce Motion (D-54), VoiceOver labels and selected states (D-27, D-48, D-49), stale “Next update” lines refresh (D-38), Island meter picker (D-42, already in the approved Display pane), island empty/error states and short words (D-24, D-25, D-50), Reconnect after Disconnect (D-45), Refreshing/Copied (D-40), headline hidden while dimmed (D-51), header without a doubled “Claude account” (D-71), onboarding centred (D-78).
+</footer>
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('[data-theme-set]');
+  function set(v){
+    if (v === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', v);
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.themeSet === v)); });
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.themeSet); }); });
+})();
+</script>
+</body>
+</html>

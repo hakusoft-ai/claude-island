@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # Bump to a newer image if the Swift toolchain is too old.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Select newest Xcode
+        run: |
+          newest=$(find /Applications -maxdepth 1 -name "Xcode*.app" | sort -V | tail -n 1)
+          echo "Using $newest"
+          sudo xcode-select -s "$newest/Contents/Developer"
+      - name: Package tests
+        run: SKIP_APP_BUILD=1 scripts/test.sh
+      - name: Build app (code signing off)
+        env:
+          CTM_DERIVED: ${{ runner.temp }}/dd
+        run: |
+          xcodegen generate --quiet
+          xcodebuild -project ClaudeIsland.xcodeproj -scheme ClaudeIsland -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build

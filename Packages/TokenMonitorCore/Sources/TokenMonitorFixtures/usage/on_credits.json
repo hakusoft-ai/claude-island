@@ -1,0 +1,30 @@
+{
+ "limits": [
+  {
+   "kind": "weekly_all",
+   "group": "weekly",
+   "percent": 100,
+   "resets_at": "2026-11-22T23:46:00Z"
+  },
+  {
+   "kind": "weekly_scoped",
+   "group": "weekly",
+   "percent": 31,
+   "resets_at": "2026-11-22T23:46:00Z",
+   "scope": {
+    "model": {
+     "id": "claude-fable-5-2",
+     "display_name": "Fable 5.2"
+    }
+   }
+  }
+ ],
+ "spend": {
+  "enabled": true,
+  "used": {
+   "amount_minor": 875,
+   "currency": "USD",
+   "exponent": 2
+  }
+ }
+}

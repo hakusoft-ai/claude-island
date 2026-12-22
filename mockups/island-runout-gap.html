@@ -1,0 +1,118 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Island run-out gap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of variants, each a row of three island states at real size. */
+:root{
+  --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, monospace;
+  --page:#e9ecf1; --page-ink:#141a23; --page-muted:#5c6675; --line:#dde2ea;
+  --ok:#2c8a4b; --bad:#b3401f;
+  /* island is always black, tokens from Notch views */
+  --i-bg:#000; --i-ink:#eef1f6; --i-ink2:#c3cad5; --i-ink3:#8f99a8; --i-track:#262e3a;
+  --i-weekly:#6a86ff; --i-fable:#14a894; --i-session:#c3cad5; --i-warn:#f0a830; --i-link:#6a86ff;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--line:#262e3a;--ok:#4cc27a;--bad:#f08a6a;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0b0e13;--page-ink:#e7ebf1;--page-muted:#8a94a4;--line:#262e3a;--ok:#4cc27a;--bad:#f08a6a;color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+main{max-width:1240px;margin:0 auto;padding-block:28px 60px;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+h1{font-size:22px;margin:0;text-wrap:balance}
+header p{color:var(--page-muted);font-size:13.5px;line-height:1.55;max-width:760px;margin:6px 0 0}
+h2{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--page-muted);margin:34px 0 4px;font-weight:600}
+.why{color:var(--page-muted);font-size:13px;line-height:1.5;margin:0 0 14px;max-width:760px}
+.why q{color:var(--page-ink);quotes:"“" "”"}
+.tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.tag.rec{color:var(--ok)}
+.tag.now{color:var(--bad)}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:18px 24px}
+.state{min-width:0}
+.state .lbl{font-size:11.5px;font-weight:600;color:var(--page-muted);margin-bottom:6px}
+.scroll{overflow-x:auto}
+/* expanded island, sized like the real one */
+.isl{background:var(--i-bg);color:var(--i-ink);border-radius:0 0 22px 22px;padding:10px 22px 14px;width:560px;font-size:13px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.isl .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.isl .top b{font-size:15px}
+.isl .top .pace{color:var(--i-warn);font-weight:600;font-size:14px}
+.isl .top .pace b{color:var(--i-ink);margin-left:10px}
+.ring{width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2.5px solid var(--i-track);border-top-color:var(--i-warn);display:inline-block;vertical-align:-3px;margin-right:6px}
+.fc{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 4px}
+.fc .s{color:var(--i-warn);font-weight:600;min-width:0}
+.fc .g{color:var(--i-ink3);font-size:12px;white-space:nowrap}
+.sub{color:var(--i-ink3);font-size:12px;padding:0 0 5px}
+.r{display:grid;grid-template-columns:76px 1fr 54px 112px;align-items:center;gap:12px;padding:5px 0}
+.r .n{color:var(--i-ink2)}
+.bar{height:7px;border-radius:4px;background:var(--i-track);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.r .p{font-weight:700;text-align:right;font-size:14px}
+.r .t{color:var(--i-ink3);text-align:right;font-size:12px;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;color:var(--i-ink3);font-size:12px;margin-top:10px}
+.foot a{color:var(--i-link)}
+.also{font-size:12.5px;color:var(--page-muted);margin:12px 0 0;line-height:1.5;max-width:760px}
+.also b{color:var(--page-ink);font-weight:600}
+</style>
+
+<main>
+<header>
+  <h1>Island · the gap between running out and the reset</h1>
+  <p>The grey label at the right of the forecast line is the time between the moment you run out and the moment the limit resets.
+  Standing alone above “Resets Fri 10 am”, it reads like a countdown to the reset. Each version below shows three cases:
+  your screenshot, a weekly run-out less than a day early, and a 5-hour session run-out.</p>
+</header>
+
+<h2>Today <span class="tag now">confusing</span></h2>
+<p class="why">Half a sentence, moved to the far side. <q>3 days before reset</q> looks like it disagrees with <q>Resets Fri 10 am</q>.</p>
+<div class="states" id="now"></div>
+
+<h2>A · Say what happens next <span class="tag rec">recommended</span></h2>
+<p class="why">Same layout and height. The label continues the sentence and names the consequence: you run out, <q>then wait 3 days</q>. It can't be read as a reset countdown.</p>
+<div class="states" id="A"></div>
+<p class="also">Popover and window card: <b>At this rate, you'll run out Mon at 11:57 pm, then wait 3d 10h for the reset.</b></p>
+<p class="also">Updated for 0.2.12: a wait of a day or more keeps its hours (<b>3d 10h</b>, not <b>3 days</b>), so run-out plus wait lands on the reset.</p>
+
+<h2>B · A second line that spells it out</h2>
+<p class="why">Nothing on the right. A grey line under the forecast gives the wait and the reset together. Clearest for a first read, but the island grows by one line whenever you're over pace.</p>
+<div class="states" id="B"></div>
+<p class="also">Popover and window card: <b>At this rate, you'll run out Mon at 11:57 pm. You'd then wait 3 days for the reset on Fri at 10 am.</b></p>
+
+<h2>C · Drop it from the island</h2>
+<p class="why">The island only says when you run out. The reset time is already on each row, so the gap is left for you to read off. The popover keeps the full sentence.</p>
+<div class="states" id="C"></div>
+<p class="also">Popover and window card: <b>At this rate, you'll run out Mon at 11:57 pm, 3 days before Friday's reset.</b></p>
+</main>
+
+<script>
+const W = {n:"Weekly", c:"var(--i-weekly)"}, F = {n:"Fable", c:"var(--i-fable)"}, S = {n:"5-hour", c:"var(--i-session)"};
+const cases = [
+  { label:"Weekly runs out days early (your screenshot)", head:31,
+    sentence:"At this rate, you'll run out of weekly tokens Mon at 11:57 pm.",
+    gap:"3d 10h", reset:"on Fri at 10 am", updated:"4 min ago",
+    rows:[[W,31,"Resets Fri 10 am"],[F,27,"Resets Fri 10 am"]] },
+  { label:"Weekly runs out less than a day early", head:78,
+    sentence:"At this rate, you'll run out of weekly tokens Thu at 2 pm.",
+    gap:"20h", reset:"on Fri at 10 am", updated:"2 min ago",
+    rows:[[W,78,"Resets Fri 10 am"],[F,64,"Resets Fri 10 am"]] },
+  { label:"5-hour session runs out before its reset", head:72,
+    sentence:"At this rate, you'll run out of session tokens today at 2:08 pm.",
+    gap:"1h 51m", reset:"at 3:59 pm", updated:"1 min ago",
+    rows:[[S,72,"Resets 3:59 pm"],[W,31,"Resets Fri 10 am"],[F,27,"Resets Fri 10 am"]] },
+];
+const row = ([w,p,t]) => `<div class="r"><span class="n">${w.n}</span><span class="bar"><i style="width:${p}%;background:${w.c}"></i></span><span class="p">${p}%</span><span class="t">${t}</span></div>`;
+const island = (c, forecast) => `<div class="scroll"><div class="isl">
+  <div class="top"><span><span class="ring"></span><b>Claude Island</b></span><span class="pace">Over pace<b>${c.head}%</b></span></div>
+  ${forecast}${c.rows.map(row).join("")}
+  <div class="foot"><span>Updated ${c.updated}</span><a>Open details</a></div></div></div>`;
+const line = (c, right) => `<div class="fc"><span class="s">${c.sentence}</span>${right ? `<span class="g">${right}</span>` : ""}</div>`;
+const variants = {
+  now: c => line(c, `${c.gap} before reset`),
+  A:   c => line(c, `then wait ${c.gap}`),
+  B:   c => line(c) + `<div class="sub">You'd then wait ${c.gap} for the reset ${c.reset}.</div>`,
+  C:   c => line(c),
+};
+for (const [id, fn] of Object.entries(variants)) {
+  document.getElementById(id).innerHTML = cases.map(c =>
+    `<div class="state"><div class="lbl">${c.label}</div>${island(c, fn(c))}</div>`).join("");
+}
+</script>
