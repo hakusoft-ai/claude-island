@@ -14,7 +14,8 @@ struct AboutPane: View {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
         return build.map { "Version \(version) (\($0))" } ?? "Version \(version)"
     }
-    private var year: Int { Calendar.current.component(.year, from: Date()) }
+    /// Gregorian, so a Buddhist-calendar Mac shows 2026, not 2569.
+    private var year: Int { Calendar(identifier: .gregorian).component(.year, from: Date()) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -46,7 +47,7 @@ struct AboutPane: View {
     }
 
     private var identityCard: some View {
-        SettingsGroup(anchor: "Version") {
+        SettingsGroup {
             HStack(spacing: 14) {
                 AppMark(size: 56)
                 VStack(alignment: .leading, spacing: 3) {
@@ -62,6 +63,7 @@ struct AboutPane: View {
             }
             .padding(.horizontal, 14).padding(.bottom, 14).padding(.top, 15)   // SettingsGroup lifts content 1 pt
             .frame(maxWidth: .infinity, alignment: .leading)
+            .settingsAnchor("Version")     // highlight the card itself, not the group's gap above it
         }
     }
 }
@@ -92,6 +94,7 @@ private struct LinkRow: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1).allowsHitTesting(false) }
         .help(url.absoluteString)
         .accessibilityLabel("\(title), opens in your browser")
+        .accessibilityHint(caption)
         .accessibilityAddTraits(.isLink)
         .settingsAnchor(title)
     }
@@ -107,6 +110,7 @@ private struct LinkRowStyle: ButtonStyle {
         let isPressed: Bool
         @State private var hovering = false
         @Environment(\.isFocused) private var focused
+        @Environment(\.controlActiveState) private var active
 
         var body: some View {
             label
@@ -116,6 +120,7 @@ private struct LinkRowStyle: ButtonStyle {
                 .overlay { if focused { Rectangle().strokeBorder(Theme.signal, lineWidth: 2).allowsHitTesting(false) } }
                 .contentShape(Rectangle())
                 .onHover { hovering = $0 }
+                .onChange(of: active) { _, state in if state == .inactive { hovering = false } }
         }
     }
 }
@@ -125,6 +130,7 @@ private struct InlineLink: View {
     let title: String
     let url: URL
     @State private var hovering = false
+    @Environment(\.controlActiveState) private var active
 
     var body: some View {
         Button { openInBrowser(url) } label: {
@@ -133,6 +139,7 @@ private struct InlineLink: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .onChange(of: active) { _, state in if state == .inactive { hovering = false } }
         .help(url.absoluteString)
         .accessibilityLabel("\(title), opens in your browser")
         .accessibilityAddTraits(.isLink)
