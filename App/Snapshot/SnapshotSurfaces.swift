@@ -55,7 +55,10 @@ enum SnapshotSurfaces {
         default: break
         }
         if let forced { (section, query) = (forced, "") }
-        let context = SettingsContext(env: env, preferences: preferences, actions: PopoverActions(),
+        // Built so the Updates group renders, but never started: no Sparkle updater, no network, no checks, no
+        // notifications. Its choices go to the snapshot's own throwaway suite, never the real preferences.
+        let updates = UserDefaults(suiteName: AppDelegate.demoSuite).map { UpdateController(defaults: $0) }
+        let context = SettingsContext(env: env, preferences: preferences, actions: PopoverActions(), updates: updates,
                                       configDir: "~/.claude", demoHistoryEmpty: historyEmpty,
                                       demoFocusLive: scenario.liveFeed != nil)
         return SettingsRootView(context: context, section: section, query: query)
