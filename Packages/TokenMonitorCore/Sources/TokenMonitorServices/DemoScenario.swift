@@ -45,11 +45,14 @@ public struct DemoCodex: Sendable, Equatable {
     public var minutesOld: Double
     private var weeklyOnly = false
     private var awaitingResetReading = false
+    private var primaryUsed = 94
 
     public static let earlyWeekly = DemoCodex(minutesOld: 0, weeklyOnly: true)
 
     public static let afterReset = DemoCodex(minutesOld: 2, weeklyOnly: true, awaitingResetReading: true)
     public static let fresh = DemoCodex(minutesOld: 6)
+    /// Both windows well inside their limits: the README hero, where nothing should glow or warn.
+    public static let calm = DemoCodex(minutesOld: 6, primaryUsed: 31)
     public static let stale = DemoCodex(minutesOld: 3 * 1440 + 37)   // three days old: the age reads "3d"
 
     public func reading(now: Date) -> CodexReading {
@@ -62,7 +65,7 @@ public struct DemoCodex: Sendable, Equatable {
         }
         return CodexReading(
             windows: [
-                CodexWindow(id: CodexWindow.primaryId, windowMinutes: 300, usedPercent: 94, resetsAt: now.addingTimeInterval(3 * 3600)),
+                CodexWindow(id: CodexWindow.primaryId, windowMinutes: 300, usedPercent: Double(primaryUsed), resetsAt: now.addingTimeInterval(3 * 3600)),
                 CodexWindow(id: CodexWindow.secondaryId, windowMinutes: 10_080, usedPercent: 15, resetsAt: now.addingTimeInterval(5 * 86_400)),
             ],
             planType: "plus", takenAt: now.addingTimeInterval(-minutesOld * 60))
@@ -97,6 +100,8 @@ public struct DemoScenario: Sendable, Identifiable {
     public var demoAPIKeys: DemoAPIKeys? = nil
     /// A fake Codex reading, in memory only: a demo never reads the real `~/.codex`. Non-nil turns Codex on for this demo.
     public var demoCodex: DemoCodex? = nil
+    /// Made-up Claude token figures for the popover's Tokens row, in memory only. Non-nil shows the row (folded or open).
+    public var demoTokens: DemoTokens? = nil
 
     static func ok(_ id: String, rows: [Int], _ fixture: String, surface: DemoSurface = .popover()) -> DemoScenario {
         DemoScenario(id: id, rows: rows, surface: surface, expected: .ok, cli: .signedIn, credential: true,
@@ -136,6 +141,20 @@ public struct DemoScenario: Sendable, Identifiable {
     static func codexScenario(_ id: String, _ codex: DemoCodex, style: String = "pace") -> DemoScenario {
         var scenario = ok(id, rows: [], "ultra_weekly_low", surface: .popover(style: style))
         scenario.demoCodex = codex
+        return scenario
+    }
+
+    /// mockups/readme-screenshots.html shot 5: a Max account with the Tokens row showing two made-up sessions.
+    static func tokensScenario(_ id: String, expanded: Bool) -> DemoScenario {
+        var scenario = ok(id, rows: [], "max_with_fable")
+        scenario.demoTokens = DemoTokens(expanded: expanded)
+        return scenario
+    }
+
+    /// README hero: a Max account, the Codex picker on, and a folded Tokens row.
+    static func readmeHeroScenario() -> DemoScenario {
+        var scenario = tokensScenario("readme-hero", expanded: false)
+        scenario.demoCodex = .calm
         return scenario
     }
 

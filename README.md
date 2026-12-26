@@ -2,9 +2,15 @@
 
 A macOS menu-bar app that shows your Claude and Codex usage in an "island" at the notch.
 
-![Claude Island, dark appearance, with sample data](mockups/shots/claude-island-dark.jpg)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/01-hero-light.png">
+  <img src="docs/readme/01-hero-dark.png" width="880"
+       alt="Claude Island on a Mac desktop: usage in the menu bar, an island at the notch, and the open popover. Sample data.">
+</picture>
 
-The screenshot uses made-up account data.
+*Claude Island sits in the menu bar and around the notch.*
+
+The screenshots use made-up account data.
 
 ## Features
 
@@ -13,6 +19,28 @@ The screenshot uses made-up account data.
 - A Tokens row, read from local Claude Code and Codex logs.
 - Optional API-key spend for Anthropic and OpenAI, using admin keys you provide.
 - Automatic updates through Sparkle.
+
+## Screenshots
+
+![A glance tells you where you stand: the island in its compact, near-limit and expanded states. Sample data.](docs/readme/02-island.png)
+
+*The island stays small until you are close to a limit. Point at it for every window.*
+
+![Know when you'll run out, before you do: the pace forecast on track and near its limit. Sample data.](docs/readme/03-pace.png)
+
+*The forecast tells you whether you will make it to the reset, and when you will run out if not.*
+
+![Codex too, read from its own logs: the Codex tab and an island listing both services. Sample data.](docs/readme/04-codex.png)
+
+*Codex limits are read from Codex's own local logs. No second sign-in.*
+
+![See where the tokens went: the Tokens row open, with each running session and new and cached totals. Sample data.](docs/readme/05-tokens.png)
+
+*The Tokens row counts new and cached tokens per session from local logs.*
+
+![Open source, no telemetry: the About page with the version, the MIT licence and the source link.](docs/readme/06-about.png)
+
+*Open source under the MIT licence. No telemetry.*
 
 ## Install
 

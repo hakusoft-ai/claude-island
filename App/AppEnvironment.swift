@@ -121,13 +121,22 @@ struct AppEnvironment {
         let openAIKeys = APIKeysModel(demo: scenario.demoAPIKeys?.openAI, provider: .openai, now: { clock.now() })
         // claude-and-codex scenarios: a fake reading in memory. Every other demo has no Codex, and none reads the real ~/.codex.
         let codex = CodexModel(demo: scenario.demoCodex?.reading(now: clock.now()))
+        // tokens-open / readme-hero: made-up figures in memory. Every other demo has no Tokens row.
+        preferences.claudeTokensExpanded = scenario.demoTokens?.expanded ?? false
+        var claudeTokens = TokensModel()
+        if let demoTokens = scenario.demoTokens {
+            let now = clock.now()
+            let intervals = TokenIntervals.claude(windows: store.snapshot?.windows ?? [], hidden: preferences.hiddenWindows, now: now)
+            claudeTokens = TokensModel(demo: demoTokens.tally(now: now), intervals: intervals, now: now)
+        }
         let demoLive = scenario.demoLiveLimits
         let monitor = LiveFeedMonitor(read: { demoLive }, now: { clock.now() }, schedules: false)
         monitor.apply(enabled: scenario.liveFeed.map { $0 != .off } ?? false, speed: preferences.liveUpdateSpeed)
         return AppEnvironment(store: store, scheduler: scheduler, cli: nil, claudePath: nil, credentials: nil, activity: nil,
                               liveFeed: StatusLineFeed(settingsPath: scratch.appendingPathComponent("settings.json").path,
                                                        feedDir: scratch.appendingPathComponent("feed").path),
-                              liveMonitor: monitor, history: history, creditHistory: creditHistory, credits: credits, apiKeys: apiKeys, openAIKeys: openAIKeys, codex: codex, now: { clock.now() }, demo: scenario)
+                              liveMonitor: monitor, history: history, creditHistory: creditHistory, credits: credits, apiKeys: apiKeys, openAIKeys: openAIKeys, codex: codex, now: { clock.now() }, demo: scenario,
+                              claudeTokens: claudeTokens)
     }
 
     /// Demo and snapshot runs keep their files here; removed at quit (D-37).
