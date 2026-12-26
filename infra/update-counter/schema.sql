@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS checks (day TEXT NOT NULL, version TEXT NOT NULL, country TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, version, country));

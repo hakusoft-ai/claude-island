@@ -12,3 +12,4 @@ docs/screens/
 .handoff/
 .dev/*
 !.dev/release-notes/
+infra/update-counter/.wrangler/

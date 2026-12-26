@@ -25,12 +25,14 @@ EdDSA key, and Sparkle verifies that signature before installing anything.
 
 ## Privacy
 
-Claude Island runs on your Mac and has no server of its own. There is no telemetry or analytics.
+Claude Island runs on your Mac and has no server of its own. There is no telemetry or analytics in the app. The only thing counted is how many copies check for updates (see Network hosts).
 
 - **Claude credential.** The app reads the credential Claude Code already stores in your login Keychain
   (the `Claude Code-credentials` item) and uses it only to ask Anthropic for your usage.
 - **Network hosts.** The app talks to `api.anthropic.com`, `api.openai.com` (only if you turn on OpenAI API-key
-  spend), and GitHub (to check for and download updates). Nothing is sent anywhere else.
+  spend), and `updates.hakusoft.ai` (update checks). Update downloads come from GitHub. Nothing is sent anywhere else.
+  `updates.hakusoft.ai` fetches the update feed from GitHub and keeps a daily count of checks by app version and
+  country. No IP address or other identifier is stored. The code is in [`infra/update-counter/`](infra/update-counter/).
 - **Local logs.** Codex usage and the Tokens row are computed from log files on your disk
   (`~/.codex` and Claude Code's local files). Those files are read in place and not uploaded.
 - **Admin keys.** If you turn on API-key spend, the Anthropic or OpenAI admin key you enter is stored in your

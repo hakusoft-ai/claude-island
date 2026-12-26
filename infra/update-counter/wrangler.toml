@@ -1,0 +1,12 @@
+name = "claude-island-updates"
+main = "worker.js"
+compatibility_date = "2026-05-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "updates.hakusoft.ai", custom_domain = true }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "claude-island-updates"
+# Fill in with the id printed by `wrangler d1 create claude-island-updates`.
+database_id = "REPLACE_AFTER_CREATE"

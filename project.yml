@@ -40,7 +40,7 @@ targets:
         LSMinimumSystemVersion: "14.0"
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.developer-tools
-        SUFeedURL: https://github.com/hakusoft-ai/claude-island-releases/releases/latest/download/appcast.xml
+        SUFeedURL: https://updates.hakusoft.ai/claude-island/appcast.xml
         SUPublicEDKey: "1Y92oiPotQE81lKxPlSOjeZu+28jrmmfzilj5O3GkPw="
         SUEnableAutomaticChecks: true
         SUScheduledCheckInterval: 86400
