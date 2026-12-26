@@ -15,8 +15,17 @@ public enum UpdateTone: Sendable, Equatable { case muted, signal, warn }
 /// Copy for every update surface (mockup `updates.html`, variant A): popover row, Settings group, notification.
 public enum UpdateCopy {
     public static func automaticCaption(automatic: Bool) -> String {
-        automatic ? "Once a day. Nothing about you or your usage is sent." : "Off. Use Check Now to look for a new version."
+        automatic ? "Looks for a new version once a day." : "Off. Use Check Now to look for a new version."
     }
+
+    /// Caption under "Send an anonymous ID with update checks" (mockup `usage-count-switch.html`); "Learn more" follows it.
+    public static func installIDCaption(sending: Bool) -> String {
+        sending
+            ? "A random ID, so Hakusoft can count how many people use \(AppIdentity.name). It carries no name, account or usage data."
+            : "Off. Update checks send no ID, and the one on this Mac was deleted."
+    }
+
+    public static let privacyURL = URL(string: "https://github.com/hakusoft-ai/claude-island#privacy")!
 
     /// Caption under "Install updates automatically" (mockup `auto-install-updates.html`).
     public static func installCaption(automaticInstall: Bool, checksOn: Bool) -> String {

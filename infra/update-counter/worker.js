@@ -1,5 +1,6 @@
 // Serves the Sparkle appcast by proxying GitHub and bumping a daily counter.
-// Stores only: UTC day, app version, two-letter country. Never the IP or other headers.
+// Stores only: UTC day, app version, two-letter country, and the random install ID when the app sends one.
+// Never the IP or other headers. Rows older than 90 days are deleted by the daily cron (see `scheduled`).
 const UPSTREAM =
   "https://github.com/hakusoft-ai/claude-island-releases/releases/latest/download/appcast.xml";
 
@@ -9,7 +10,9 @@ const text = (body, status) =>
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
 
-async function count(request, env) {
+const INSTALL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+async function count(request, env, id) {
   try {
     const day = new Date().toISOString().slice(0, 10);
     const m = /^Claude Island\/([0-9][0-9A-Za-z.\-]{0,20})/.exec(request.headers.get("User-Agent") || "");
@@ -21,12 +24,30 @@ async function count(request, env) {
     )
       .bind(day, version, country)
       .run();
+    if (id) {
+      await env.DB.prepare(
+        "INSERT INTO installs (day, install, version, country) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(day, install) DO UPDATE SET version = excluded.version, country = excluded.country"
+      )
+        .bind(day, id, version, country)
+        .run();
+    }
   } catch (_) {
     // A counting failure must never affect the response.
   }
 }
 
+async function prune(env) {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM installs WHERE day < date('now','-90 days')"),
+    env.DB.prepare("DELETE FROM checks WHERE day < date('now','-90 days')"),
+  ]);
+}
+
 export default {
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(prune(env));
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const isRead = request.method === "GET" || request.method === "HEAD";
@@ -44,7 +65,10 @@ export default {
     }
     if (!upstream.ok) return text("Upstream unavailable", 502);
 
-    if (request.method === "GET") ctx.waitUntil(count(request, env));
+    if (request.method === "GET") {
+      const id = url.searchParams.get("id");
+      ctx.waitUntil(count(request, env, id && INSTALL_ID.test(id) ? id : null));
+    }
     return new Response(request.method === "HEAD" ? null : upstream.body, {
       status: 200,
       headers: {

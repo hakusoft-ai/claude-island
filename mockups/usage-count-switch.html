@@ -1,0 +1,281 @@
+<title>Anonymous Count Switch Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of variant rows, same shape as auto-install-updates.html. Rationale left, the Settings content right, light above dark at the real 548 pt card width. */
+:root{
+  --bg:#F3F6F5; --panel:#FCFCFB; --rule:#D8E1DF; --fg:#182627; --fg2:#576568; --accent:#08766B;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101721; --panel:#171F2B; --rule:#303D4B; --fg:#F0F4F6; --fg2:#A8B4C0; --accent:#67DCC4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101721; --panel:#171F2B; --rule:#303D4B; --fg:#F0F4F6; --fg2:#A8B4C0; --accent:#67DCC4; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--ui)}
+.wrap{max-width:1000px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0;text-wrap:balance}
+h2{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);margin:2.75rem 0 .25rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:65ch}
+.lede{color:var(--fg2);font-size:1.05rem;margin-bottom:1.5rem}
+.v{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.5rem;border-top:1px solid var(--rule);align-items:start}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--fg2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);padding:.45rem .5rem;border-radius:5px;background:var(--fg);color:var(--bg)}
+.tag.q{background:transparent;color:var(--fg2);border:1px solid var(--rule)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.fact{font:400 11px/1.5 var(--mono);color:var(--fg2)}
+.vmock{min-width:0;display:grid;gap:10px}
+.reply{margin-top:2rem;padding:1.1rem 1.25rem;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.reply p+p{margin-top:.4rem}
+.spec{overflow-x:auto;margin-top:.75rem}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:.5rem .75rem .5rem 0;border-top:1px solid var(--rule)}
+th{font:600 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2);border-top:0}
+td:first-child{color:var(--fg2);width:11rem}
+code{font:400 12px/1.4 var(--mono)}
+td q,.copy q{quotes:none;font-weight:600}
+.copy{display:grid;gap:.9rem;margin-top:.9rem}
+.copy div{padding:.9rem 1.1rem;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:13.5px}
+.copy b{display:block;font:600 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2);margin-bottom:.35rem}
+.copy p{max-width:75ch}
+.copy p+p{margin-top:.5rem}
+.copy s{color:var(--fg2)}
+
+/* ---- the app, drawn from App/UI/Theme.swift. Each .app pins its own theme: it depicts the app, not this page. ---- */
+.app{--surface:#FCFCFB;--surface2:#EFF3F2;--surface3:#D4DEDC;--line:#D8E1DF;--lineStrong:#BAC9C6;--ink:#182627;--ink2:#445354;--ink3:#576568;--ink4:#95A7A6;
+  --signal:#08766B;--knob:#FFFFFF;
+  background:var(--surface);color:var(--ink);font-family:var(--ui);border:1px solid var(--line);border-radius:10px;
+  padding:6px 14px 16px;max-width:576px;box-sizing:border-box;position:relative}
+.app.dark{--surface:#171F2B;--surface2:#1E2936;--surface3:#384755;--line:#303D4B;--lineStrong:#465567;--ink:#F0F4F6;--ink2:#CDD4DA;--ink3:#A8B4C0;--ink4:#758698;
+  --signal:#67DCC4;--knob:#FFFFFF}
+.app::before{content:attr(data-mode);position:absolute;top:8px;right:12px;font:400 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink4)}
+/* SettingsGroup: name 14/600, 6 below, 12 above; card radius 13, surface fill, 1px line */
+.gname{font-size:14px;font-weight:600;line-height:18px;margin:12px 2px 6px}
+.gcard{border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow:hidden}
+.gfoot{font-size:11.5px;line-height:15.5px;color:var(--ink3);margin:8px 2px 0}
+.elide{font:400 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);margin:14px 2px 0}
+/* SettingRow: padding 11/14, gap 16, title 13/500, caption 11.5 ink3, 2 between, 1px line on top */
+.row{display:flex;align-items:center;gap:16px;padding:11px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.new{box-shadow:inset 2px 0 0 var(--signal)}            /* mockup-only marker for the new row; not built */
+.rt{flex:1;min-width:0;display:grid;gap:2px}
+.rt b{font-size:13px;font-weight:500;line-height:16px}
+.rt span{font-size:11.5px;line-height:15.5px;color:var(--ink3)}
+.rt span.ok{color:var(--signal)}
+.rt a,.rt u{color:var(--signal);font-weight:500;text-decoration:none;white-space:nowrap}
+.rt a.hov{text-decoration:underline}
+.row.dis .rt b{color:var(--ink3)}
+.ctl{display:flex;align-items:center;gap:12px;flex:none}
+.st{font-size:11.5px;line-height:15px;color:var(--ink3);text-align:right}
+.idv{font:400 11px/14px var(--mono);color:var(--ink2)}
+.idv.none{color:var(--ink4)}
+.idv.fresh{color:var(--signal)}
+.arrow{font-size:12px;font-weight:600;color:var(--signal)}
+/* native macOS switch, tinted Theme.signal */
+.sw{width:38px;height:22px;border-radius:11px;background:var(--signal);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:18px;width:18px;height:18px;border-radius:50%;background:var(--knob);box-shadow:0 1px 2px rgba(0,0,0,.28)}
+.sw.off{background:var(--surface3)}
+.sw.off::after{left:2px}
+.sw.dis{opacity:.45}
+/* GhostButtonStyle: 12.5/600, padding 7/13, radius 8, surface2 fill, 1px line */
+.gb{font-size:12.5px;font-weight:600;line-height:16px;padding:7px 13px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.gb.dis{opacity:.5}
+@media (max-width:760px){.v{grid-template-columns:1fr}h1{font-size:1.6rem}}
+@media (max-width:480px){.row{gap:10px}.ctl{gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:50%}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · mockup for approval · nothing built yet</div>
+  <h1>A switch for the anonymous count</h1>
+  <p class="lede">To know how many people use Claude Island, not how many times it was downloaded, each copy will send a random ID with its update check. This page shows where the off switch could live, what it says, and what the README has to stop claiming. Three placements; A is recommended. A thin teal edge marks the new rows in the mockups only.</p>
+
+  <h2>Variant A · Settings › General › Updates</h2>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">A</span><h3>One row in Updates</h3><span class="rec">Recommended</span></div>
+      <p>The ID travels with the update check, so the switch sits with the update switches. Anyone reading that group sees everything the check sends, in one place.</p>
+      <p>No Reset button. Turning the switch off deletes the ID from the Mac, and turning it on makes a new one, so off-then-on is the reset.</p>
+      <p class="fact">new row 3 of 4 · on by default · one switch, no new components</p>
+    </div>
+    <div class="vmock" data-g="a-on"></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">A</span><h3>Off</h3></div>
+      <p>The caption says both things that are now true: nothing is sent, and the ID no longer exists on this Mac. Update checks and installs carry on as before.</p>
+      <p class="fact">caption changes · nothing else moves</p>
+    </div>
+    <div class="vmock" data-g="a-off"></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">A</span><h3>Automatic checks off</h3></div>
+      <p>The switch stays live, because Check Now is still an update check and still carries the ID. Only "Install updates automatically" dims, as it does today.</p>
+      <p class="fact">not disabled · same caption as on</p>
+    </div>
+    <div class="vmock" data-g="a-nocheck"></div>
+  </article>
+
+  <h2>Variant B · its own Privacy group on General</h2>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">B</span><h3>Privacy group, with Reset</h3></div>
+      <p>A new group under Updates with two rows: the switch, and the ID itself with a Reset button. Easiest to find by the word "Privacy", and the only variant where you can see the ID.</p>
+      <p>The cost: a whole group and a visible identifier make a small thing look like a big one, and it is the fifth group on an already long page.</p>
+      <p class="fact">new group · 2 rows · first 8 characters of the ID shown</p>
+    </div>
+    <div class="vmock" data-g="b-on"></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">B</span><h3>Just after Reset</h3></div>
+      <p>No alert and no "are you sure": a reset loses nothing of yours. The new ID shows in teal and the caption confirms it for 4 seconds, then the row returns to rest.</p>
+      <p class="fact">inline confirmation · 4 s · VoiceOver announces "New ID created"</p>
+    </div>
+    <div class="vmock" data-g="b-reset"></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">B</span><h3>Off</h3></div>
+      <p>The ID row stays, greyed, so the group does not jump. It shows "None" and Reset is disabled.</p>
+    </div>
+    <div class="vmock" data-g="b-off"></div>
+  </article>
+
+  <h2>Variant C · Settings › About</h2>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">C</span><h3>Privacy group on About</h3></div>
+      <p>Sits beside "Source code", where a curious person looks to see what the app does. But About has no controls today, and nobody looks for a switch there. A setting that is on by default should not be on the last page.</p>
+      <p class="fact">between Links and Acknowledgements · same row as A</p>
+    </div>
+    <div class="vmock" data-g="c-on"></div>
+  </article>
+
+  <h2>Optional with A or B · a Privacy link on About</h2>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag q">Optional</span><h3>Fifth row in Links</h3><span class="rec">Recommended</span></div>
+      <p>A plain link to the README privacy section, using the existing link row. It gives About the "what does this app send" answer without moving the switch there. The About lede and footer do not change.</p>
+      <p class="fact">existing LinkRow · after Source code</p>
+    </div>
+    <div class="vmock" data-g="about-link"></div>
+  </article>
+
+  <div class="reply">
+    <p><strong>To approve:</strong> name the variant (A, B or C) and say yes or no to the optional Privacy link on About.</p>
+    <p>Two behaviours the copy depends on, to confirm with it: turning the switch off deletes the ID and turning it on makes a new one; and the ID goes with every update check, including Check Now, not only the daily one. If either is not how it will be built, the captions below need a different sentence.</p>
+    <p>One thing this page does not cover: people who already have the app get the switch on after updating, with no notice in the app. The release notes for that version should say so in their first lines.</p>
+  </div>
+
+  <h2>For the builder · exact copy and values</h2>
+  <div class="spec">
+    <table>
+      <tr><th>Where</th><th>Copy</th><th>Values</th></tr>
+      <tr><td>A · row order</td><td>1 Check for updates automatically · 2 Install updates automatically · 3 new row · 4 version row</td><td>All inside the existing <code>SettingsGroup(name: "Updates")</code>.</td></tr>
+      <tr><td>New row title (A, B, C)</td><td><q>Send an anonymous ID with update checks</q></td><td><code>SwitchRow</code> metrics: 13 pt medium <code>Theme.ink</code>, padding 11 / 14, switch tinted <code>Theme.signal</code>. Default on, for new and existing installs. Search anchor is the title; search keywords: privacy, anonymous, ID, count, telemetry, analytics.</td></tr>
+      <tr><td>Caption, on</td><td><q>A random ID, so Hakusoft can count how many people use Claude Island. It carries no name, account or usage data.</q> then the link <q>Learn more</q></td><td>11.5 pt <code>Theme.ink3</code>, line spacing 1.5. Two lines at the 548 pt card width. Use <code>AppIdentity.name</code>.</td></tr>
+      <tr><td>Caption, off</td><td><q>Off. Update checks send no ID, and the one on this Mac was deleted.</q> then the link <q>Learn more</q></td><td>Same style. The swap is instant, as on the rows above.</td></tr>
+      <tr><td>Learn more link</td><td><q>Learn more</q></td><td>Inline at the end of the caption, one space after the full stop. 11.5 pt medium, <code>Theme.signal</code>, underline on hover only, never wraps apart. Opens <code>https://github.com/hakusoft-ai/claude-island#privacy</code> in the browser. Tooltip is the URL. Accessibility label <q>Learn more about the anonymous ID, opens in your browser</q>. Not <code>infra/update-counter</code>: the README section is written for people and links on to the code.</td></tr>
+      <tr><td>Row 1 caption, on (changed)</td><td>Was <q>Once a day. Nothing about you or your usage is sent.</q> Now <q>Looks for a new version once a day.</q></td><td>The old sentence sits one row above a switch that sends an ID; it has to go. Off caption <q>Off. Use Check Now to look for a new version.</q> is unchanged.</td></tr>
+      <tr><td>A · automatic checks off</td><td>Captions unchanged</td><td>New row stays enabled. Only row 2 is disabled, as today.</td></tr>
+      <tr><td>B · group</td><td>Group name <q>Privacy</q></td><td>New <code>SettingsGroup(name: "Privacy")</code> directly after Updates on General. Row 1 is the switch row above.</td></tr>
+      <tr><td>B · ID row</td><td>Title <q>This copy's ID</q> · caption <q>Made at random on this Mac. Not tied to you or your accounts.</q> · button <q>Reset</q></td><td><code>SettingRow</code>. Control: ID as first 8 characters, uppercase, then an ellipsis, <code>Theme.mono(11)</code> <code>Theme.ink2</code>, text-selectable; 12 pt gap; <code>GhostButtonStyle()</code> button.</td></tr>
+      <tr><td>B · after Reset</td><td>Caption <q>New ID created. The old one will not be sent again.</q></td><td>Caption and ID value in <code>Theme.signal</code> for 4 s, then back to rest. Value and caption cross-fade 0.2 s ease-out; instant with Reduce Motion. Post a VoiceOver announcement <q>New ID created</q>. No alert, no confirmation step.</td></tr>
+      <tr><td>B · off</td><td>ID row caption <q>No ID on this Mac.</q> · value <q>None</q></td><td>Title <code>Theme.ink3</code>, value <code>Theme.ink4</code>, Reset <code>.disabled(true)</code> (mock: 50% opacity).</td></tr>
+      <tr><td>C · group</td><td>Group name <q>Privacy</q>, one row, same title and captions as A</td><td>On About, between Links and Acknowledgements.</td></tr>
+      <tr><td>Optional About link</td><td>Title <q>Privacy</q> · caption <q>What Claude Island sends, and what it never does</q></td><td>Existing <code>LinkRow</code>, third in Links (after Source code). Same URL as Learn more.</td></tr>
+      <tr><td>About lede and footer</td><td>No change</td><td><q>Open source under the MIT licence.</q> and the copyright line stay as they are.</td></tr>
+    </table>
+  </div>
+
+  <h2>README · Privacy section, text only</h2>
+  <div class="copy">
+    <div>
+      <b>Opening paragraph · replace</b>
+      <p><s>Claude Island runs on your Mac and has no server of its own. There is no telemetry or analytics in the app. The only thing counted is how many copies check for updates (see Network hosts).</s></p>
+      <p>Claude Island runs on your Mac. Nothing about how you use it is collected. One thing is counted: how many copies are in use. Each update check carries a random ID for that, and you can turn it off (see Anonymous count).</p>
+    </div>
+    <div>
+      <b>Network hosts bullet · last two sentences, replace</b>
+      <p><s>…keeps a daily count of checks by app version and country. No IP address or other identifier is stored.</s></p>
+      <p>…counts the copies that check in, by app version and country. No IP address is stored.</p>
+    </div>
+    <div>
+      <b>New bullet · after Network hosts</b>
+      <p><q>Anonymous count.</q> The first time it runs, the app makes a random ID and sends it with each update check. That lets the counter tell how many separate copies are in use each day and week, not just how many checks arrived. The ID is not made from your Mac, your name or any account, and no usage data goes with it. To stop it, turn off "Send an anonymous ID with update checks" in Settings › General › Updates: the ID is deleted from your Mac and update checks carry on without it. Turning it back on makes a new ID.</p>
+      <p>Add one sentence here that states how long the server keeps an ID, once that is decided. It has to match <code>worker.js</code> exactly.</p>
+    </div>
+    <div>
+      <b>infra/update-counter/README.md · also out of date</b>
+      <p>"What it never stores" ends with "or any identifier". That stops being true and needs the same correction, plus a line under "What it counts" for the ID.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NAME='Send an anonymous ID with update checks';
+  var MORE=' <a>Learn more</a>';
+  var ON='A random ID, so Hakusoft can count how many people use Claude Island. It carries no name, account or usage data.'+MORE;
+  var OFF='Off. Update checks send no ID, and the one on this Mac was deleted.'+MORE;
+  var CHECK_ON='Looks for a new version once a day.';
+  var CHECK_OFF='Off. Use Check Now to look for a new version.';
+  var INSTALL_ON='New versions download in the background, then Claude Island restarts to install them. It never restarts while you have it open.';
+  var INSTALL_DIS='Turn on automatic checks to use this.';
+  var sw=function(c){return '<span class="sw '+(c||'')+'"></span>';};
+  var row=function(title,cap,ctl,cls,capCls){
+    return '<div class="row '+(cls||'')+'"><div class="rt"><b>'+title+'</b>'+(cap?'<span class="'+(capCls||'')+'">'+cap+'</span>':'')+'</div><div class="ctl">'+ctl+'</div></div>';
+  };
+  var ver=function(status){return row('Claude Island 0.3.6','','<span class="st">'+status+'</span><span class="gb">Check Now</span>');};
+  var link=function(title,cap,cls){return row(title,cap,'<span class="arrow">&#8599;</span>',cls);};
+  var group=function(name,rows,foot){return '<div class="gname">'+name+'</div><div class="gcard">'+rows.join('')+'</div>'+(foot?'<div class="gfoot">'+foot+'</div>':'');};
+  var above=function(t){return '<div class="elide">'+t+'</div>';};
+  var updates=function(third,checks){
+    var rows=[row('Check for updates automatically',checks?CHECK_ON:CHECK_OFF,sw(checks?'':'off')),
+      row('Install updates automatically',checks?INSTALL_ON:INSTALL_DIS,sw(checks?'':'off dis'),checks?'':'dis')];
+    if(third) rows.push(third);
+    rows.push(ver(checks?'Up to date · checked 12 min ago':'Last checked Dec 18'));
+    return group('Updates',rows);
+  };
+  var idRow=function(state){
+    if(state==='fresh') return row('This copy’s ID','New ID created. The old one will not be sent again.','<span class="idv fresh">C41D07B9…</span><span class="gb">Reset</span>','new','ok');
+    if(state==='none') return row('This copy’s ID','No ID on this Mac.','<span class="idv none">None</span><span class="gb dis">Reset</span>','new dis');
+    return row('This copy’s ID','Made at random on this Mac. Not tied to you or your accounts.','<span class="idv">7F3A9C2E…</span><span class="gb">Reset</span>','new');
+  };
+  var links=function(extra){
+    var rows=[link('Hakusoft website','hakusoft.ai'),link('Source code','github.com/hakusoft-ai/claude-island · MIT licence')];
+    if(extra) rows.push(link('Privacy','What Claude Island sends, and what it never does','new'));
+    rows.push(link('Release notes','What changed in 0.3.6'),link('Report an issue','Opens the issue tracker on GitHub'));
+    return group('Links',rows);
+  };
+  var G={
+    'a-on':above('General · below Windows to show')+updates(row(NAME,ON,sw(),'new'),true),
+    'a-off':above('General · below Windows to show')+updates(row(NAME,OFF,sw('off'),'new'),true),
+    'a-nocheck':above('General · below Windows to show')+updates(row(NAME,ON,sw(),'new'),false),
+    'b-on':above('General · bottom of the page')+updates(null,true)+group('Privacy',[row(NAME,ON,sw(),'new'),idRow()]),
+    'b-reset':above('General · Privacy group only')+group('Privacy',[row(NAME,ON,sw(),'new'),idRow('fresh')]),
+    'b-off':above('General · Privacy group only')+group('Privacy',[row(NAME,OFF,sw('off'),'new'),idRow('none')]),
+    'c-on':above('About · below the identity card')+links(false)+group('Privacy',[row(NAME,ON,sw(),'new')])+above('Acknowledgements and footer, unchanged'),
+    'about-link':above('About · below the identity card')+links(true)
+  };
+  var modes=[['','Light'],['dark','Dark']];
+  document.querySelectorAll('[data-g]').forEach(function(el){
+    el.innerHTML=modes.map(function(m){return '<div class="app '+m[0]+'" data-mode="'+m[1]+'">'+G[el.dataset.g]+'</div>';}).join('');
+  });
+})();
+</script>

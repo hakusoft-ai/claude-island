@@ -3,7 +3,7 @@ import SwiftUI
 import TokenMonitorCore
 import TokenMonitorServices
 
-/// The About page (mockup `about-links.html`, variant B): identity card, four links, acknowledgements, footer.
+/// The About page (mockup `about-links.html`, variant B): identity card, five links, acknowledgements, footer.
 struct AboutPane: View {
     private static let website = URL(string: "https://hakusoft.ai")!
     private static let source = URL(string: "https://github.com/hakusoft-ai/claude-island")!
@@ -24,6 +24,7 @@ struct AboutPane: View {
             SettingsGroup(name: "Links") {
                 LinkRow(title: "Hakusoft website", caption: "hakusoft.ai", url: Self.website)
                 LinkRow(title: "Source code", caption: "github.com/hakusoft-ai/claude-island · MIT licence", url: Self.source)
+                LinkRow(title: "Privacy", caption: "What \(AppIdentity.name) sends, and what it never does", url: UpdateCopy.privacyURL)
                 LinkRow(title: "Release notes", caption: "What changed in \(version)", url: UpdateCopy.releaseNotesURL(version: version))
                 LinkRow(title: "Report an issue", caption: "Opens the issue tracker on GitHub", url: Self.issues)
             }

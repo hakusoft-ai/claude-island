@@ -23,6 +23,7 @@ final class UpdateController: NSObject, SPUUpdaterDelegate, SPUStandardUserDrive
     @ObservationIgnored private static let autoInstalledKey = "updates.autoInstalledVersion"
     @ObservationIgnored private static let installChoiceKey = "updates.installAutomatically"
     @ObservationIgnored private static let updatedShownKey = "updates.updatedNoteShownVersion"
+    @ObservationIgnored private let identity: InstallIdentity
     @ObservationIgnored private var gate = AutoInstallGate()
     @ObservationIgnored private var pendingInstall: (() -> Void)?
     /// A version whose automatic install failed: it goes through the manual "is available" flow.
@@ -38,6 +39,7 @@ final class UpdateController: NSObject, SPUUpdaterDelegate, SPUStandardUserDrive
     init(log: @escaping (String) -> Void = { _ in }, defaults: UserDefaults = .standard) {
         self.log = log
         self.defaults = defaults
+        identity = InstallIdentity(defaults: defaults)
         current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
         super.init()
         // An automatic install that never landed (still on an older version) must not later read as "Installed automatically".
@@ -65,6 +67,12 @@ final class UpdateController: NSObject, SPUUpdaterDelegate, SPUStandardUserDrive
             withMutation(keyPath: \.automaticChecks) { updater.automaticallyChecksForUpdates = newValue }
             automaticSettingsChanged()
         }
+    }
+
+    /// "Send an anonymous ID with update checks" (default on). Off deletes the ID on this Mac at once.
+    var sendInstallID: Bool {
+        get { access(keyPath: \.sendInstallID); return identity.sends }
+        set { withMutation(keyPath: \.sendInstallID) { identity.setSends(newValue) } }
     }
 
     /// The stored "Install updates automatically" choice, kept apart from Sparkle's flag (which only ever gets the
@@ -280,6 +288,16 @@ final class UpdateController: NSObject, SPUUpdaterDelegate, SPUStandardUserDrive
     }
 
     // MARK: SPUUpdaterDelegate (Sparkle calls these on the main thread)
+
+    /// The anonymous ID rides on every check, scheduled or Check Now; nothing else is added. Debug builds send nothing,
+    /// so development runs are not counted.
+    nonisolated func feedParameters(for updater: SPUUpdater, sendingSystemProfile sendingProfile: Bool) -> [[String: String]] {
+        #if DEBUG
+        return []
+        #else
+        MainActor.assumeIsolated { identity.feedParameters() }
+        #endif
+    }
 
     nonisolated func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
         let version = item.displayVersionString

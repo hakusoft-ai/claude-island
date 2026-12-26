@@ -53,14 +53,19 @@ EdDSA key, and Sparkle verifies that signature before installing anything.
 
 ## Privacy
 
-Claude Island runs on your Mac and has no server of its own. There is no telemetry or analytics in the app. The only thing counted is how many copies check for updates (see Network hosts).
+Claude Island runs on your Mac. Nothing about how you use it is collected. One thing is counted: how many copies are in use. Each update check carries a random ID for that, and you can turn it off (see Anonymous count).
 
 - **Claude credential.** The app reads the credential Claude Code already stores in your login Keychain
   (the `Claude Code-credentials` item) and uses it only to ask Anthropic for your usage.
 - **Network hosts.** The app talks to `api.anthropic.com`, `api.openai.com` (only if you turn on OpenAI API-key
   spend), and `updates.hakusoft.ai` (update checks). Update downloads come from GitHub. Nothing is sent anywhere else.
-  `updates.hakusoft.ai` fetches the update feed from GitHub and keeps a daily count of checks by app version and
-  country. No IP address or other identifier is stored. The code is in [`infra/update-counter/`](infra/update-counter/).
+  `updates.hakusoft.ai` fetches the update feed from GitHub and counts the copies that check in, by app version and
+  country. No IP address is stored. The code is in [`infra/update-counter/`](infra/update-counter/).
+- **Anonymous count.** The first time it runs, the app makes a random ID and sends it with each update check. That lets
+  the counter tell how many separate copies are in use each day and week, not just how many checks arrived. The ID is
+  not made from your Mac, your name or any account, and no usage data goes with it. The server keeps an ID for 90 days,
+  then deletes it. To stop it, turn off "Send an anonymous ID with update checks" in Settings › General › Updates: the
+  ID is deleted from your Mac and update checks carry on without it. Turning it back on makes a new ID.
 - **Local logs.** Codex usage and the Tokens row are computed from log files on your disk
   (`~/.codex` and Claude Code's local files). Those files are read in place and not uploaded.
 - **Admin keys.** If you turn on API-key spend, the Anthropic or OpenAI admin key you enter is stored in your
