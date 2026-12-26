@@ -35,8 +35,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Claude Island
-        CFBundleShortVersionString: "0.3.4"
-        CFBundleVersion: "26"
+        CFBundleShortVersionString: "0.3.5"
+        CFBundleVersion: "27"
         LSMinimumSystemVersion: "14.0"
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.developer-tools
