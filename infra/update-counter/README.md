@@ -13,7 +13,7 @@ Two tables, both keyed by UTC day:
 - `installs`: the random install ID the app sends as `?id=` (a lowercase UUID; anything else is ignored), with
   the app version and country of its latest check that day. This is what counts active copies.
 
-Rows older than 90 days are deleted by a daily cron (`17 3 * * *`, the `scheduled` handler in `worker.js`).
+Install-ID rows older than 90 days are deleted by a daily cron (the totals in `checks` have no identifier and are kept) (`17 3 * * *`, the `scheduled` handler in `worker.js`).
 
 ## What it never stores
 

@@ -1,6 +1,6 @@
 // Serves the Sparkle appcast by proxying GitHub and bumping a daily counter.
 // Stores only: UTC day, app version, two-letter country, and the random install ID when the app sends one.
-// Never the IP or other headers. Rows older than 90 days are deleted by the daily cron (see `scheduled`).
+// Never the IP or other headers. Install-ID rows older than 90 days are deleted by the daily cron (see `scheduled`).
 const UPSTREAM =
   "https://github.com/hakusoft-ai/claude-island-releases/releases/latest/download/appcast.xml";
 
@@ -36,11 +36,9 @@ async function count(request, env, id) {
   }
 }
 
+// Only install IDs expire; `checks` holds day/version/country totals with no identifier and is kept.
 async function prune(env) {
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM installs WHERE day < date('now','-90 days')"),
-    env.DB.prepare("DELETE FROM checks WHERE day < date('now','-90 days')"),
-  ]);
+  await env.DB.prepare("DELETE FROM installs WHERE day < date('now','-90 days')").run();
 }
 
 export default {

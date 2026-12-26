@@ -107,6 +107,7 @@ private struct LearnMoreCaption: View {
     let caption: String
     let url: URL
     @State private var hovering = false
+    @Environment(\.controlActiveState) private var active
 
     var body: some View {
         var text = AttributedString(caption + " ")
@@ -122,6 +123,7 @@ private struct LearnMoreCaption: View {
             .fixedSize(horizontal: false, vertical: true)
             .environment(\.openURL, OpenURLAction { _ in NSWorkspace.shared.open(url); return .handled })
             .onHover { hovering = $0 }
+            .onChange(of: active) { _, state in if state == .inactive { hovering = false } }   // opening the browser sends no mouse-exit
             .help(url.absoluteString)
             .accessibilityLabel(caption + " Learn more about the anonymous ID, opens in your browser")
             .accessibilityAddTraits(.isLink)
