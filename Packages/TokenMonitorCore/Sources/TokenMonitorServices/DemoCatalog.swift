@@ -51,6 +51,8 @@ extension DemoScenario {
         ok("notch-hidden", rows: [23], "max_with_fable", surface: .notch(variant: "hidden")),
         ok("appearance", rows: [24], "max_with_fable", surface: .settings(section: .appearance)),
         ok("settings", rows: [24], "max_with_fable", surface: .settings(section: .general)),
+        ok("settings-about", rows: [24], "max_with_fable", surface: .settings(section: .about)),
+        ok("settings-advanced", rows: [24], "max_with_fable", surface: .settings(section: .advanced)),
         ok("settings-search", rows: [24], "max_with_fable", surface: .settings(section: .general, query: "notch")),
         ok("settings-search-empty", rows: [24], "max_with_fable", surface: .settings(section: .general, query: "zzzz")),
         ok("history", rows: [25], "max_with_fable", surface: .history(empty: false)),
