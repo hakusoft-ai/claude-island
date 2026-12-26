@@ -1,0 +1,262 @@
+<title>About Links Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of variant rows, same shape as auto-install-updates.html. Rationale left, the app drawn right, light above dark at real point sizes. */
+:root{
+  --bg:#F3F6F5; --panel:#FCFCFB; --rule:#D8E1DF; --fg:#182627; --fg2:#576568; --accent:#08766B;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101721; --panel:#171F2B; --rule:#303D4B; --fg:#F0F4F6; --fg2:#A8B4C0; --accent:#67DCC4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101721; --panel:#171F2B; --rule:#303D4B; --fg:#F0F4F6; --fg2:#A8B4C0; --accent:#67DCC4; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--ui)}
+.wrap{max-width:1000px;margin:0 auto;padding-block:2.5rem 4rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+h1{font:600 2rem/1.15 var(--ui);letter-spacing:-.02em;margin:.75rem 0;text-wrap:balance}
+h2{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);margin:2.75rem 0 .25rem}
+h3{font:600 1rem/1.3 var(--ui);margin:0}
+p{margin:0;max-width:65ch}
+.lede{color:var(--fg2);font-size:1.05rem;margin-bottom:1.5rem}
+.note{margin-top:1rem;padding:.9rem 1.1rem;border-left:3px solid var(--accent);background:var(--panel);font-size:.92rem}
+.v{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:1rem 2rem;padding-block:1.5rem;border-top:1px solid var(--rule);align-items:start}
+.v.wide{grid-template-columns:1fr}
+.v.wide .vm{max-width:65ch}
+.vm{display:grid;gap:.5rem}
+.vm p{color:var(--fg2);font-size:.9rem}
+.head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tag{font:600 11px/1 var(--mono);padding:.45rem .5rem;border-radius:5px;background:var(--fg);color:var(--bg)}
+.tag.q{background:transparent;color:var(--fg2);border:1px solid var(--rule)}
+.rec{font:400 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;border-radius:99px;padding:.3rem .55rem}
+.fact{font:400 11px/1.5 var(--mono);color:var(--fg2)}
+.vmock{min-width:0;display:grid;gap:10px}
+.scroll{overflow-x:auto}
+.reply{margin-top:2rem;padding:1.1rem 1.25rem;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.reply p+p{margin-top:.4rem}
+.spec{overflow-x:auto;margin-top:.75rem}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:.5rem .75rem .5rem 0;border-top:1px solid var(--rule)}
+th{font:600 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2);border-top:0}
+td:first-child{color:var(--fg2);width:11rem}
+code{font:400 12px/1.4 var(--mono)}
+td q{quotes:none;font-weight:600}
+
+/* ---- the app, drawn from App/UI/Theme.swift. Each .app pins its own theme: it depicts the app, not this page. ---- */
+.app{--surface:#FCFCFB;--surface2:#EFF3F2;--surface3:#D4DEDC;--track:#E5EBE9;--line:#D8E1DF;--lineStrong:#BAC9C6;--ink:#182627;--ink2:#445354;--ink3:#576568;--ink4:#95A7A6;
+  --signal:#08766B;--signalWash:rgba(0,134,114,.10);--crit:#D7263D;--plot:#078D7E;--onSignal:#FCFCFB;--foot:rgba(239,243,242,.6);
+  background:var(--surface);color:var(--ink);font-family:var(--ui);border:1px solid var(--line);border-radius:10px;
+  padding:6px 14px 16px;max-width:576px;box-sizing:border-box;position:relative}
+.app.dark{--surface:#171F2B;--surface2:#1E2936;--surface3:#384755;--track:#101721;--line:#303D4B;--lineStrong:#465567;--ink:#F0F4F6;--ink2:#CDD4DA;--ink3:#A8B4C0;--ink4:#758698;
+  --signal:#67DCC4;--signalWash:rgba(103,220,196,.12);--crit:#FF5A67;--plot:#57DBC3;--onSignal:#171F2B;--foot:rgba(30,41,54,.6)}
+.app::before{content:attr(data-mode);position:absolute;top:8px;right:12px;font:400 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);z-index:2}
+/* SettingsGroup: name 14/600, 6 below, 12 above; card radius 13, surface fill, 1px line */
+.gname{font-size:14px;font-weight:600;line-height:18px;margin:12px 2px 6px}
+.gcard{border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow:hidden;margin-top:12px}
+.gname+.gcard{margin-top:0}
+.ctx{height:38px;display:grid;place-items:center;font-size:11px;color:var(--ink4);border:1px dashed var(--line);border-radius:13px;margin-top:12px}
+/* SettingRow: padding 11/14, gap 16, title 13/500, caption 11.5 ink3, 2 between, 1px line on top */
+.row{display:flex;align-items:center;gap:16px;padding:11px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.rt{flex:1;min-width:0;display:grid;gap:2px}
+.rt b{font-size:13px;font-weight:500;line-height:16px}
+.rt span{font-size:11.5px;line-height:15.5px;color:var(--ink3)}
+.ctl{display:flex;align-items:center;gap:12px;flex:none}
+.monov{font:400 11px/15px var(--mono);color:var(--ink2)}
+/* GhostButtonStyle: 12.5/600, padding 7/13, radius 8, surface2 fill, 1px line */
+.gb{font-size:12.5px;font-weight:600;line-height:16px;padding:7px 13px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.gb.crit{color:var(--crit)}
+/* AppMark(size:) — the icon art is drawn at size*1024/824 inside a size×size frame, shadow black 12% r1 y1 */
+.mark{flex:none;position:relative;width:var(--s);height:var(--s)}
+.mark img{position:absolute;left:50%;top:50%;width:calc(var(--s)*1.2427);height:calc(var(--s)*1.2427);max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+/* NEW LinkRow: a SettingRow that is one button. Trailing arrow.up.right 11/600 signal. */
+.lrow{cursor:pointer}
+.lrow:hover,.lrow.hov{background:var(--surface2)}
+.lrow.prs{background:var(--surface3)}
+.lrow.foc{box-shadow:inset 0 0 0 2px var(--signal)}
+.arr{width:11px;height:11px;flex:none;color:var(--signal)}
+.arr.sm{width:8px;height:8px;margin-left:3px;vertical-align:0}
+/* inline text link: signal, 500, underline on hover only */
+.lk{color:var(--signal);font-weight:500;white-space:nowrap;cursor:pointer}
+.ctl>.lk{font-size:12.5px;line-height:16px}
+.lk:hover,.lk.hov{text-decoration:underline;text-underline-offset:2px}
+.inl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;line-height:16px}
+/* identity row (B): AppMark 56, name 17/600 -0.2, version Martian Mono 11 ink2, byline 12.5 ink3 */
+.ident{display:flex;align-items:center;gap:14px;padding:14px}
+.ident .t{display:grid;gap:3px;min-width:0}
+.ident .t b{font-size:17px;font-weight:600;line-height:21px;letter-spacing:-.2px}
+.ident .t .by{font-size:12.5px;line-height:16px;color:var(--ink3)}
+.legal{font-size:11.5px;line-height:15.5px;color:var(--ink3);margin:8px 2px 0}
+/* Settings window 820 wide: sidebar 216 surface2, pane padding 22/28/28 */
+.app.win{max-width:820px;min-width:700px;padding:0;display:flex;overflow:hidden}
+.side{width:216px;flex:none;background:var(--surface2);border-right:1px solid var(--line);padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
+.search{font-size:12.5px;color:var(--ink3);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:10px}
+.si{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;font-size:13px;line-height:16px;color:var(--ink2)}
+.si i{width:16px;height:13px;flex:none;display:grid;place-items:center}
+.si i::before{content:"";width:11px;height:11px;border-radius:3px;border:1.5px solid var(--ink3);box-sizing:border-box}
+.si.sel{background:var(--signal);color:var(--onSignal)}
+.si.sel i::before{border-color:var(--onSignal);border-radius:50%}
+.si.new::after{content:"new";margin-left:auto;font:400 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.acct{margin-top:auto;display:flex;align-items:center;gap:10px;padding:18px 8px 8px}
+.acct b{display:block;font-size:13px;font-weight:600;line-height:16px}
+.acct span{font-size:11px;color:var(--ink3)}
+.pane{flex:1;min-width:0;padding:22px 28px 28px}
+.ph{font-size:22px;font-weight:600;letter-spacing:-.4px;line-height:27px}
+.pl{font-size:12.5px;line-height:17px;color:var(--ink3);margin-top:4px}
+/* popover 432 wide, radius 16 */
+.app.pop{max-width:432px;padding:0;border-radius:16px;overflow:hidden}
+.cards{height:58px;display:grid;place-items:center;font-size:11px;color:var(--ink4);border-bottom:1px solid var(--line);background:var(--surface2)}
+.pfoot{display:flex;align-items:center;gap:9px;padding:11px 16px 11px 22px;background:var(--foot);font-size:11.5px;color:var(--ink3)}
+.pfoot .dot{width:6px;height:6px;border-radius:50%;background:var(--plot);flex:none}
+.pfoot .sp{flex:1}
+.seg{font-size:10px;color:var(--ink4);background:var(--track);border-radius:10px;padding:8px 10px}
+.pabout{display:flex;align-items:center;gap:14px;height:28px;padding:0 16px 0 22px;border-top:1px solid var(--line);background:var(--foot);font-size:11px;line-height:14px;color:var(--ink4)}
+.pabout .sp{flex:1}
+.pabout .lk{font-weight:500;color:var(--ink3)}
+.pabout .arr{color:var(--ink4)}
+@media (max-width:760px){.v{grid-template-columns:1fr}h1{font-size:1.6rem}}
+@media (max-width:480px){.row{gap:10px}.ctl{gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:50%}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Claude Island · mockup for approval · nothing built yet</div>
+  <h1>About, with links to the source and to Hakusoft</h1>
+  <p class="lede">The app gains four links: the Hakusoft website, the open-source repository, release notes and the issue tracker. The open question is where they live. Three placements inside Settings and one optional popover row are drawn below, each in light and dark.</p>
+  <p class="note"><strong>Found while preparing this:</strong> Settings already has an About group. It sits at the bottom of the last sidebar item, "Advanced &amp; About", next to "Reset app data", and it has no icon and no links. Variants B and B2 build on it. Variant A would leave it in place and add a second About elsewhere.</p>
+
+  <h2>Placement</h2>
+
+  <article class="v wide">
+    <div class="vm">
+      <div class="head"><span class="tag">B</span><h3>Its own About page</h3><span class="rec">Recommended</span></div>
+      <p>"Advanced &amp; About" splits in two. About becomes the last sidebar item and opens with the icon, name, version and build. The four links follow as full rows, then the existing acknowledgements, moved over unchanged. "Reset app data" stays behind on Advanced, where a destructive button belongs.</p>
+      <p class="fact">10 sidebar items (was 9) · nothing in General changes · page scrolls a few points at 600 tall, like other panes</p>
+    </div>
+    <div class="vmock scroll" data-win></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">B2</span><h3>Inside the existing About group</h3></div>
+      <p>The smallest change. The sidebar stays as it is. The existing "Claude Island" row gains the icon, build number and byline, and the four link rows slot in under it. The cost: the links sit below the fold on a page named for something else, under four Advanced rows.</p>
+      <p class="fact">no new page · group grows from 3 rows to 7</p>
+    </div>
+    <div class="vmock" data-b2></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag">A</span><h3>A block at the bottom of General</h3></div>
+      <p>Two rows under Updates on the page people open first. Compact, so the three GitHub links share one line. The cost: General already has five groups, the version now shows twice in a row (Updates prints "Claude Island 0.3.5" directly above), and the old About group still exists on the last page.</p>
+      <p class="fact">2 rows · General becomes 6 groups</p>
+    </div>
+    <div class="vmock" data-a></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag q">C · optional</span><h3>A slim row under the popover footer</h3></div>
+      <p>Can be added to any variant above. One 28 pt line under the existing footer: the version on the left, two quiet links on the right. It is seen every day, which is its strength and its cost: the popover is for usage, and every point of height there is contested. Not recommended, but drawn so you can judge it.</p>
+      <p class="fact">popover grows 28 pt · footer itself unchanged</p>
+    </div>
+    <div class="vmock" data-c></div>
+  </article>
+
+  <h2>States</h2>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag q">Link row</span><h3>Rest, hover, pressed, keyboard focus</h3></div>
+      <p>The whole row is the button. These pages are static, so there is no loading, empty or error state: a click hands the address to the default browser and nothing in the app changes.</p>
+      <p class="fact">rows top to bottom: rest · hover · pressed · focus</p>
+    </div>
+    <div class="vmock" data-states></div>
+  </article>
+
+  <article class="v">
+    <div class="vm">
+      <div class="head"><span class="tag q">Edge</span><h3>Long version string</h3></div>
+      <p>A pre-release or a four-digit build must not push the layout. The version line wraps under the name; it never truncates, because people copy it into bug reports.</p>
+    </div>
+    <div class="vmock" data-long></div>
+  </article>
+
+  <div class="reply">
+    <p><strong>To approve:</strong> reply with the variant (B, B2 or A), and say whether you also want the optional popover row C (yes or no).</p>
+    <p>My recommendation is B without C: it is the one place where the icon, the name and all four links fit at full size, and it gets "Reset app data" out of About.</p>
+  </div>
+
+  <h2>For the builder · exact copy and values</h2>
+  <div class="spec">
+    <table>
+      <tr><th>Where</th><th>Copy</th><th>Values</th></tr>
+      <tr><td>Links (all variants)</td><td>Hakusoft: <code>https://hakusoft.ai</code><br>Source: <code>https://github.com/hakusoft-ai/claude-island</code><br>Issues: <code>https://github.com/hakusoft-ai/claude-island/issues</code><br>Release notes: <code>UpdateCopy.releaseNotesURL(version:)</code> with the running version</td><td>Open with <code>NSWorkspace.shared.open</code>. No personal name, personal email or any other owner string anywhere; the only maker name is <q>Hakusoft</q>.</td></tr>
+      <tr><td>Version line</td><td><q>Version 0.3.5 (27)</q></td><td><code>CFBundleShortVersionString</code> then <code>CFBundleVersion</code> in brackets. Martian Mono 11 pt regular (<code>Theme.mono(11)</code>), <code>Theme.ink2</code>. Text is selectable. Wraps, never truncates.</td></tr>
+      <tr><td>LinkRow (new, B and B2)</td><td>Title + caption, trailing arrow</td><td>Same metrics as <code>SettingRow</code>: padding 11 / 14, gap 16, title 13 pt medium <code>Theme.ink</code>, caption 11.5 pt <code>Theme.ink3</code>, 2 pt between, 1 pt <code>Theme.line</code> on top. Trailing SF Symbol <code>arrow.up.right</code>, 11 pt semibold, <code>Theme.signal</code>. Whole row is a plain button with <code>contentShape(Rectangle())</code>. Hover fill <code>Theme.surface2</code>, pressed <code>Theme.surface3</code>, no animation. Focus ring: 2 pt inset <code>Theme.signal</code>, and it is the only ring: turn the system one off (<code>.focusEffectDisabled()</code>). Accessibility label is the title plus <q>, opens in your browser</q>; trait link. Tooltip (<code>.help</code>) is the full URL.</td></tr>
+      <tr><td>LinkRow copy</td><td>1 <q>Hakusoft website</q> / <q>hakusoft.ai</q><br>2 <q>Source code</q> / <q>github.com/hakusoft-ai/claude-island · MIT licence</q><br>3 <q>Release notes</q> / <q>What changed in 0.3.5</q><br>4 <q>Report an issue</q> / <q>Opens the issue tracker on GitHub</q></td><td>Order is fixed as numbered. The version in row 3 is the running version.</td></tr>
+      <tr><td>B · sidebar</td><td><q>Advanced</q> (was <q>Advanced &amp; About</q>), then new last item <q>About</q></td><td>About symbol <code>info.circle</code>, same 12.5 pt / 16 wide slot as the others. Advanced changes to <code>wrench.and.screwdriver</code> (decided at build review: it had <code>info.circle</code>, which About now owns; the page is paths, logs, diagnostics and reset, so a tools glyph). Selected style unchanged (fill <code>Theme.signal</code>, text <code>Theme.surface</code>, radius 7).</td></tr>
+      <tr><td>B · page header</td><td>Title <q>About</q> · lede <q>Open source under the MIT licence.</q></td><td>Existing <code>SettingsPageHeader</code>. Advanced page header becomes <q>Advanced</q>.</td></tr>
+      <tr><td>B · identity card</td><td><q>Claude Island</q> · <q>Version 0.3.5 (27)</q> · <q>Made by Hakusoft</q></td><td>Unnamed <code>SettingsGroup</code>, one row, padding 14 all round as measured from the card edge. <code>SettingsGroup</code> pulls its content up 1 pt, so the content needs top 15 / leading 14 / trailing 14 / bottom 14 to land there (build review). <code>AppMark(size: 56)</code>, 14 pt gap, then a stack with 3 pt spacing: name 17 pt semibold, tracking -0.2, <code>Theme.ink</code> (use <code>AppIdentity.name</code>); version line as above; byline 12.5 pt <code>Theme.ink3</code> with the word <q>Hakusoft</q> as an inline link (<code>Theme.signal</code>, medium, underline on hover) to hakusoft.ai.</td></tr>
+      <tr><td>B · groups</td><td><q>Links</q> (4 LinkRows) · <q>Acknowledgements</q> (the two existing rows)</td><td>Acknowledgements row 1 title becomes <q>Built on</q>, caption unchanged: <q>Notch technique after ClaudeBar (Apache-2.0); usage parsing after Claude Usage Tracker (MIT).</q> Trailing text <q>macOS 14 or later</q>, Martian Mono 11, <code>Theme.ink2</code>. Row 2 is the Martian Mono row with <q>View licence</q>, unchanged.</td></tr>
+      <tr><td>B · footer line</td><td><q>© 2026 Hakusoft. Claude Island is not affiliated with Anthropic or OpenAI.</q></td><td>11.5 pt <code>Theme.ink3</code>, 8 pt above, 2 pt side inset (same as the Services footer in General). Year is the current year at run time (accepted at build review). Drop the second sentence if the owner prefers; it is a suggestion, not a requirement.</td></tr>
+      <tr><td>B · Advanced page</td><td>Group <q>Advanced</q> unchanged; <q>Reset app data</q> row moves into a new last group named <q>Reset</q></td><td>Row copy and the red <q>Reset…</q> button unchanged.</td></tr>
+      <tr><td>B · search</td><td>Registry entry <q>Version</q> moves to the About section; add <q>Source code</q>, <q>Hakusoft website</q>, <q>Report an issue</q>, <q>Release notes</q></td><td>Keywords: about, github, open source, licence, license, website, bug, feedback, changelog. Search anchors are the row titles.</td></tr>
+      <tr><td>B2</td><td>Same LinkRows and copy</td><td>Row 1 of the existing About group: <code>AppMark(size: 34)</code> leading, 12 pt gap; title <q>Claude Island</q>; caption <q>Made by Hakusoft. Notch technique after ClaudeBar (Apache-2.0); usage parsing after Claude Usage Tracker (MIT).</q>; trailing <q>Version 0.3.5 (27)</q> in Martian Mono 11. Then LinkRows 1 to 4, then Martian Mono, then Reset app data.</td></tr>
+      <tr><td>A</td><td>Group <q>About</q>, last in General, after Updates</td><td>Row 1: <code>AppMark(size: 34)</code>, 12 pt gap, title <q>Claude Island</q>, caption <q>Version 0.3.5 (27) · Made by Hakusoft</q> (caption in the normal 11.5 pt text face here), trailing inline link <q>hakusoft.ai</q> + arrow. Row 2: title <q>Open source</q>, caption <q>MIT licence</q>, trailing three inline links 16 pt apart: <q>Source code</q>, <q>Release notes</q>, <q>Report an issue</q>, each 12.5 pt medium <code>Theme.signal</code> with an 8 pt <code>arrow.up.right</code> 3 pt after it.</td></tr>
+      <tr><td>C</td><td>Left <q>Claude Island 0.3.5</q> · right <q>Hakusoft</q> and <q>Source</q></td><td>New row below <code>PopoverFooter</code>: height 28, padding 22 leading / 16 trailing, 1 pt <code>Theme.line</code> on top, fill <code>Theme.surface2</code> at 60% (same as the footer). Text 11 pt; version <code>Theme.ink4</code>; links medium <code>Theme.ink3</code>, 14 pt apart, each with an 8 pt arrow in <code>Theme.ink4</code>; hover turns link and arrow <code>Theme.signal</code>. Shown on both the Claude and Codex tabs.</td></tr>
+      <tr><td>Motion</td><td>None</td><td>Hover and pressed fills switch instantly, as existing rows do.</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ICON='data:image/png;base64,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';
+  var arr=function(c){return '<svg class="arr '+(c||'')+'" viewBox="0 0 11 11" aria-hidden="true"><path d="M2.2 8.8 8.6 2.4M3.6 2.2h5.2v5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';};
+  var mark=function(s){return '<span class="mark" style="--s:'+s+'px"><img src="'+ICON+'" alt=""></span>';};
+  var lk=function(t){return '<span class="lk">'+t+arr('sm')+'</span>';};
+  var row=function(title,cap,ctl,lead){return '<div class="row">'+(lead||'')+'<div class="rt"><b>'+title+'</b>'+(cap?'<span>'+cap+'</span>':'')+'</div>'+(ctl?'<div class="ctl">'+ctl+'</div>':'')+'</div>';};
+  var lrow=function(title,cap,cls){return '<div class="row lrow '+(cls||'')+'"><div class="rt"><b>'+title+'</b><span>'+cap+'</span></div>'+arr()+'</div>';};
+  var L=[['Hakusoft website','hakusoft.ai'],['Source code','github.com/hakusoft-ai/claude-island · MIT licence'],['Release notes','What changed in 0.3.5'],['Report an issue','Opens the issue tracker on GitHub']];
+  var links=function(){return L.map(function(l){return lrow(l[0],l[1]);}).join('');};
+  var CRED='Notch technique after ClaudeBar (Apache-2.0); usage parsing after Claude Usage Tracker (MIT).';
+  var MM=row('Martian Mono','Copyright 2021 The Martian Mono Project Authors. SIL Open Font License 1.1.','<span class="gb">View licence</span>');
+  var ident=function(v){return '<div class="gcard"><div class="ident">'+mark(56)+'<div class="t"><b>Claude Island</b><span class="monov">'+v+'</span><span class="by">Made by <span class="lk">Hakusoft</span></span></div></div></div>';};
+  var modes=[['','Light'],['dark','Dark']];
+  var each=function(sel,fn){document.querySelectorAll(sel).forEach(function(el){el.innerHTML=modes.map(function(m){return fn(m[0],m[1]);}).join('');});};
+  var app=function(m,inner,cls){return '<div class="app '+(cls||'')+' '+m[0]+'" data-mode="'+m[1]+'">'+inner+'</div>';};
+
+  var SIDE=['General','Appearance','Menu bar & island','Refresh','Alerts','API keys','History','Account','Advanced'];
+  each('[data-win]',function(c,n){
+    var side='<div class="side"><div class="search">Search settings</div>'+SIDE.map(function(s){return '<div class="si"><i></i>'+s+'</div>';}).join('')+
+      '<div class="si sel new"><i></i>About</div><div class="acct">'+mark(34)+'<div><b>Claude Island</b><span>Max 20x</span></div></div></div>';
+    var pane='<div class="pane"><div class="ph">About</div><div class="pl">Open source under the MIT licence.</div>'+ident('Version 0.3.5 (27)')+
+      '<div class="gname">Links</div><div class="gcard">'+links()+'</div>'+
+      '<div class="gname">Acknowledgements</div><div class="gcard">'+row('Built on',CRED,'<span class="monov">macOS 14 or later</span>')+MM+'</div>'+
+      '<div class="legal">© 2026 Hakusoft. Claude Island is not affiliated with Anthropic or OpenAI.</div></div>';
+    return app([c,n],side+pane,'win');
+  });
+  each('[data-b2]',function(c,n){
+    return app([c,n],'<div class="ctx">Advanced group, unchanged (4 rows)</div><div class="gname">About</div><div class="gcard">'+
+      row('Claude Island','Made by Hakusoft. '+CRED,'<span class="monov">Version 0.3.5 (27)</span>',mark(34))+links()+MM+
+      row('Reset app data','Removes history, alerts and settings from this Mac. Does not sign out of Claude Code.','<span class="gb crit">Reset…</span>')+'</div>');
+  });
+  each('[data-a]',function(c,n){
+    return app([c,n],'<div class="gname">Updates</div><div class="gcard">'+row('Check for updates automatically','Once a day. Nothing about you or your usage is sent.','')+
+      row('Claude Island 0.3.5','','<span class="rt"><span>Up to date · checked 12 min ago</span></span><span class="gb">Check Now</span>')+'</div>'+
+      '<div class="gname">About</div><div class="gcard">'+row('Claude Island','Version 0.3.5 (27) · Made by Hakusoft',lk('hakusoft.ai'),mark(34))+
+      row('Open source','MIT licence','<span class="inl">'+lk('Source code')+lk('Release notes')+lk('Report an issue')+'</span>')+'</div>');
+  });
+  each('[data-c]',function(c,n){
+    return app([c,n],'<div class="cards">usage cards, unchanged</div><div class="pfoot"><i class="dot"></i><span>Updated 2 min ago</span><span class="sp"></span><span class="seg">Pace · Bars · Rings</span><span>Quit</span></div>'+
+      '<div class="pabout"><span>Claude Island 0.3.5</span><span class="sp"></span>'+lk('Hakusoft')+lk('Source')+'</div>','pop');
+  });
+  each('[data-states]',function(c,n){
+    return app([c,n],'<div class="gname">Links</div><div class="gcard">'+lrow(L[0][0],L[0][1])+lrow(L[1][0],L[1][1],'hov')+lrow(L[2][0],L[2][1],'prs')+lrow(L[3][0],L[3][1],'foc')+'</div>');
+  });
+  each('[data-long]',function(c,n){ return app([c,n],ident('Version 0.4.0-beta.12 (1027)')); });
+})();
+</script>

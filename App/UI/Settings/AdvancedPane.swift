@@ -19,7 +19,7 @@ struct AdvancedPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SettingsPageHeader(title: "Advanced & About")
+            SettingsPageHeader(title: "Advanced")
             SettingsGroup(name: "Advanced") {
                 claudePathRow
                 SettingRow(title: "Config folder", caption: context.configDir) { EmptyView() }
@@ -33,18 +33,7 @@ struct AdvancedPane: View {
                     .buttonStyle(GhostButtonStyle())
                 }
             }
-            SettingsGroup(name: "About") {
-                SettingRow(title: "Claude Island",
-                           caption: "Notch technique after ClaudeBar (Apache-2.0); usage parsing after Claude Usage Tracker (MIT).",
-                           anchor: "Version") {
-                    Text("\(AppEnvironment.version) · macOS 14 or later").font(Theme.mono(11)).foregroundStyle(Theme.ink2)
-                }
-                SettingRow(title: "Martian Mono", caption: "Copyright 2021 The Martian Mono Project Authors. SIL Open Font License 1.1.") {
-                    Button("View licence") {
-                        if let url = Bundle.main.url(forResource: "OFL", withExtension: "txt") { NSWorkspace.shared.open(url) }
-                    }
-                    .buttonStyle(GhostButtonStyle())
-                }
+            SettingsGroup(name: "Reset") {
                 SettingRow(title: "Reset app data",
                            caption: resetError ?? "Removes history, alerts and settings from this Mac. Does not sign out of Claude Code.",
                            captionColour: resetError == nil ? Theme.ink3 : Theme.crit) {
