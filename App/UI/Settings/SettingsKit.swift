@@ -149,7 +149,7 @@ extension SettingsSection {
         case .alerts: return "bell"
         case .apiKeys: return "key"
         case .history: return "chart.bar"
-        case .advanced: return "info.circle"
+        case .advanced: return "wrench.and.screwdriver"
         case .about: return "info.circle"
         }
     }

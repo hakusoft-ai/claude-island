@@ -60,7 +60,7 @@ struct AboutPane: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(14)
+            .padding(.horizontal, 14).padding(.bottom, 14).padding(.top, 15)   // SettingsGroup lifts content 1 pt
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -88,6 +88,7 @@ private struct LinkRow: View {
             }
         }
         .buttonStyle(LinkRowStyle())
+        .focusEffectDisabled()      // the style draws its own 2 pt ring; no system ring on top
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1).allowsHitTesting(false) }
         .help(url.absoluteString)
         .accessibilityLabel("\(title), opens in your browser")
