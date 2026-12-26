@@ -14,7 +14,7 @@ struct SettingsContext {
     var demoFocusLive = false          // live-feed-* demo renders: show only the live group (the page scrolls)
 }
 
-/// 820×600 window, sidebar with search, nine sections (Step 6, P50, P111). Search is a filter
+/// 820×600 window, sidebar with search, ten sections (Step 6, P50, P111). Search is a filter
 /// over `SettingsRegistry` and nothing more.
 /// The section and search text of one Settings window, shared with its controller so a second
 /// request (the popover's gear) can move an already-open window to the requested section (D-34).
@@ -168,6 +168,7 @@ struct SettingsRootView: View {
         case .apiKeys: APIKeysPane(context: context, preferences: context.preferences)
         case .history: HistoryPane(context: context, preferences: context.preferences)
         case .advanced: AdvancedPane(context: context, preferences: context.preferences)
+        case .about: AboutPane()
         }
     }
 }

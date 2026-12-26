@@ -1,7 +1,7 @@
 import Foundation
 
 public enum SettingsSection: String, CaseIterable, Sendable, Codable {
-    case general, appearance, display, refresh, alerts, apiKeys, history, account, advanced
+    case general, appearance, display, refresh, alerts, apiKeys, history, account, advanced, about
 
     public var title: String {
         switch self {
@@ -13,7 +13,8 @@ public enum SettingsSection: String, CaseIterable, Sendable, Codable {
         case .alerts: return "Alerts"
         case .apiKeys: return "API keys"
         case .history: return "History"
-        case .advanced: return "Advanced & About"
+        case .advanced: return "Advanced"
+        case .about: return "About"
         }
     }
 }
@@ -81,7 +82,11 @@ public enum SettingsRegistry {
         .init(id: "advanced.debugLog", title: "Debug log", keywords: ["redacted", "logging"], section: .advanced),
         .init(id: "advanced.diagnostics", title: "Copy diagnostics", keywords: ["bug report", "support"], section: .advanced),
         .init(id: "advanced.reset", title: "Reset app data", keywords: ["erase", "clear"], section: .advanced),
-        .init(id: "advanced.version", title: "Version", keywords: ["about", "licences", "licenses"], section: .advanced),
+        .init(id: "about.version", title: "Version", keywords: ["about", "licences", "licenses", "build"], section: .about),
+        .init(id: "about.website", title: "Hakusoft website", keywords: ["about", "website", "hakusoft"], section: .about),
+        .init(id: "about.source", title: "Source code", keywords: ["about", "github", "open source", "licence", "license"], section: .about),
+        .init(id: "about.releaseNotes", title: "Release notes", keywords: ["about", "changelog", "what's new"], section: .about),
+        .init(id: "about.issue", title: "Report an issue", keywords: ["about", "github", "bug", "feedback"], section: .about),
     ]
 
     /// Case- and diacritic-insensitive match on title, keywords and section title. Empty query = all.

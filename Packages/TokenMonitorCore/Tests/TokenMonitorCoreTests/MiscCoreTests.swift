@@ -96,7 +96,7 @@ struct NotchMetricsTests {
 @Suite("SettingsRegistry search")
 struct SettingsRegistryTests {
     @Test func settingsSectionsEachPopulated() {
-        #expect(SettingsSection.allCases.count == 9)
+        #expect(SettingsSection.allCases.count == 10)
         for term in ["light", "dark", "theme", "system", "rings", "remaining"] {
             #expect(SettingsRegistry.search(term).contains { $0.section == .appearance })
         }
@@ -110,7 +110,15 @@ struct SettingsRegistryTests {
         #expect(SettingsRegistry.search("launch").map(\.id) == ["general.launchAtLogin"])
         #expect(SettingsRegistry.search("NOTCH").contains { $0.id == "display.island" })   // keyword, any case
         #expect(SettingsRegistry.search("clamshell").map(\.id) == ["display.island"])
-        #expect(SettingsRegistry.search("about").contains { $0.id == "advanced.version" }) // section title
+        #expect(SettingsRegistry.search("about").contains { $0.id == "about.version" }) // section title
+        for (term, id) in [("version", "about.version"), ("website", "about.website"), ("source", "about.source"),
+                           ("github", "about.source"), ("github", "about.issue"), ("issue", "about.issue"),
+                           ("changelog", "about.releaseNotes")] {
+            #expect(SettingsRegistry.search(term).contains { $0.id == id }, "\(term) misses \(id)")
+        }
+        #expect(SettingsRegistry.search("about").filter { $0.section == .about }.count == 5)
+        #expect(SettingsSection.allCases.last == .about)
+        #expect(SettingsSection.advanced.title == "Advanced")
         #expect(SettingsRegistry.search("zzzz").isEmpty)
         #expect(SettingsRegistry.search("  ").count == SettingsRegistry.all.count)
     }

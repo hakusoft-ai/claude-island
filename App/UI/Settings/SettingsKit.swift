@@ -150,6 +150,7 @@ extension SettingsSection {
         case .apiKeys: return "key"
         case .history: return "chart.bar"
         case .advanced: return "info.circle"
+        case .about: return "info.circle"
         }
     }
 }
