@@ -59,12 +59,15 @@ img.im{flex:none}
 .hd h4{font:700 34px/1.12 var(--display);letter-spacing:-.7px;margin:0;text-wrap:balance}
 .hd h4 u{text-decoration:none;color:#67DCC4} .stage.day .hd h4 u{color:#08766B}
 .hd p{font:400 15px/1.45 var(--ui);color:#CDD4DA;margin:10px 0 0;max-width:none;text-wrap:pretty} .stage.day .hd p{color:#2B3B3D}
-.hd.top{text-align:center;padding:40px 60px 0} .hd.top p{margin-inline:auto;max-width:560px}
+.hd.top{text-align:center;padding:40px 60px 0} .hd.top p{margin-inline:auto;max-width:560px;text-wrap:balance} /* balance: no one-word last line (shot 2) */
 .hd.side{width:330px;flex:none;padding-top:8px}
 .split{display:flex;justify-content:space-between;gap:32px;padding:56px 56px 0 56px;height:100%}
 .bleed{position:absolute;left:0;right:0;top:158px;align-items:flex-start}
 .stage.C .row.bleed{top:156px}
 .bleedr{align-self:flex-start;margin-top:-32px}
+/* Shot 5: the real tokens-open popover is 898 pt tall, so it hangs off the TOP of the image and the Tokens row is the visible part.
+   92%, right edge 56 pt and bottom edge 52 pt from the image edges (61 and 56 before the zoom); the cut lands in the gap above "Weekly limits". */
+.hangr{position:absolute;right:61px;bottom:56px;zoom:.92}
 .screen{position:absolute;left:50px;right:50px;top:148px;border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 70px rgba(0,0,0,.5)}
 /* Social card */
 .stage.S .wallfill{position:absolute;inset:0;background-size:160% auto;background-position:50% 100%}
@@ -105,7 +108,7 @@ img.im{flex:none}
   <div class="row bleed" style="gap:26px"><div style="zoom:.75"><div class="isl" style="width:560px;height:208px;border-radius:0 0 22px 22px"><img class="im" src="../../docs/screens/claude-and-codex-notch-expanded-dark.png" alt="" style="width:584px;margin:-12px 0 0 -12px"></div></div><div style="zoom:.8"><img class="im pop dk" src="../../docs/screens/claude-and-codex-codex-popover-dark.png" alt="" style="width:432px"></div></div></div></div>
 
 <div class="shot" id="tokens"><div class="stage C" style="width:880px;height:560px"><div class="split"><div class="hd side"><h4>See where the <u>tokens went</u></h4><p>New and cached tokens for each running session, today, this window and this week. Counted from local logs and never uploaded.</p></div>
-  <div class="bleedr" style="zoom:.76"><img class="im pop dk up" src="../../docs/screens/tokens-open-popover-dark.png" alt="" style="width:432px"></div></div></div></div>
+  <div class="hangr"><img class="im pop dk" src="../../docs/screens/tokens-open-popover-dark.png" alt="" style="width:432px"></div></div></div></div>
 
 <div class="shot" id="about"><div class="stage C" style="width:880px;height:560px"><div class="hd top"><h4>Open source, <u>no telemetry</u></h4><p>MIT licensed. Runs on your Mac, with no server of its own.</p></div>
   <div class="row bleed" style="zoom:.8"><div class="win lt"><div class="tb"><i></i><i></i><i></i><span>Claude Island Settings</span></div><img class="im" src="../../docs/screens/settings-about-settings-light.png" alt="" style="width:820px;height:600px"></div></div></div></div>

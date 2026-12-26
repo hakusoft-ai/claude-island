@@ -13,10 +13,10 @@ public struct DemoTokens: Sendable, Equatable {
     public func tally(now: Date) -> TokenTally {
         let northwind = TokenSession(id: "demo-northwind-web", project: "northwind-web", model: "claude-opus-4-5",
                                      lastTurnAt: now.addingTimeInterval(-40), newTokens: 139_400,
-                                     contextTokens: 76_600, contextWindow: 200_000)
+                                     contextTokens: 76_600, contextWindow: nil)   // Claude logs carry no window size, so the real row has no bar
         let atlas = TokenSession(id: "demo-atlas-api", project: "atlas-api", model: "claude-sonnet-4-5",
                                  lastTurnAt: now.addingTimeInterval(-130), newTokens: 58_200,
-                                 contextTokens: 31_200, contextWindow: 200_000)
+                                 contextTokens: 31_200, contextWindow: nil)   // Claude logs carry no window size, so the real row has no bar
         let today = TokenTotals(newInput: 270_000, output: 142_000, cached: 9_840_000)
         return TokenTally(
             totals: [today,

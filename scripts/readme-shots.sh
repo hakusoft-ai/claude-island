@@ -45,4 +45,8 @@ rm -rf "$WORK/chrome-profile"
 if command -v pngquant >/dev/null 2>&1; then
   pngquant --quality=88-100 --skip-if-larger --force --ext .png "$OUT"/*.png || true
 fi
+for f in "$OUT"/*.png; do
+  kb=$(( $(wc -c < "$f") / 1024 ))
+  if [ "$kb" -gt 600 ]; then echo "warning: $(basename "$f") is ${kb} KB (target 600 KB)"; fi
+done
 ls -l "$OUT" | awk 'NR>1 {printf "%8d KB  %s\n", $5/1024, $9}'
