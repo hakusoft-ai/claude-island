@@ -71,12 +71,14 @@ extension DemoScenario {
         liveFeedScenario("live-feed-live", .live),
         liveFeedScenario("live-feed-idle", .idle),
         liveFeedScenario("live-feed-off", .off),
+        tokensScenario("tokens-open", expanded: true),
+        readmeHeroScenario(),
     ]
 
     /// The plan this scenario's demo account is on: Pro, Max, Ultra or Team; everything else stays Max.
     public var planName: String {
         if id == "pro" { return "Pro" }
-        if id.hasPrefix("ultra") || demoCodex != nil { return "Ultra" }
+        if id.hasPrefix("ultra") || (demoCodex != nil && id != "readme-hero") { return "Ultra" }
         if id == "team-spend" { return "Team" }
         return "Max"
     }

@@ -26,7 +26,15 @@ final class TokensModel {
     /// Demo runs: no reader, no row, never the real logs.
     init() { scan = nil }
 
-    var isAvailable: Bool { scan != nil }
+    /// Demo runs with made-up figures: the row shows `tally` as of `now` and never scans anything.
+    init(demo tally: TokenTally, intervals: [TokenInterval], now: Date) {
+        scan = nil
+        self.tally = tally
+        self.intervals = intervals
+        scannedAt = now
+    }
+
+    var isAvailable: Bool { scan != nil || tally != nil }
 
     /// `intervals` builds the spans for a given time, so a refresh queued behind a running scan is rebuilt when it runs.
     func refresh(intervals build: @escaping @MainActor (Date) -> [TokenInterval], now: Date = Date(), force: Bool = false) {

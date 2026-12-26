@@ -35,6 +35,19 @@ struct DemoScenarioTests {
         #expect(CreditForecast.make(samples: idle.demoCreditSamples, remainingMinor: 9125, readAt: idleClock.now(), now: idleClock.now()) == nil)
     }
 
+    @Test func onlyTheTokenScenariosCarryMadeUpTokens() throws {
+        let withTokens = DemoScenario.all.filter { $0.demoTokens != nil }.map(\.id)
+        #expect(withTokens == ["tokens-open", "readme-hero"])
+        #expect(DemoScenario.named("tokens-open")?.demoTokens?.expanded == true)
+        #expect(DemoScenario.named("readme-hero")?.demoTokens?.expanded == false)
+        #expect(DemoScenario.named("readme-hero")?.demoCodex != nil)
+        #expect(DemoScenario.named("readme-hero")?.planName == "Max")
+        let tally = DemoTokens(expanded: true).tally(now: Fixtures.referenceNow)
+        #expect(tally.activeSessions.map(\.project) == ["northwind-web", "atlas-api"])
+        #expect(tally.totals.count == 3)
+        #expect(tally.activeSessions.allSatisfy { Fixtures.referenceNow.timeIntervalSince($0.lastTurnAt) < TokenMath.activeWindow })
+    }
+
     @Test func staleKeepsFiguresFrom47MinutesAgo() async throws {
         let (store, clock) = await DemoScenario.named("stale-offline")!.makeStore()
         let snapshot = try #require(store.snapshot)

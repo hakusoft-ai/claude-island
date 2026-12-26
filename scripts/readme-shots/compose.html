@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude Island README shots</title>
+<!--
+  Poster layouts for the README screenshot set (mockups/readme-screenshots.html, treatment C).
+  Open as compose.html?shot=<name>; scripts/readme-shots.sh exports each one with headless Chrome at 2x.
+  Shots: hero-dark, hero-light, island, pace, codex, tokens, about (880 x 560 pt) and social (1200 x 630 pt).
+  Every app pixel is an offscreen render from scripts/shoot-fixtures.sh (docs/screens/); the wallpaper is wall-*.jpg.
+-->
+<style>
+@font-face{font-family:"Martian Mono";src:url("../../App/Resources/Fonts/MartianMono-Variable.ttf");font-weight:100 800}
+:root{
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --mono:"Martian Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+.shot{display:none} .shot.on{display:block}
+img{display:block}
+img.im{flex:none}
+.wall-d{background-image:url(wall-dark.jpg)} .wall-l{background-image:url(wall-light.jpg)}
+/* ================= stages: fixed pictures, 1 px = 1 pt of the final image at 1x ================= */
+.stage{position:relative;overflow:hidden;font-family:var(--ui);color:#F0F4F6;transform-origin:0 0}
+.im{background-size:100% 100%;background-repeat:no-repeat;flex:none}
+.abs{position:absolute}
+.row{display:flex;justify-content:center} .col{display:flex;flex-direction:column;align-items:center}
+.stage.ctr{display:grid;place-items:center}
+/* popover: radius 16 (Theme.popoverRadius), 1 px edge, shadow */
+.pop{border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 28px 64px rgba(0,0,0,.50),0 6px 16px rgba(0,0,0,.28)}
+.pop.lt{box-shadow:0 0 0 1px rgba(24,38,39,.10),0 28px 64px rgba(10,24,40,.30),0 6px 16px rgba(10,24,40,.14)}
+.pop.up{border-radius:16px 16px 0 0}
+/* settings window: 28 pt title bar + 820x600 content, radius 12 */
+.win{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.22),0 32px 72px rgba(0,0,0,.50)}
+.win .tb{height:28px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#E4EAE8;border-bottom:1px solid #D8E1DF;position:relative}
+.win.dk .tb{background:#1E2936;border-color:#303D4B}
+.win .tb i{width:12px;height:12px;border-radius:50%;background:#FF5F57} .win .tb i:nth-child(2){background:#FEBC2E} .win .tb i:nth-child(3){background:#28C840}
+.win .tb span{position:absolute;left:0;right:0;text-align:center;font:600 13px/28px var(--ui);color:#445354} .win.dk .tb span{color:#CDD4DA}
+/* island: black, cropped from the render's grey margin; near-limit glow = Theme.crit #FF5A67 */
+.isl{overflow:hidden;background:#000;flex:none}
+.isl.glow{box-shadow:0 0 18px 3px rgba(255,90,103,.62),0 0 44px 8px rgba(255,90,103,.26)}
+/* menu bar: 32 pt, same height as the compact island */
+.mb{position:absolute;inset:0 0 auto 0;height:32px;display:flex;align-items:center;gap:16px;padding:0 16px 0 22px;
+  background:rgba(8,14,26,.42);font:500 13px/1 var(--ui);color:#F0F4F6;z-index:1}
+.mb b{font-weight:700} .mb em{flex:1} .mb .clk{font-variant-numeric:tabular-nums;white-space:pre}
+.mb .chip{border-radius:5px}
+.mb.lt{background:rgba(255,255,255,.46);color:#182627}
+.mb .g{display:block;flex:none;border:1.6px solid currentColor;opacity:.9}
+.mb .batt{width:24px;height:11px;border-radius:3.5px;background:linear-gradient(currentColor,currentColor) 2px 50%/14px 5px no-repeat}
+.notch{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;z-index:2}
+.anch{position:absolute;top:40px;z-index:1}
+.desk{position:relative;background-size:cover;background-position:50% 30%;overflow:hidden}
+/* A · Studio: flat backdrop, no text. dark #0F151D, light #E9EFEE */
+/* C · Poster: dusk gradient taken from the wallpaper's sky stops */
+.stage.C{background:radial-gradient(620px 300px at 78% 0%,rgba(185,213,255,.16),transparent 70%),linear-gradient(180deg,#081427 0%,#16294B 48%,#394E78 100%)}
+.stage.C.day{background:radial-gradient(620px 300px at 78% 0%,rgba(255,249,205,.55),transparent 70%),linear-gradient(180deg,#78AEC3 0%,#CACFD2 60%,#FFD9BC 100%);color:#182627}
+.hd h4{font:700 34px/1.12 var(--display);letter-spacing:-.7px;margin:0;text-wrap:balance}
+.hd h4 u{text-decoration:none;color:#67DCC4} .stage.day .hd h4 u{color:#08766B}
+.hd p{font:400 15px/1.45 var(--ui);color:#CDD4DA;margin:10px 0 0;max-width:none;text-wrap:pretty} .stage.day .hd p{color:#2B3B3D}
+.hd.top{text-align:center;padding:40px 60px 0} .hd.top p{margin-inline:auto;max-width:560px}
+.hd.side{width:330px;flex:none;padding-top:8px}
+.split{display:flex;justify-content:space-between;gap:32px;padding:56px 56px 0 56px;height:100%}
+.bleed{position:absolute;left:0;right:0;top:158px;align-items:flex-start}
+.stage.C .row.bleed{top:156px}
+.bleedr{align-self:flex-start;margin-top:-32px}
+.screen{position:absolute;left:50px;right:50px;top:148px;border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 70px rgba(0,0,0,.5)}
+/* Social card */
+.stage.S .wallfill{position:absolute;inset:0;background-size:160% auto;background-position:50% 100%}
+.stage.S .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,12,26,.86) 0%,rgba(6,12,26,.62) 46%,rgba(6,12,26,.10) 100%)}
+.soc{position:absolute;left:64px;top:150px;width:560px}
+.soc .eyebrow{font:600 13px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:#67DCC4}
+.soc h4{font:700 76px/1 var(--display);letter-spacing:-2.4px;margin:22px 0 0}
+.soc p{font:400 25px/1.35 var(--ui);color:#DDE3E8;margin:22px 0 0;max-width:520px;text-wrap:pretty}
+.soc .url{font:400 16px/1 var(--mono);color:#A8B4C0;margin-top:44px}
+</style>
+</head>
+<body>
+
+<div class="shot" id="hero-dark"><div class="stage C" style="width:880px;height:560px"><div class="hd top"><h4>Your Claude and Codex limits, <u>at the notch</u></h4><p>A menu-bar app for macOS. Free and open source.</p></div>
+  <div class="screen"><div class="desk wall-d" style="width:1040px;height:700px;zoom:0.75">
+    <div class="mb"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><em></em><img class="im chip" src="../../docs/screens/readme-hero-status-item-dark.png" alt="" style="width:181px;height:24px"><i class="g batt"></i><span class="clk">Thu 1:46 PM</span></div>
+    <div class="notch"><div class="isl" style="width:368px;height:32px;border-radius:0 0 10px 10px"><img class="im" src="../../docs/screens/readme-hero-notch-compact-dark.png" alt="" style="width:392px;margin:-12px 0 0 -12px"></div></div>
+    <div class="anch" style="right:40px"><img class="im pop dk" src="../../docs/screens/readme-hero-popover-dark.png" alt="" style="width:432px"></div>
+  </div></div></div></div>
+<div class="shot" id="hero-light"><div class="stage C day" style="width:880px;height:560px"><div class="hd top"><h4>Your Claude and Codex limits, <u>at the notch</u></h4><p>A menu-bar app for macOS. Free and open source.</p></div>
+  <div class="screen"><div class="desk wall-l" style="width:1040px;height:700px;zoom:0.75">
+    <div class="mb lt"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><em></em><img class="im chip" src="../../docs/screens/readme-hero-status-item-light.png" alt="" style="width:181px;height:24px"><i class="g batt"></i><span class="clk">Thu 1:46 PM</span></div>
+    <div class="notch"><div class="isl" style="width:368px;height:32px;border-radius:0 0 10px 10px"><img class="im" src="../../docs/screens/readme-hero-notch-compact-dark.png" alt="" style="width:392px;margin:-12px 0 0 -12px"></div></div>
+    <div class="anch" style="right:40px"><img class="im pop lt" src="../../docs/screens/readme-hero-popover-light.png" alt="" style="width:432px"></div>
+  </div></div></div></div>
+
+<div class="shot" id="island"><div class="stage C" style="width:880px;height:560px"><div class="hd top"><h4>A glance tells you <u>where you stand</u></h4><p>The island sits around the notch, glows near a limit, and opens when you point at it.</p></div>
+  <div class="col" style="gap:34px;margin-top:44px">
+    <div class="isl" style="width:368px;height:32px;border-radius:0 0 10px 10px"><img class="im" src="../../docs/screens/max-notch-compact-dark.png" alt="" style="width:392px;margin:-12px 0 0 -12px"></div>
+    <div class="isl glow" style="width:368px;height:32px;border-radius:0 0 10px 10px"><img class="im" src="../../docs/screens/near-limit-notch-compact-dark.png" alt="" style="width:436px;margin:-34px 0 0 -34px"></div>
+    <div class="isl" style="width:560px;height:184px;border-radius:0 0 22px 22px"><img class="im" src="../../docs/screens/max-notch-expanded-dark.png" alt="" style="width:584px;margin:-12px 0 0 -12px"></div>
+  </div></div></div>
+
+<div class="shot" id="pace"><div class="stage C" style="width:880px;height:560px"><div class="hd top"><h4>Know when you'll run out, <u>before you do</u></h4><p>The pace forecast projects session and weekly usage to the reset.</p></div>
+  <div class="row bleed" style="gap:24px;zoom:.9"><img class="im pop dk" src="../../docs/screens/max-popover-dark.png" alt="" style="width:432px"><img class="im pop dk" src="../../docs/screens/near-limit-popover-dark.png" alt="" style="width:432px"></div></div></div>
+
+<div class="shot" id="codex"><div class="stage C" style="width:880px;height:560px"><div class="hd top"><h4>Codex too, read from <u>its own logs</u></h4><p>No second sign-in. Both services share one island.</p></div>
+  <div class="row bleed" style="gap:26px"><div style="zoom:.75"><div class="isl" style="width:560px;height:208px;border-radius:0 0 22px 22px"><img class="im" src="../../docs/screens/claude-and-codex-notch-expanded-dark.png" alt="" style="width:584px;margin:-12px 0 0 -12px"></div></div><div style="zoom:.8"><img class="im pop dk" src="../../docs/screens/claude-and-codex-codex-popover-dark.png" alt="" style="width:432px"></div></div></div></div>
+
+<div class="shot" id="tokens"><div class="stage C" style="width:880px;height:560px"><div class="split"><div class="hd side"><h4>See where the <u>tokens went</u></h4><p>New and cached tokens for each running session, today, this window and this week. Counted from local logs and never uploaded.</p></div>
+  <div class="bleedr" style="zoom:.76"><img class="im pop dk up" src="../../docs/screens/tokens-open-popover-dark.png" alt="" style="width:432px"></div></div></div></div>
+
+<div class="shot" id="about"><div class="stage C" style="width:880px;height:560px"><div class="hd top"><h4>Open source, <u>no telemetry</u></h4><p>MIT licensed. Runs on your Mac, with no server of its own.</p></div>
+  <div class="row bleed" style="zoom:.8"><div class="win lt"><div class="tb"><i></i><i></i><i></i><span>Claude Island Settings</span></div><img class="im" src="../../docs/screens/settings-about-settings-light.png" alt="" style="width:820px;height:600px"></div></div></div></div>
+
+<div class="shot" id="social"><div class="stage S" style="width:1200px;height:630px"><div class="wall-d wallfill"></div><div class="shade"></div>
+  <div class="soc"><div class="eyebrow">macOS menu-bar app · free and open source</div><h4>Claude Island</h4><p>Claude and Codex usage in the menu bar and at the notch, with a forecast of when you will run out.</p><div class="url">github.com/hakusoft-ai/claude-island</div></div>
+  <div class="abs" style="top:0;left:416px"><div class="isl" style="width:368px;height:32px;border-radius:0 0 10px 10px"><img class="im" src="../../docs/screens/max-notch-compact-dark.png" alt="" style="width:392px;margin:-12px 0 0 -12px"></div></div>
+  <div class="abs" style="top:64px;right:64px;zoom:1.02"><img class="im pop dk" src="../../docs/screens/max-popover-dark.png" alt="" style="width:432px"></div></div></div>
+
+<script>
+// ?shot=<id> shows one stage; scripts/readme-shots.sh exports each id.
+var id=new URLSearchParams(location.search).get('shot')||'hero-dark';
+var el=document.getElementById(id);
+if(el){el.classList.add('on')}
+</script>
+</body>
+</html>
