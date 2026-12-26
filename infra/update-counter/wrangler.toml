@@ -5,8 +5,15 @@ workers_dev = false
 preview_urls = false
 routes = [{ pattern = "updates.hakusoft.ai", custom_domain = true }]
 
+[triggers]
+crons = ["17 3 * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "claude-island-updates"
 # Created 2026-12-25 with `wrangler d1 create claude-island-updates` (an id, not a secret).
 database_id = "b0227952-38ce-48b4-af55-4528fe90b430"
+
+# Keep request logs off: request URLs carry the install ID.
+[observability]
+enabled = false

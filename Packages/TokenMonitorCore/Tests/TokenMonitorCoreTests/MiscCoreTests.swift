@@ -116,9 +116,13 @@ struct SettingsRegistryTests {
                            ("changelog", "about.releaseNotes")] {
             #expect(SettingsRegistry.search(term).contains { $0.id == id }, "\(term) misses \(id)")
         }
-        #expect(SettingsRegistry.search("about").filter { $0.section == .about }.count == 5)
+        #expect(SettingsRegistry.search("about").filter { $0.section == .about }.count == 6)
         #expect(SettingsSection.allCases.last == .about)
         #expect(SettingsSection.advanced.title == "Advanced")
+        for term in ["privacy", "anonymous", "telemetry", "analytics", "count"] {
+            #expect(SettingsRegistry.search(term).contains { $0.id == "general.updateInstallID" }, "\(term) misses the ID switch")
+        }
+        #expect(SettingsRegistry.search("privacy").contains { $0.id == "about.privacy" })
         #expect(SettingsRegistry.search("zzzz").isEmpty)
         #expect(SettingsRegistry.search("  ").count == SettingsRegistry.all.count)
     }

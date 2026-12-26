@@ -36,6 +36,7 @@ public enum SettingsRegistry {
         .init(id: "appearance.popoverStyle", title: "Popover style", keywords: ["rings", "bars", "pace charts", "meter"], section: .appearance),
         .init(id: "appearance.usedRemaining", title: "Show used or remaining", keywords: ["percent", "left"], section: .appearance),
         .init(id: "general.updateAutomatic", title: "Check for updates automatically", keywords: ["update", "version", "sparkle", "daily"], section: .general),
+        .init(id: "general.updateInstallID", title: "Send an anonymous ID with update checks", keywords: ["privacy", "anonymous", "ID", "count", "telemetry", "analytics"], section: .general),
         .init(id: "general.updateVersion", title: "Check Now", keywords: ["update", "version", "new version", "upgrade"], section: .general),
         .init(id: "general.windows", title: "Windows to show", keywords: ["session", "weekly", "fable", "opus", "meters"], section: .general),
         .init(id: "account.email", title: "Signed-in account", keywords: ["email", "plan", "ultra", "max"], section: .account),
@@ -85,6 +86,7 @@ public enum SettingsRegistry {
         .init(id: "about.version", title: "Version", keywords: ["about", "licences", "licenses", "build"], section: .about),
         .init(id: "about.website", title: "Hakusoft website", keywords: ["about", "website", "hakusoft"], section: .about),
         .init(id: "about.source", title: "Source code", keywords: ["about", "github", "open source", "licence", "license"], section: .about),
+        .init(id: "about.privacy", title: "Privacy", keywords: ["about", "anonymous", "ID", "telemetry", "data"], section: .about),
         .init(id: "about.releaseNotes", title: "Release notes", keywords: ["about", "changelog", "what's new"], section: .about),
         .init(id: "about.issue", title: "Report an issue", keywords: ["about", "github", "bug", "feedback"], section: .about),
     ]

@@ -11,8 +11,15 @@ struct UpdateCopyTests {
     }
 
     @Test func automaticCaptionFollowsTheSwitch() {
-        #expect(UpdateCopy.automaticCaption(automatic: true) == "Once a day. Nothing about you or your usage is sent.")
+        #expect(UpdateCopy.automaticCaption(automatic: true) == "Looks for a new version once a day.")
         #expect(UpdateCopy.automaticCaption(automatic: false) == "Off. Use Check Now to look for a new version.")
+    }
+
+    @Test func installIDCaptionFollowsTheSwitch() {
+        #expect(UpdateCopy.installIDCaption(sending: true)
+                == "A random ID, so Hakusoft can count how many people use Claude Island. It carries no name, account or usage data.")
+        #expect(UpdateCopy.installIDCaption(sending: false) == "Off. Update checks send no ID, and the one on this Mac was deleted.")
+        #expect(UpdateCopy.privacyURL.absoluteString == "https://github.com/hakusoft-ai/claude-island#privacy")
     }
 
     @Test func versionTitleUsesTheAppName() {
