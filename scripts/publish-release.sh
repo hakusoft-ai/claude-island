@@ -2,7 +2,7 @@
 # Publishes a notarized release to the public releases repo so installed copies update themselves (Sparkle).
 #   scripts/release.sh                      # archive, notarize, staple, make "Claude Island.dmg"
 #   scripts/publish-release.sh <export dir> # this script
-# Needs: release notes in .dev/release-notes/<version>.md ("- item" lines), the Sparkle EdDSA private key in the
+# Needs: release notes in docs/release-notes/<version>.md ("- item" lines), the Sparkle EdDSA private key in the
 # login Keychain (created once with Sparkle's generate_keys), and `gh` signed in to the releases repo's owner.
 set -eu
 cd "$(dirname "$0")/.."
@@ -16,7 +16,7 @@ PLIST="$APP/Contents/Info.plist"
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
 BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")
 KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$PLIST" 2>/dev/null || echo "")
-NOTES=.dev/release-notes/$VERSION.md
+NOTES=docs/release-notes/$VERSION.md
 
 case "$KEY" in ""|__*) echo "BLOCKED: $APP has no real SUPublicEDKey; it could never verify an update."; exit 2;; esac
 [ -f "$NOTES" ] || { echo "BLOCKED: write $NOTES first (one '- item' per line)."; exit 2; }
